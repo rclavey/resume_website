@@ -366,7 +366,7 @@ function hpBindEvents() {
 
 async function hpInitialize() {
     try {
-        const response = await fetch('data/hockey-predictor.json');
+        const response = await fetch('data/hockey-predictor.json', { cache: 'no-cache' });
         if (!response.ok) throw new Error(`HTTP ${response.status}`);
         hpState.data = await response.json();
         hp('hp-generated').textContent = hpDate(hpState.data.meta.asOf);
