@@ -35,7 +35,7 @@ const dashboardColors = {
 
 const modelCatalog = [
     { key: 'ensemble_score', title: 'Calibrated Selected Model', type: 'Published forecast', primary: true,
-      description: 'A blend weight is selected on January–June 2024 bouts. A separate July–December 2024 sample calibrates its probabilities. The 2025-onward holdout is untouched by both choices. A weight of 100% logistic means this is calibrated logistic regression.',
+      description: 'A blend weight is selected on January–June 2024 bouts. A separate July–December 2024 sample calibrates its probabilities. The 2025-onward results are excluded from model selection and calibration. A weight of 100% logistic means this is calibrated logistic regression.',
       equation: 'P = logistic(slope × logit(weight × P_logistic + (1 − weight) × P_tree))' },
     { key: 'elo_score', title: 'Elo Baseline', type: 'Transparent comparison and fallback',
       description: 'UFC fighters start at 1,000; completed wins and losses update a fixed K = 32 rating. Draws and no contests do not create wins or losses. Cross-promotion archived ratings have separate coverage and no validated cross-promotion accuracy claim.',
@@ -573,7 +573,7 @@ function renderFighterSearchResults(input, query = input.value) {
     const matches = fighterSearchMatches(query, organization);
     results.innerHTML = matches.length ? matches.map((fighter, index) => `<button type="button" role="option" aria-selected="${index === 0}" data-fighter-search-result="${escapeHtml(fighter.name)}" data-target-side="${side}">
         <strong>${escapeHtml(fighter.name)}</strong><em>${formatNumber(fighter.currentRating, 0)} Elo</em>
-        <span>${escapeHtml(fighter.lastOrganizer || fighter.organizations?.[0] || 'MMA')} | ${recordText(fighter)} | ${formatNumber(fighter.fights)} modeled fights</span>
+        <span>${escapeHtml(fighter.lastOrganizer || fighter.organizations?.[0] || 'MMA')} | ${recordText(fighter)} | ${formatNumber(fighter.fights)} recorded UFC bouts</span>
     </button>`).join('') : `<div class="fighter-search-empty">${query.trim() ? 'No fighters match this search.' : 'Type a fighter, division, record, or Elo rating.'}</div>`;
     results.hidden = false;
     input.setAttribute('aria-expanded', 'true');
@@ -600,8 +600,8 @@ function updateCrossPromotionNote() {
         && organizationTwo !== 'all'
         && organizationOne !== organizationTwo;
     element('cross-promotion-note').textContent = crossPromotion
-        ? `Cross-promotion scenario: ${organizationOne} vs ${organizationTwo}. Detailed models have been evaluated on UFC bouts only; cross-promotion ratings are exploratory.`
-        : 'Choose different fighter promotions to create a cross-promotion fight. Elo remains available for every matchup.';
+        ? `The active model covers UFC bouts only. A ${organizationOne} vs ${organizationTwo} matchup outside that scope has no validated forecast.`
+        : 'UFC scope only. Detailed forecasts require three complete prior bouts per fighter and complete latest-bout telemetry. Elo is available where history and identities are verified; unresolved matchups receive no forecast.';
 }
 
 function selectTopFighterForOrganization(side) {
@@ -689,7 +689,7 @@ function renderMatchup() {
     element('matchup-probability-ranges').innerHTML = scoreAvailable ? [
         probabilityRangeMarkup(fighterOne.name, probabilityOne, interval, 'teal'),
         probabilityRangeMarkup(fighterTwo.name, probabilityTwo, intervalTwo, 'violet')
-    ].join('') : '<div class="model-unavailable">This score is unavailable because the selected fighters do not share enough required model history.</div>';
+    ].join('') : '<div class="model-unavailable">This score is unavailable. Forecasts require verified identities and results, suitable source history, and an eligible matchup date.</div>';
     const ratingGap = fighterOne.currentRating - fighterTwo.currentRating;
     element('projection-kicker').textContent = `${selectedLabel} projection`;
     element('projection-heading').textContent = scoreAvailable ? 'Projected win probability' : 'Projection unavailable';
@@ -710,11 +710,11 @@ function renderMatchup() {
 
 function renderMatchupComparison(fighterOne, fighterTwo) {
     const coreRows = [
-        ['Current promotion', fighterOne.lastOrganizer || '-', fighterTwo.lastOrganizer || '-'],
-        ['Promotion history', fighterOne.organizations?.join(', ') || '-', fighterTwo.organizations?.join(', ') || '-'],
+        ['Dataset-associated promotion', fighterOne.lastOrganizer || '-', fighterTwo.lastOrganizer || '-'],
+        ['Promotions in dataset', fighterOne.organizations?.join(', ') || '-', fighterTwo.organizations?.join(', ') || '-'],
         ['Current Elo', formatNumber(fighterOne.currentRating, 0), formatNumber(fighterTwo.currentRating, 0)],
         ['Peak Elo', formatNumber(fighterOne.peakRating, 0), formatNumber(fighterTwo.peakRating, 0)],
-        ['MMA record', recordText(fighterOne), recordText(fighterTwo)],
+        ['Recorded UFC W-L(-D)', recordText(fighterOne), recordText(fighterTwo)],
         ['Win rate', formatPercent(fighterOne.winPct, 1), formatPercent(fighterTwo.winPct, 1)],
         ['Finish rate', formatPercent(fighterOne.finishPct, 1), formatPercent(fighterTwo.finishPct, 1)],
         ['Current streak', fighterOne.streak, fighterTwo.streak],
@@ -1150,7 +1150,7 @@ function renderFightDetail(fight, row = null) {
         ['Host promotion', row?.card.organizer || dashboardState.data.cards[dashboardState.selectedCardIndex]?.organizer || '-'],
         ['Fight card', row?.card.event || dashboardState.data.cards[dashboardState.selectedCardIndex]?.event || '-'],
         ['Card date', formatDate(row?.card.date || dashboardState.data.cards[dashboardState.selectedCardIndex]?.date)],
-        ['MMA samples', fighterOne && fighterTwo ? `${fighterOne.fights} / ${fighterTwo.fights}` : '-']
+        ['UFC bout history', fighterOne && fighterTwo ? `${fighterOne.fights} / ${fighterTwo.fights}` : '-']
     ];
     element('fight-detail-stats').innerHTML = stats.map(([label, value]) => `<div><dt>${escapeHtml(label)}</dt><dd>${escapeHtml(value)}</dd></div>`).join('');
 
@@ -1174,7 +1174,7 @@ function renderFightDetail(fight, row = null) {
             indexAxis: 'y',
             plugins: {
                 legend: { display: false },
-                tooltip: { callbacks: { label: context => rankedSignals[context.dataIndex].value === null ? 'Not enough fights' : formatPercent(context.raw, 1) } }
+                tooltip: { callbacks: { label: context => rankedSignals[context.dataIndex].value === null ? 'Forecast unavailable' : formatPercent(context.raw, 1) } }
             },
             scales: {
                 x: { min: 0, max: 100, ticks: { color: dashboardColors.muted, callback: value => `${value}%` } },
@@ -1205,7 +1205,7 @@ function populateModelExplorer() {
 
 function renderScenarioCards() {
     const report = dashboardState.modelBundle.evaluation;
-    const labels = { train: 'Fit model', selection: 'Select blend', calibration: 'Calibrate', holdout: 'Untouched holdout' };
+    const labels = { train: 'Fit model', selection: 'Select blend', calibration: 'Calibrate', holdout: 'Later evaluation' };
     const cards = Object.entries(report.partitions).map(([key, part]) => `<article class="scenario-card"><span>${labels[key]}</span><strong>${formatNumber(part.games)} bouts</strong><p>${formatDate(part.from)} to ${formatDate(part.through)}</p></article>`).join('');
     const route = report.routing;
     const score = route.allBoutsMetrics;
@@ -1279,7 +1279,7 @@ function renderModelScoreLab() {
                 <td>${escapeHtml(UFC_SCORE_LABELS[key])}</td>
                 <td>${available ? formatPercent(value * 100, 1) : '-'}</td>
                 <td>${available ? formatPercent((1 - value) * 100, 1) : '-'}</td>
-                <td>${available ? 'Yes' : 'Not enough history'}</td>
+                <td>${available ? 'Yes' : 'Unavailable'}</td>
             </tr>`;
     }).join('');
 

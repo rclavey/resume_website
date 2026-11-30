@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>UFC Fight Analysis | Richard Lavey</title>
-    <meta name="description" content="Multi-promotion MMA Elo ratings, UFC-focused analytics, cross-promotion hypothetical matchups, detailed-stat fight predictions, and upcoming cards from every collected promotion.">
+    <meta name="description" content="UFC fighter histories, upcoming fight forecasts, Elo comparisons, and a chronological evaluation of a statistical prediction model, with source coverage and forecast eligibility explained.">
     <link rel="stylesheet" href="css/styles.css?v=20260817-ada2">
     <link rel="stylesheet" href="css/ufc-dashboard.css?v=20260817-ada2">
 </head>
@@ -39,7 +39,7 @@
                 <span>Promotion</span>
                 <select id="organization-select" aria-label="Select an MMA promotion"></select>
             </label>
-            <div><span>Modeled fights</span><strong id="organization-fights">-</strong></div>
+            <div><span>Recorded UFC bouts</span><strong id="organization-fights">-</strong></div>
             <div><span>Associated fighters</span><strong id="organization-fighters">-</strong></div>
             <div><span>Latest result</span><strong id="organization-latest">-</strong></div>
             <div id="organization-primary-badge" class="promotion-badge">Primary focus</div>
@@ -68,17 +68,17 @@
                 <article>
                     <span>Rated fighters</span>
                     <strong id="metric-fighters">-</strong>
-                    <small>Selected promotion association</small>
+                    <small>Association within this dataset</small>
                 </article>
                 <article>
-                    <span>Modeled fights</span>
+                    <span>Recorded UFC bouts</span>
                     <strong id="metric-established">-</strong>
-                    <small>Historical promotion sample</small>
+                    <small>Completed bouts in the source history</small>
                 </article>
                 <article>
                     <span>Promotions</span>
                     <strong id="metric-cards">-</strong>
-                    <small>Shared rating network</small>
+                    <small>Active UFC analysis scope</small>
                 </article>
                 <article>
                     <span>Upcoming predictions</span>
@@ -86,14 +86,14 @@
                     <small>Across generated fight cards</small>
                 </article>
                 <article>
-                    <span>Detailed-stat profiles</span>
+                    <span>Fighter history profiles</span>
                     <strong id="metric-insufficient">-</strong>
-                    <small>Richer style and statistics layer</small>
+                    <small>Forecast eligibility is checked per matchup</small>
                 </article>
             </div>
 
             <section class="ensemble-overview" aria-label="Ensemble model overview">
-                <div><span>Every matchup</span><strong>Best available model</strong><small>Chronologically evaluated model when eligible; Elo fallback otherwise</small></div>
+                <div><span>Forecast availability</span><strong>Best available model</strong><small>Eligible detailed model or Elo; unresolved matchups withheld</small></div>
                 <div><span>Detailed stats</span><strong>Calibrated model</strong><small>42 historical inputs; selected logistic model with Elo and tree comparisons</small></div>
                 <button type="button" data-dashboard-view="models">Explore model</button>
             </section>
@@ -124,7 +124,7 @@
                             <h3>Fighter Sample Depth</h3>
                         </div>
                     </header>
-                    <div class="chart-canvas"><canvas id="experience-chart" aria-label="Fighters grouped by professional MMA fight count"></canvas></div>
+                    <div class="chart-canvas"><canvas id="experience-chart" aria-label="Fighters grouped by recorded UFC bout count"></canvas></div>
                 </article>
             </div>
         </section>
@@ -426,14 +426,15 @@
                     <div id="fight-detail-probabilities"></div>
                     <dl id="fight-detail-stats" class="fight-detail-stats"></dl>
                     <div class="chart-canvas chart-canvas-compact"><canvas id="fight-signals-chart" aria-label="Selected fight model signals"></canvas></div>
+                    <p>Model comparison scores share inputs and are correlated; they are not independent votes.</p>
                 </aside>
             </div>
 
             <section class="insufficient-section" aria-labelledby="insufficient-heading">
                 <div class="subsection-heading">
                     <div>
-                        <p class="dashboard-eyebrow">Held out</p>
-                        <h3 id="insufficient-heading">Not Enough Fights for a Prediction</h3>
+                        <p class="dashboard-eyebrow">Availability checks</p>
+                        <h3 id="insufficient-heading">Forecasts unavailable</h3>
                     </div>
                     <span id="insufficient-count">0 fights</span>
                 </div>
@@ -460,8 +461,8 @@
             </div>
 
             <div class="model-pipeline" aria-label="Prediction pipeline">
-                <article><span>01</span><strong>Unify fight history</strong><p>Deduplicate results from multiple sources and preserve fighter identity across promotions.</p></article>
-                <article><span>02</span><strong>Update shared Elo</strong><p>Update UFC ratings after completed results using fixed K = 32 and a 1,000 starting rating. Results on the same date update after all pre-fight features are saved.</p></article>
+                <article><span>01</span><strong>Unify fight history</strong><p>Deduplicate results from multiple sources and preserve fighter identity across source records.</p></article>
+                <article><span>02</span><strong>Update UFC Elo</strong><p>Update UFC ratings after completed results using fixed K = 32 and a 1,000 starting rating. Results on the same date update after all pre-fight features are saved.</p></article>
                 <article><span>03</span><strong>Check model eligibility</strong><p>Require three complete prior bouts for each fighter. Missing recent telemetry keeps the detailed model unavailable; no unknown result becomes a loss.</p></article>
                 <article><span>04</span><strong>Predict the matchup</strong><p>Compare regularized logistic and shallow trees, select a blend on validation data, calibrate separately, and evaluate the frozen model on later bouts.</p></article>
             </div>
@@ -511,7 +512,7 @@
                 </article>
                 <article>
                     <h3>Matchup projections</h3>
-                    <p>UFC forecasts use career and last-five rates from prior bouts, history counts, and Elo. Age, stance, height and reach are excluded from fitting because the archive lacks reliable historical profile timestamps. The detailed model requires complete recent history; otherwise the displayed baseline is explicitly labeled.</p>
+                    <p>UFC forecasts use career and last-five rates from prior bouts, history counts, and Elo. Age, stance, height and reach are excluded from fitting because the archive lacks reliable historical profile timestamps. Detailed forecasts require three complete prior bouts per fighter and complete latest-bout telemetry. Elo is the labeled fallback where history and identities are verified; unresolved matchups receive no forecast.</p>
                 </article>
                 <article>
                     <h3>Fair implied odds</h3>
@@ -569,7 +570,7 @@
 
             <aside class="analytics-disclaimer methodology-disclaimer" role="note">
                 <strong>Not betting advice</strong>
-                <span>The holdout remains separate from model selection and calibration. Injuries, weight cuts, late replacements and judging uncertainty can change outcomes. No verified market-odds comparison or betting-profit claim is available.</span>
+                <span>2025-onward results were excluded from model selection and calibration. Injuries, weight cuts, late replacements and judging uncertainty can change outcomes. No verified market-odds comparison or betting-profit claim is available.</span>
             </aside>
         </section>
     </main>
