@@ -1,0 +1,5 @@
+# Tested environment for the reproducible NHL and MMA builders.
+# Python 3.12; curl is also required for bounded public-data downloads.
+numpy==2.3.5
+scipy==1.17.0
+scikit-learn==1.8.0

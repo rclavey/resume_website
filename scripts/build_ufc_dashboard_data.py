@@ -1,668 +1,247 @@
 #!/usr/bin/env python3
-"""Build the static multi-promotion MMA dashboard payload."""
+"""Export current UFC dashboard and upcoming forecasts from the evaluated model.
 
+The older cross-promotion export is preserved as a dated archive. It is never
+mixed into the new rating scale or evaluated probability stream.
+"""
 from __future__ import annotations
-
 import argparse
-import csv
+import hashlib
 import json
-import math
-import re
-from collections import defaultdict
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
+from build_ufc_model_bundle import IDENTITY_REPAIRS_PATH, bout_id, canonical, chronological_features, predict_exported, profile, read_bouts, safe_json
 
+ROOT = Path(__file__).resolve().parents[1]
+LABELS = {"ensemble_score":"Calibrated selected model", "base_logistic_score":"Regularized logistic",
+          "gradient_boost_score":"Gradient boost", "elo_score":"Elo baseline"}
 
-DEFAULT_SOURCE = Path("/Users/richie/Documents/git_hub/elo_project/ufc")
-DEFAULT_OUTPUT = Path(__file__).resolve().parents[1] / "data" / "ufc-dashboard.json"
-SIGNAL_FIELDS = [
-    ("Base logistic", "base_logistic_score"),
-    ("Style matchup", "style_matchup_score"),
-    ("3-fight window", "moving_avg_3_score"),
-    ("5-fight window", "moving_avg_5_score"),
-    ("7-fight window", "moving_avg_7_score"),
-    ("10-fight window", "moving_avg_10_score"),
-    ("Gradient boost", "gradient_boost_score"),
-    ("Neural network", "multi_layer_perceptron_score"),
-]
-
-
-def number(value, default=None):
-    try:
-        parsed = float(value)
-        return parsed if math.isfinite(parsed) else default
-    except (TypeError, ValueError):
-        return default
-
-
-def rounded(value, digits=2):
-    parsed = number(value)
-    return round(parsed, digits) if parsed is not None else None
-
-
-def is_win_type_finish(win_type):
-    text = (win_type or "").strip().lower()
-    return bool(text) and not text.startswith("decision") and text not in {"draw", "no contest"}
-
-
-def normalize_weight_class(value):
-    text = (value or "").strip() or "Unknown"
-    if text.startswith("UFC Interim "):
-        text = text.removeprefix("UFC Interim ")
-    elif text.startswith("UFC "):
-        text = text.removeprefix("UFC ")
-    if text.endswith(" Title"):
-        text = text.removesuffix(" Title")
-    return text
-
-
-def normalize_fighter(value):
-    return re.sub(r"[^a-z0-9]+", "", (value or "").casefold())
-
-
-def result_for(fighter, opponent, winner):
-    if winner == fighter:
-        return "W"
-    if winner == opponent:
-        return "L"
-    return "D"
-
-
-def derive_streak(results):
-    if not results:
-        return "-"
-    latest = results[-1]
-    if latest == "D":
-        return "D1"
-    count = 0
-    for result in reversed(results):
-        if result != latest:
+def recent_streak(results):
+    if not results or results[-1] not in ("W","L"):
+        return results[-1] if results else "-"
+    last, count = results[-1], 0
+    for value in reversed(results):
+        if value != last:
             break
         count += 1
-    return f"{latest}{count}"
+    return f"{last}{count}"
 
-
-def latest_rating_entry(fighter, histories):
-    entries = sorted(histories[fighter], key=lambda item: item[0])
-    histories[fighter] = entries
-    return entries[-1]
-
-
-def build_ufc_fighters(source):
-    fight_path = source / "advanced_stats" / "ensemble" / "mma_data_with_elo.csv"
-    if not fight_path.exists():
-        fight_path = source / "advanced_stats" / "ensemble" / "ufc_data_with_elo.csv"
-    cumulative_path = source / "advanced_stats" / "ensemble" / "cumulative_style.csv"
-
-    histories = defaultdict(list)
-    records = defaultdict(lambda: {"wins": 0, "losses": 0, "draws": 0, "finishes": 0})
-    results = defaultdict(list)
-    weight_classes = {}
-    latest_dates = {}
-
-    with fight_path.open(newline="", encoding="utf-8-sig") as handle:
-        for row in csv.DictReader(handle):
-            date = row.get("date", "")
-            fighter_one = row.get("fighter_one", "").strip()
-            fighter_two = row.get("fighter_two", "").strip()
-            if not date or not fighter_one or not fighter_two:
-                continue
-
-            winner = row.get("winner", "").strip()
-            win_type = row.get("win_type", "").strip()
-            weight_class = normalize_weight_class(row.get("weightclass"))
-            pair = [
-                (fighter_one, fighter_two, row.get("elo_fighter_one_after")),
-                (fighter_two, fighter_one, row.get("elo_fighter_two_after")),
-            ]
-
-            for fighter, opponent, rating in pair:
-                rating_value = number(rating)
-                if rating_value is None:
-                    continue
-                histories[fighter].append((date, rating_value))
-                result = result_for(fighter, opponent, winner)
-                results[fighter].append((date, result))
-                if result == "W":
-                    records[fighter]["wins"] += 1
-                    if is_win_type_finish(win_type):
-                        records[fighter]["finishes"] += 1
-                elif result == "L":
-                    records[fighter]["losses"] += 1
-                else:
-                    records[fighter]["draws"] += 1
-
-                if date >= latest_dates.get(fighter, ""):
-                    latest_dates[fighter] = date
-                    weight_classes[fighter] = weight_class
-
-    latest_stats = {}
-    with cumulative_path.open(newline="", encoding="utf-8-sig") as handle:
-        for row in csv.DictReader(handle):
-            fighter = row.get("fighter", "").strip()
-            date = row.get("date", "")
-            if not fighter or not date:
-                continue
-            if date >= latest_stats.get(fighter, {}).get("date", ""):
-                latest_stats[fighter] = row
-
+def make_fighters(states):
     fighters = []
-    all_dates = []
-    for fighter in sorted(histories):
-        if fighter not in latest_stats:
+    for state in states.values():
+        if not state["name"]:
             continue
-        latest_date, current_rating = latest_rating_entry(fighter, histories)
-        all_dates.append(latest_date)
-        history = histories[fighter]
-        peak_date, peak_rating = max(history, key=lambda item: item[1])
-        ordered_results = [result for _, result in sorted(results[fighter], key=lambda item: item[0])]
-        record = records[fighter]
-        fights = record["wins"] + record["losses"] + record["draws"]
-        decided = record["wins"] + record["losses"]
-        win_pct = record["wins"] / decided * 100 if decided else 0
-        finish_pct = record["finishes"] / record["wins"] * 100 if record["wins"] else 0
-        trend_base = history[-4][1] if len(history) >= 4 else history[0][1]
-        stats = latest_stats.get(fighter, {})
+        p = profile(state)
+        v = p["v"]
+        wins, losses = state["wins"], state["losses"]
+        peak_date, peak = max(state["history"], key=lambda item:item[1])
+        recent = [result for result in state["results"][-5:] if result in ("W","L")]
+        fighters.append({"name":state["name"],"weightClass":state.get("weightClass","Unknown"),
+            "currentRating":round(state["elo"],3),"peakRating":round(peak,3),"peakDate":peak_date,
+            "lastFight":state["lastFight"],"fights":state["fights"],"wins":wins,"losses":losses,
+            "draws":state["draws"],"noContests":state["noContests"],"winPct":round(wins/(wins+losses)*100,1) if wins+losses else None,
+            "finishPct":round(state["finishes"]/wins*100,1) if wins else 0,"streak":recent_streak(state["results"]),
+            "form":"".join(state["results"][-5:]),"ratingTrend":round(state["elo"]-state["history"][max(0,len(state["history"])-4)][1],2),
+            "lastOrganizer":"UFC","organizations":["UFC"],"recentWinRate":recent.count("W")/len(recent) if recent else None,
+            "hasAdvancedStats":bool(v),"detailedEligible":p["c"]>=3 and not p["missingRecentTelemetry"],"telemetryBouts":p["c"],
+            "lastTelemetry":p["lastTelemetry"],"missingRecentTelemetry":p["missingRecentTelemetry"],
+            "style":p["s"],"ageAtLastFight":None,
+            "strikesLandedPerMin":round(v[1],2) if v else None,"strikesAbsorbedPerMin":round(v[11],2) if v else None,
+            "strikingAccuracy":round(v[1]/v[2]*100,1) if v and v[2] else None,
+            "takedownsPer15":round(v[3],2) if v else None,"takedownAccuracy":round(v[3]/v[4]*100,1) if v and v[4] else None,
+            "submissionAttemptsPer15":round(v[5],2) if v else None,"controlPct":round(v[6]*100,1) if v else None,
+            "history":state["history"]})
+    return sorted(fighters,key=lambda f:(-f["currentRating"],f["name"]))
 
-        strikes_landed = number(stats.get("significant_strikes_landed_per_sec"), 0)
-        strikes_attempted = number(stats.get("significant_strikes_attempted_per_sec"), 0)
-        takedowns_landed = number(stats.get("takedown_landed_per_sec"), 0)
-        takedowns_attempted = number(stats.get("takedown_attempted_per_sec"), 0)
-        control = number(stats.get("control_per_sec"), 0)
-        absorbed = number(stats.get("opponent_significant_strikes_landed_per_sec"), 0)
-        age_days = number(stats.get("fighter_age"))
+def schedule_events(supplements, upcoming=None):
+    events, sources = {}, []
+    paths = list(supplements) + ([upcoming] if upcoming else [])
+    for path in paths:
+        payload = json.loads(Path(path).read_text())
+        rows = payload.get("upcomingEvents", payload.get("events",[]))
+        if isinstance(rows,dict):
+            rows = rows.get("events",[])
+        for event in rows:
+            events[str(event.get("id") or event.get("name"))] = event
+        if rows:
+            sources.append({"file":Path(path).name,"sha256":hashlib.sha256(Path(path).read_bytes()).hexdigest()})
+    return list(events.values()), sources
 
-        fighters.append(
-            {
-                "name": fighter,
-                "weightClass": weight_classes.get(fighter, "Unknown"),
-                "currentRating": round(current_rating, 2),
-                "peakRating": round(peak_rating, 2),
-                "peakDate": peak_date,
-                "lastFight": latest_date,
-                "fights": fights,
-                "wins": record["wins"],
-                "losses": record["losses"],
-                "draws": record["draws"],
-                "winPct": round(win_pct, 1),
-                "finishPct": round(finish_pct, 1),
-                "streak": derive_streak(ordered_results),
-                "form": "".join(ordered_results[-5:]),
-                "ratingTrend": round(current_rating - trend_base, 2),
-                "style": (stats.get("style") or "Unclassified").replace("_", " "),
-                "ageAtLastFight": round(age_days / 365.25, 1) if age_days else None,
-                "strikesLandedPerMin": round(strikes_landed * 60, 2),
-                "strikesAbsorbedPerMin": round(absorbed * 60, 2),
-                "strikingAccuracy": round(strikes_landed / strikes_attempted * 100, 1)
-                if strikes_attempted
-                else None,
-                "takedownsPer15": round(takedowns_landed * 900, 2),
-                "takedownAccuracy": round(takedowns_landed / takedowns_attempted * 100, 1)
-                if takedowns_attempted
-                else None,
-                "submissionAttemptsPer15": round(
-                    number(stats.get("submission_attempt_per_sec"), 0) * 900, 2
-                ),
-                "controlPct": round(control * 100, 1),
-                "history": [[date, round(rating, 2)] for date, rating in history],
-            }
-        )
-
-    return fighters, max(all_dates) if all_dates else None
-
-
-def build_mma_fighters(source):
-    fight_path = source / "mma_fights_with_elo.csv"
-    ufc_fighters, _ = build_ufc_fighters(source)
-    ufc_by_key = {normalize_fighter(item["name"]): item for item in ufc_fighters}
-
-    histories = defaultdict(list)
-    records = defaultdict(lambda: {"wins": 0, "losses": 0, "draws": 0, "finishes": 0})
-    results = defaultdict(list)
-    organizations = defaultdict(set)
-    organization_fighters = defaultdict(set)
-    organization_fights = defaultdict(int)
-    organization_latest = {}
-    organization_rulesets = defaultdict(lambda: defaultdict(int))
-    display_names = {}
-    first_organizers = {}
-    last_organizers = {}
-    latest_dates = {}
-    weight_classes = {}
-    ufc_fights = defaultdict(int)
-
-    with fight_path.open(newline="", encoding="utf-8-sig") as handle:
-        for row in csv.DictReader(handle):
-            date = row.get("date", "")
-            organizer = row.get("organizer", "").strip() or "Unknown"
-            fighter_one = row.get("fighter_one", "").strip()
-            fighter_two = row.get("fighter_two", "").strip()
-            if not date or not fighter_one or not fighter_two:
+def make_cards(events, bundle, fighters, as_of, now=None):
+    now = now or datetime.now(timezone.utc)
+    names = {canonical(f["name"]):f["name"] for f in fighters}
+    profiles = {canonical(name):p for name,p in bundle["fighters"].items()}
+    provider_names = {}
+    for name,p in bundle["fighters"].items():
+        for provider in p.get("providerIds",[]):
+            if provider in provider_names and provider_names[provider] != name:
+                raise ValueError("Conflicting provider identities in exported fighter profiles")
+            provider_names[provider] = name
+    cards, discarded = [], {"completedOrPast":0,"unconfirmed":0}
+    for event in events:
+        date = str(event.get("date", ""))[:10]
+        card = {"date":date,"organizer":"UFC","event":event.get("name","UFC card"),"eventId":str(event.get("id","")),"predicted":[],"insufficient":[]}
+        for bout in event.get("competitions",[]):
+            bout_date = str(bout.get("date") or event.get("date") or "")[:10]
+            status = bout.get("status",{}).get("type",{})
+            scheduled_at = bout.get("date") or event.get("date")
+            try:
+                scheduled = datetime.fromisoformat(str(scheduled_at).replace("Z","+00:00"))
+                if scheduled.tzinfo is None:
+                    raise ValueError("No timezone")
+            except (ValueError,TypeError):
+                scheduled = None
+            if status.get("completed") or status.get("state") == "post" or (scheduled and scheduled <= now) or (scheduled is None and bout_date < as_of):
+                discarded["completedOrPast"] += 1
                 continue
+            competitors = bout.get("competitors",[])
+            if len(competitors) != 2:
+                discarded["unconfirmed"] += 1
+                continue
+            raw_names = [c.get("athlete",{}).get("displayName") or c.get("athlete",{}).get("fullName","") for c in competitors]
+            provider_ids = [f'espn:{c.get("id") or c.get("athlete",{}).get("id") or ""}' for c in competitors]
+            raw_names = [provider_names.get(provider,name) for provider,name in zip(provider_ids,raw_names)]
+            a_key,b_key = map(canonical,raw_names)
+            a,b = names.get(a_key,raw_names[0]),names.get(b_key,raw_names[1])
+            pa,pb = profiles.get(a_key),profiles.get(b_key)
+            if any(p and p.get("providerIds") and provider not in p["providerIds"] for p,provider in zip((pa,pb),provider_ids)):
+                pa,pb = None,None
+            common = {"fighterOne":a,"fighterTwo":b,"eventId":card["eventId"],"boutId":str(bout.get("id","")),
+                      "date":bout_date,"scheduledAt":bout.get("date") or event.get("date"),"modelSha256":bundle["meta"]["modelSha256"],
+                      "dataAsOf":bundle["meta"]["resultsAsOf"],"source":"ESPN scheduled event feed"}
+            if not a_key or not b_key or a_key==b_key or "tba" in (a_key,b_key) or pa is None or pb is None:
+                card["insufficient"].append({**common,"reason":"A confirmed fighter has no matched completed-bout history. No probability published."})
+                continue
+            scores = predict_exported(bundle,pa,pb)
+            if scores is None:
+                card["insufficient"].append({**common,"reason":"Fighter identity or a completed outcome requires verification. No probability published."})
+                continue
+            if bout_date <= max(bundle["meta"]["resultsAsOf"],pa["lastFight"],pb["lastFight"]):
+                card["insufficient"].append({**common,"reason":"Snapshot is not earlier than the requested bout."})
+                continue
+            detailed = scores["ensemble_score"] is not None
+            probability = scores["ensemble_score"] if detailed else scores["elo_score"]
+            favorite_is_a = probability >= .5
+            signals = [{"label":LABELS[key],"value":value if favorite_is_a else 1-value} for key,value in scores.items() if value is not None]
+            card["predicted"].append({**common,"probabilityOne":probability,"probabilityTwo":1-probability,
+                "eloProbabilityOne":scores["elo_score"],"advancedEnsembleProbabilityOne":scores["ensemble_score"],
+                "favorite":a if favorite_is_a else b,"favoriteProbability":max(probability,1-probability),
+                "probabilityGap":abs(2*probability-1)*100,"signals":signals,"agreement":sum(s["value"]>=.5 for s in signals),
+                "availableSignals":len(signals),"modelType":"Calibrated model" if detailed else "Elo only",
+                "availabilityReason":"Complete recent telemetry" if detailed else "Fewer than three complete prior bouts or missing recent telemetry",
+                "telemetryDates":[pa["lastTelemetry"],pb["lastTelemetry"]]})
+        if card["predicted"] or card["insufficient"]:
+            card["predicted"].sort(key=lambda f:-f["favoriteProbability"])
+            cards.append(card)
+    return sorted(cards,key=lambda c:(c["date"],c["event"])),discarded
 
-            organization_fights[organizer] += 1
-            organization_latest[organizer] = max(date, organization_latest.get(organizer, ""))
-            ruleset = row.get("ruleset", "").strip()
-            if ruleset:
-                organization_rulesets[organizer][ruleset] += 1
-
-            winner_key = normalize_fighter(row.get("winner"))
-            win_type = row.get("win_type", "").strip()
-            weight_class = normalize_weight_class(row.get("weightclass"))
-            for side, fighter, opponent in (
-                ("one", fighter_one, fighter_two),
-                ("two", fighter_two, fighter_one),
-            ):
-                key = normalize_fighter(fighter)
-                opponent_key = normalize_fighter(opponent)
-                if not key:
-                    continue
-                rating = number(row.get(f"fighter_{side}_elo_after"))
-                if rating is None:
-                    continue
-
-                histories[key].append((date, rating))
-                organizations[key].add(organizer)
-                organization_fighters[organizer].add(key)
-                display_names[key] = fighter
-                first_organizers.setdefault(
-                    key,
-                    row.get(f"fighter_{side}_first_organizer", "").strip() or organizer,
-                )
-                if date >= latest_dates.get(key, ""):
-                    latest_dates[key] = date
-                    last_organizers[key] = organizer
-                    weight_classes[key] = weight_class
-
-                if organizer == "UFC":
-                    ufc_fights[key] += 1
-
-                if winner_key == key:
-                    result = "W"
-                elif winner_key == opponent_key:
-                    result = "L"
-                else:
-                    result = "D"
-                results[key].append((date, result))
-                if result == "W":
-                    records[key]["wins"] += 1
-                    if is_win_type_finish(win_type):
-                        records[key]["finishes"] += 1
-                elif result == "L":
-                    records[key]["losses"] += 1
-                else:
-                    records[key]["draws"] += 1
-
-    fighters = []
-    for key, history in histories.items():
-        history.sort(key=lambda item: item[0])
-        latest_date, current_rating = history[-1]
-        peak_date, peak_rating = max(history, key=lambda item: item[1])
-        ordered_results = [result for _, result in sorted(results[key], key=lambda item: item[0])]
-        record = records[key]
-        fights = record["wins"] + record["losses"] + record["draws"]
-        decided = record["wins"] + record["losses"]
-        rich = ufc_by_key.get(key, {})
-        trend_base = history[-4][1] if len(history) >= 4 else history[0][1]
-
-        fighters.append(
-            {
-                "name": display_names[key],
-                "weightClass": weight_classes.get(key, "Unknown"),
-                "currentRating": round(current_rating, 2),
-                "peakRating": round(peak_rating, 2),
-                "peakDate": peak_date,
-                "lastFight": latest_date,
-                "fights": fights,
-                "ufcFights": ufc_fights[key],
-                "wins": record["wins"],
-                "losses": record["losses"],
-                "draws": record["draws"],
-                "winPct": round(record["wins"] / decided * 100, 1) if decided else 0,
-                "finishPct": round(record["finishes"] / record["wins"] * 100, 1)
-                if record["wins"]
-                else 0,
-                "streak": derive_streak(ordered_results),
-                "form": "".join(ordered_results[-5:]),
-                "ratingTrend": round(current_rating - trend_base, 2),
-                "firstOrganizer": first_organizers.get(key, "Unknown"),
-                "lastOrganizer": last_organizers.get(key, "Unknown"),
-                "organizations": sorted(
-                    organizations[key],
-                    key=lambda item: (item != "UFC", item.casefold()),
-                ),
-                "recentWinRate": round(
-                    sum(1 for result in ordered_results[-5:] if result == "W")
-                    / max(1, sum(1 for result in ordered_results[-5:] if result in {"W", "L"})),
-                    4,
-                ),
-                "hasAdvancedStats": bool(rich),
-                "style": rich.get("style", "Elo-only profile"),
-                "ageAtLastFight": rich.get("ageAtLastFight"),
-                "strikesLandedPerMin": rich.get("strikesLandedPerMin", 0),
-                "strikesAbsorbedPerMin": rich.get("strikesAbsorbedPerMin", 0),
-                "strikingAccuracy": rich.get("strikingAccuracy"),
-                "takedownsPer15": rich.get("takedownsPer15", 0),
-                "takedownAccuracy": rich.get("takedownAccuracy"),
-                "submissionAttemptsPer15": rich.get("submissionAttemptsPer15", 0),
-                "controlPct": rich.get("controlPct", 0),
-                "history": [[date, round(rating, 2)] for date, rating in history],
-            }
-        )
-
-    fighters.sort(key=lambda item: (-item["currentRating"], item["name"]))
-
-    calibration_path = source / "data" / "organizer_elo_calibration.json"
-    calibration = json.loads(calibration_path.read_text(encoding="utf-8"))
-    starting_elos = calibration.get("selected_starting_elos", {})
-    organizer_rows = []
-    for organizer, fight_count in organization_fights.items():
-        current_count = sum(
-            1 for fighter in fighters if fighter["lastOrganizer"] == organizer
-        )
-        rules = organization_rulesets[organizer]
-        organizer_rows.append(
-            {
-                "name": organizer,
-                "fightCount": fight_count,
-                "fighterCount": len(organization_fighters[organizer]),
-                "currentFighterCount": current_count,
-                "latestFightDate": organization_latest.get(organizer),
-                "startingElo": rounded(starting_elos.get(organizer), 1),
-                "ruleset": max(rules, key=rules.get) if rules else "Professional MMA",
-                "isPrimary": organizer == "UFC",
-            }
-        )
-    organizer_rows.sort(
-        key=lambda item: (not item["isPrimary"], -item["fightCount"], item["name"])
-    )
-    return fighters, organizer_rows, max(latest_dates.values()) if latest_dates else None
-
-
-def build_ufc_cards(source):
-    prediction_path = source / "advanced_stats" / "ensemble" / "gradient_predictions.csv"
-    grouped = defaultdict(list)
-    with prediction_path.open(newline="", encoding="utf-8-sig") as handle:
-        for row in csv.DictReader(handle):
-            fighter = row.get("fighter", "").strip()
-            opponent = row.get("opponent", "").strip()
-            date = row.get("date", "")
-            if fighter and opponent and date:
-                grouped[(date, *sorted([fighter, opponent]))].append(row)
-
-    cards = defaultdict(lambda: {"predicted": [], "insufficient": []})
-    for (date, fighter_one, fighter_two), rows in sorted(grouped.items()):
-        by_name = {row["fighter"]: row for row in rows}
-        row_one = by_name.get(fighter_one, {})
-        row_two = by_name.get(fighter_two, {})
-        score_one = number(row_one.get("final_prediction_score"))
-        score_two = number(row_two.get("final_prediction_score"))
-
-        if score_one is None and score_two is None:
-            cards[date]["insufficient"].append(
-                {
-                    "fighterOne": fighter_one,
-                    "fighterTwo": fighter_two,
-                    "reason": "Detailed fight statistics are unavailable; this matchup uses Elo only.",
-                }
-            )
+def update_forecast_ledger(path,cards,bouts,bundle,now=None,schedule_sources=()):
+    """Append genuine future forecasts; settle outcomes without changing predictions."""
+    now = now or datetime.now(timezone.utc)
+    issued = now.isoformat()
+    path = Path(path)
+    ledger = json.loads(path.read_text()) if path.exists() else {"schemaVersion":1,"records":[]}
+    records = ledger["records"]
+    ledger["scoringPolicy"] = "For overall prospective performance, count the latest genuinely pre-start, nonwithdrawn snapshot once per provider bout and confirmed participant pair. Report model versions separately; changed opponents do not settle an earlier fixture. Withdrawn prepublication validation records remain in the audit trail and never count as issued public predictions."
+    schedule_hash = hashlib.sha256(safe_json(schedule_sources).encode()).hexdigest()
+    by_provider = {b["providerBoutId"]:b for b in bouts if b["providerBoutId"]}
+    by_identity = {b["id"]:b for b in bouts}
+    for record in records:
+        if record.get("settlement") or record.get("withdrawal"):
             continue
-
-        if score_one is None:
-            score_one = 1 - score_two
-        if score_two is None:
-            score_two = 1 - score_one
-        # Reconcile the two directional model scores into one complementary pair.
-        probability_one = (score_one + (1 - score_two)) / 2
-        probability_one = min(1, max(0, probability_one))
-        probability_two = 1 - probability_one
-        favorite = fighter_one if probability_one >= probability_two else fighter_two
-        favorite_row = row_one if favorite == fighter_one else row_two
-        favorite_probability = max(probability_one, probability_two)
-
-        signals = []
-        agreement = 0
-        available = 0
-        for label, field in SIGNAL_FIELDS:
-            value = number(favorite_row.get(field))
-            signals.append({"label": label, "value": round(value, 4) if value is not None else None})
-            if value is not None:
-                available += 1
-                if value >= 0.5:
-                    agreement += 1
-
-        cards[date]["predicted"].append(
-            {
-                "fighterOne": fighter_one,
-                "fighterTwo": fighter_two,
-                "probabilityOne": round(probability_one, 4),
-                "probabilityTwo": round(probability_two, 4),
-                "favorite": favorite,
-                "favoriteProbability": round(favorite_probability, 4),
-                "probabilityGap": round(abs(probability_one - probability_two) * 100, 1),
-                "agreement": agreement,
-                "availableSignals": available,
-                "signals": signals,
-            }
-        )
-
-    output = []
-    for date in sorted(cards):
-        cards[date]["predicted"].sort(key=lambda fight: fight["probabilityGap"], reverse=True)
-        cards[date]["insufficient"].sort(key=lambda fight: fight["fighterOne"])
-        output.append(
-            {
-                "date": date,
-                "predicted": cards[date]["predicted"],
-                "insufficient": cards[date]["insufficient"],
-            }
-        )
-    return output
-
-
-def build_cards(source):
-    elo_path = source / "predicted_fights.csv"
-    advanced_cards = {
-        (
-            card["date"],
-            frozenset(
-                (
-                    normalize_fighter(fight["fighterOne"]),
-                    normalize_fighter(fight["fighterTwo"]),
-                )
-            ),
-        ): fight
-        for card in build_ufc_cards(source)
-        for fight in card["predicted"]
-    }
-    cards = {}
-    with elo_path.open(newline="", encoding="utf-8-sig") as handle:
-        for row in csv.DictReader(handle):
-            date = row.get("date", "")
-            organizer = row.get("organizer", "").strip() or "Unknown"
-            event = row.get("event", "").strip() or f"{organizer} card"
-            fighter_one = row.get("fighter", "").strip()
-            fighter_two = row.get("opponent", "").strip()
-            probability_one = number(row.get("fighter_win_probability"))
-            if not date or not fighter_one or not fighter_two or probability_one is None:
+        result = by_provider.get(record["boutId"]) or by_identity.get(bout_id(record["date"],record["fighterOne"],record["fighterTwo"]))
+        pair = {canonical(record["fighterOne"]),canonical(record["fighterTwo"])}
+        if result and set(result["names"]) != pair:
+            record["fixtureStatus"] = "Opponent changed; this original forecast is excluded from outcome scoring."
+            continue
+        if result and result["resultType"] != "unresolved":
+            record["settlement"] = {"recordedAt":issued,"resultDate":result["date"],"resultType":result["resultType"],
+                "outcome":int(result["winner"]==canonical(record["fighterOne"])) if result["winner"] else None,"source":result["source"]}
+    existing = {r["forecastId"] for r in records}
+    omissions,new_count = [],0
+    for card in cards:
+        for fight in card["predicted"]:
+            try:
+                scheduled = datetime.fromisoformat(str(fight["scheduledAt"]).replace("Z","+00:00"))
+                if scheduled.tzinfo is None:
+                    raise ValueError("No timezone")
+            except (ValueError,TypeError):
+                omissions.append({"boutId":fight.get("boutId"),"reason":"No confirmed start timestamp with timezone"})
                 continue
-            probability_one = min(1, max(0, probability_one))
-            probability_two = 1 - probability_one
-            advanced = advanced_cards.get(
-                (
-                    date,
-                    frozenset(
-                        (
-                            normalize_fighter(fighter_one),
-                            normalize_fighter(fighter_two),
-                        )
-                    ),
-                )
-            )
-            key = (date, organizer, event)
-            card = cards.setdefault(
-                key,
-                {
-                    "date": date,
-                    "organizer": organizer,
-                    "event": event,
-                    "predicted": [],
-                    "insufficient": [],
-                },
-            )
-            fight = {
-                "fighterOne": fighter_one,
-                "fighterTwo": fighter_two,
-                "probabilityOne": round(probability_one, 4),
-                "probabilityTwo": round(probability_two, 4),
-                "eloProbabilityOne": round(probability_one, 4),
-                "favorite": fighter_one if probability_one >= probability_two else fighter_two,
-                "favoriteProbability": round(max(probability_one, probability_two), 4),
-                "probabilityGap": round(abs(probability_one - probability_two) * 100, 1),
-                "agreement": 1,
-                "availableSignals": 1,
-                "signals": [{"label": "Elo baseline", "value": round(max(probability_one, probability_two), 4)}],
-                "modelType": "Elo only",
-            }
-            if advanced:
-                advanced_probability = (
-                    advanced["probabilityOne"]
-                    if normalize_fighter(advanced["fighterOne"])
-                    == normalize_fighter(fighter_one)
-                    else advanced["probabilityTwo"]
-                )
-                advanced_probability = min(1, max(0, advanced_probability))
-                advanced_probability_two = 1 - advanced_probability
-                favorite = (
-                    fighter_one
-                    if advanced_probability >= advanced_probability_two
-                    else fighter_two
-                )
-                elo_favorite_probability = (
-                    probability_one if favorite == fighter_one else probability_two
-                )
-                fight.update(
-                    {
-                        "probabilityOne": round(advanced_probability, 4),
-                        "probabilityTwo": round(advanced_probability_two, 4),
-                        "advancedEnsembleProbabilityOne": round(advanced_probability, 4),
-                        "favorite": favorite,
-                        "favoriteProbability": round(
-                            max(advanced_probability, advanced_probability_two), 4
-                        ),
-                        "probabilityGap": round(
-                            abs(advanced_probability - advanced_probability_two) * 100,
-                            1,
-                        ),
-                    }
-                )
-                fight["signals"] = [
-                    {
-                        "label": "Elo baseline",
-                        "value": round(elo_favorite_probability, 4),
-                    },
-                    *advanced["signals"],
-                ]
-                fight["availableSignals"] = 1 + advanced["availableSignals"]
-                fight["agreement"] = (
-                    int(elo_favorite_probability >= 0.5) + advanced["agreement"]
-                )
-                fight["modelType"] = "Advanced ensemble"
-            card["predicted"].append(fight)
+            if scheduled <= now or not fight.get("boutId") or not fight.get("eventId"):
+                omissions.append({"boutId":fight.get("boutId"),"reason":"Fixture is no longer future or provider identity is missing"})
+                continue
+            pair_key = "|".join(sorted((canonical(fight["fighterOne"]),canonical(fight["fighterTwo"]))))
+            identity = f'{fight["eventId"]}|{fight["boutId"]}|{pair_key}|{scheduled.isoformat()}|{bundle["meta"]["snapshotSha256"]}|{schedule_hash}'
+            identifier = hashlib.sha256(identity.encode()).hexdigest()
+            if identifier in existing:
+                continue
+            records.append({"forecastId":identifier,"issuedAt":issued,"scheduledAt":scheduled.isoformat(),
+                "eventId":fight["eventId"],"boutId":fight["boutId"],"event":card["event"],"date":fight["date"],
+                "fighterOne":fight["fighterOne"],"fighterTwo":fight["fighterTwo"],"probabilityOne":fight["probabilityOne"],
+                "route":fight["modelType"],"modelSha256":bundle["meta"]["modelSha256"],"sourceSha256":bundle["meta"]["allSourcesSha256"],
+                "snapshotSha256":bundle["meta"]["snapshotSha256"],"scheduleSha256":schedule_hash,
+                "resultsAsOf":bundle["meta"]["resultsAsOf"],"telemetryDates":fight["telemetryDates"],"settlement":None})
+            existing.add(identifier);new_count += 1
+    ledger["lastCheckedAt"] = issued
+    ledger["lastRun"] = {"newForecasts":new_count,"omissions":omissions}
+    path.write_text(json.dumps(ledger,indent=2,ensure_ascii=False,allow_nan=False),encoding="utf-8")
+    return ledger
 
-    output = list(cards.values())
-    for card in output:
-        card["predicted"].sort(key=lambda fight: fight["probabilityGap"], reverse=True)
-    output.sort(key=lambda card: (card["date"], card["organizer"], card["event"]))
-    generated_at = datetime.fromtimestamp(
-        elo_path.stat().st_mtime, timezone.utc
-    ).isoformat()
-    return output, generated_at
-
-
-def build_elo_bins(source):
-    path = source / "elo_predictive_statistics.csv"
-    bins = []
-    with path.open(newline="", encoding="utf-8-sig") as handle:
-        for row in csv.DictReader(handle):
-            bins.append(
-                {
-                    "range": row.get("elo_diff_bin"),
-                    "fights": int(number(row.get("count"), 0)),
-                    "winPct": rounded(row.get("win_percentage"), 1),
-                    "lower": rounded(row.get("ci_lower"), 1),
-                    "upper": rounded(row.get("ci_upper"), 1),
-                }
-            )
-    return bins
-
-
-def build_telemetry_coverage(source):
-    path = source / "data" / "fight_stats_coverage.csv"
-    if not path.exists():
-        return []
-    rows = []
-    with path.open(newline="", encoding="utf-8-sig") as handle:
-        for row in csv.DictReader(handle):
-            rows.append(
-                {
-                    "organizer": row.get("organizer", "Unknown"),
-                    "detailedRows": int(number(row.get("detailed_rows"), 0)),
-                    "eligibleRows": int(number(row.get("model_eligible_rows"), 0)),
-                    "partialRows": int(number(row.get("partial_rows"), 0)),
-                    "status": row.get("model_status", "results_and_elo_only"),
-                    "firstDate": row.get("first_date") or None,
-                    "lastDate": row.get("last_date") or None,
-                    "sources": row.get("sources") or None,
-                }
-            )
-    return rows
-
+def build(source,model,output,supplements=(),as_of=None,upcoming=None):
+    bundle = json.loads(Path(model).read_text())
+    if bundle.get("schemaVersion") != 2:
+        raise ValueError("Build the evaluated v2 model before building the dashboard.")
+    day = as_of or datetime.now(timezone.utc).date().isoformat()
+    bouts,rejected,path = read_bouts(source,supplements,day)
+    if hashlib.sha256(path.read_bytes()).hexdigest() != bundle["meta"]["sourceSha256"]:
+        raise ValueError("Raw source differs from the evaluated model source.")
+    expected = [p for p in bundle["evaluation"]["sourceProvenance"][1:] if p.get("role") != "identity_repairs"]
+    actual = [{"path":Path(p).name,"sha256":hashlib.sha256(Path(p).read_bytes()).hexdigest()} for p in supplements]
+    if [{"path":p["path"],"sha256":p["sha256"]} for p in expected] != actual:
+        raise ValueError("Supplement sources differ from the evaluated model source.")
+    identity_sources = [p for p in bundle["evaluation"]["sourceProvenance"] if p.get("role") == "identity_repairs"]
+    if identity_sources and (not IDENTITY_REPAIRS_PATH.exists() or hashlib.sha256(IDENTITY_REPAIRS_PATH.read_bytes()).hexdigest() != identity_sources[0]["sha256"]):
+        raise ValueError("Identity repair evidence differs from the evaluated source.")
+    _,states = chronological_features(bouts)
+    fighters = make_fighters(states)
+    for state in states.values():
+        if state["name"] and safe_json(profile(state)) != safe_json(bundle["fighters"].get(state["name"])):
+            raise ValueError("Profile/model snapshots differ; rebuild the model and dashboard with matching --as-of.")
+    events,schedule_sources = schedule_events(supplements,upcoming)
+    cards,discarded = make_cards(events,bundle,fighters,day)
+    latest = bouts[-1]["date"]
+    current_cutoff = (datetime.fromisoformat(latest)-timedelta(days=730)).date().isoformat()
+    detailed = sum(all(b["telemetry"].values()) for b in bouts)
+    payload = {"meta":{"generatedAt":datetime.now(timezone.utc).isoformat(),"latestFightDate":latest,
+        "fighterCount":len(fighters),"fightCount":len(bouts),"organizerCount":1,"ufcFighterCount":len(fighters),
+        "detailedProfileCount":sum(f["hasAdvancedStats"] for f in fighters),"cardCount":len(cards),
+        "predictedFightCount":sum(len(c["predicted"]) for c in cards),"insufficientFightCount":sum(len(c["insufficient"]) for c in cards),
+        "source":"Verified UFC analysis scope; records refer to the collected UFC dataset, not complete professional MMA careers.",
+        "modelSha256":bundle["meta"]["modelSha256"],"snapshotSha256":bundle["meta"]["snapshotSha256"],"modelVersion":bundle["meta"]["version"],"featuresAsOf":bundle["meta"]["featuresAsOf"],
+        "scheduleSources":schedule_sources,"discardedSchedules":discarded,
+        "archive":{"path":"data/ufc-dashboard-archive.json","generatedAt":"2026-11-02T02:04:19.283934+00:00","status":"Historical broad MMA snapshot; not used for current predictions."}},
+        "organizers":[{"name":"UFC","fightCount":len(bouts),"fighterCount":len(fighters),
+            "currentFighterCount":sum(f["lastFight"]>=current_cutoff for f in fighters),"latestFightDate":latest,
+            "startingElo":1000,"ruleset":"UFC recorded bouts","isPrimary":True}],
+        "fighters":fighters,"cards":cards,"eloBins":[],
+        "telemetryCoverage":[{"organizer":"UFC","detailedRows":detailed,"eligibleRows":bundle["evaluation"]["eligibleBouts"],
+            "status":"detailed_stats_available","sources":"Pinned UFCStats archive and attributed ESPN supplement"}]}
+    Path(output).write_text(safe_json(payload),encoding="utf-8")
+    update_forecast_ledger(Path(output).with_name("ufc-forecast-ledger.json"),cards,bouts,bundle,schedule_sources=schedule_sources)
+    print(json.dumps({"fighters":len(fighters),"resultsThrough":latest,"cards":len(cards),"forecasts":payload["meta"]["predictedFightCount"],"modelSha256":bundle["meta"]["modelSha256"]},indent=2))
+    return payload
 
 def main():
-    parser = argparse.ArgumentParser()
-    parser.add_argument("--source", type=Path, default=DEFAULT_SOURCE)
-    parser.add_argument("--output", type=Path, default=DEFAULT_OUTPUT)
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--source",type=Path,required=True)
+    parser.add_argument("--model",type=Path,default=ROOT/"data"/"ufc-model.json")
+    parser.add_argument("--output",type=Path,default=ROOT/"data"/"ufc-dashboard.json")
+    parser.add_argument("--supplement",type=Path,action="append",default=[])
+    parser.add_argument("--as-of")
+    parser.add_argument("--upcoming",type=Path,help="Separately captured ESPN upcoming event feed")
     args = parser.parse_args()
-
-    fighters, organizers, latest_fight = build_mma_fighters(args.source)
-    cards, generated_at = build_cards(args.source)
-    predicted_count = sum(len(card["predicted"]) for card in cards)
-    insufficient_count = sum(len(card["insufficient"]) for card in cards)
-
-    payload = {
-        "meta": {
-            "generatedAt": generated_at,
-            "latestFightDate": latest_fight,
-            "fighterCount": len(fighters),
-            "fightCount": sum(item["fightCount"] for item in organizers),
-            "organizerCount": len(organizers),
-            "ufcFighterCount": sum(
-                1 for fighter in fighters if fighter["lastOrganizer"] == "UFC"
-            ),
-            "detailedProfileCount": sum(
-                1 for fighter in fighters if fighter["hasAdvancedStats"]
-            ),
-            "cardCount": len(cards),
-            "predictedFightCount": predicted_count,
-            "insufficientFightCount": insufficient_count,
-            "source": "Multi-promotion MMA Elo with detailed-stat ensemble outputs when eligible",
-        },
-        "organizers": organizers,
-        "fighters": fighters,
-        "cards": cards,
-        "eloBins": build_elo_bins(args.source),
-        "telemetryCoverage": build_telemetry_coverage(args.source),
-    }
-
-    args.output.parent.mkdir(parents=True, exist_ok=True)
-    with args.output.open("w", encoding="utf-8") as handle:
-        json.dump(payload, handle, separators=(",", ":"), ensure_ascii=True)
-    print(
-        f"Wrote {args.output} with {len(fighters)} fighters, "
-        f"{predicted_count} predictions, and {insufficient_count} insufficient-data fights."
-    )
-
+    build(args.source,args.model,args.output,args.supplement,args.as_of,args.upcoming)
 
 if __name__ == "__main__":
     main()

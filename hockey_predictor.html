@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Hockey Predictor | Richard Lavey</title>
-    <meta name="description" content="Multi-league hockey Elo ratings, cross-league matchup projections, roster snapshots, model comparisons, and Monte Carlo season forecasts.">
+    <meta name="description" content="NHL statistical forecasts with dated official inputs, transparent chronological evaluation, upcoming games and reproducible playoff simulations. Historical multi-league research is labeled separately.">
     <link rel="stylesheet" href="css/styles.css?v=20260817-ada2">
     <link rel="stylesheet" href="css/hockey-predictor.css?v=20260817-ada3">
 </head>
@@ -13,9 +13,9 @@
     <main id="main-content" class="hp-app" tabindex="-1">
         <section class="hp-hero" aria-labelledby="hp-title">
             <div class="hp-hero-copy">
-                <p class="hp-kicker">23 leagues · two Elo models · 10,000 simulations</p>
+                <p class="hp-kicker">NHL team benchmark · official schedule · research archives</p>
                 <h1 id="hp-title">Hockey Predictor</h1>
-                <p>Explore roster-aware ratings, compare any two clubs—even across leagues—and simulate the 2026–27 regular season and playoffs. The predictor defaults to the NHL and keeps model assumptions visible.</p>
+                <p>Explore a current NHL team-results benchmark, upcoming game probabilities and reproducible season simulations. Player Elo and other leagues remain dated research archives with their limits visible.</p>
             </div>
             <dl class="hp-meta">
                 <div><dt>Model snapshot</dt><dd id="hp-generated">Loading</dd></div>
@@ -25,8 +25,8 @@
         </section>
 
         <aside class="hp-notice" role="note">
-            <strong>Projection, not a promise.</strong>
-            <span>Elo probabilities and Monte Carlo outcomes are estimates for analysis—not betting advice. Coverage quality is shown for every league.</span>
+            <strong id="hp-status-title">Transparent model scope.</strong>
+            <span id="hp-freshness-note">NHL predictions use team results. Current player quality, injuries and starting goalies are not modeled. Data dates and evaluation results are shown below.</span>
         </aside>
 
         <section class="hp-context" aria-label="Predictor controls">
@@ -34,7 +34,7 @@
                 <span>League</span>
                 <select id="hp-league" aria-label="Select a hockey league"></select>
             </label>
-            <fieldset class="hp-segmented">
+            <fieldset class="hp-segmented" id="hp-model-controls">
                 <legend>Calculator</legend>
                 <label><input type="radio" name="hp-model" value="combined" checked><span>Combined Elo</span></label>
                 <label><input type="radio" name="hp-model" value="league"><span>League-only</span></label>
@@ -62,9 +62,9 @@
             </header>
             <div class="hp-metrics">
                 <article><span>Rated teams</span><strong id="hp-team-count">—</strong><small id="hp-team-count-note">Current field</small></article>
-                <article><span>Backtest games</span><strong id="hp-backtest-games">—</strong><small>Sequential pre-game tests</small></article>
-                <article><span>Model accuracy</span><strong id="hp-accuracy">—</strong><small id="hp-accuracy-ci">95% interval</small></article>
-                <article><span>Roster coverage</span><strong id="hp-roster-coverage">—</strong><small>Games with player box scores</small></article>
+                <article><span id="hp-eval-games-label">Evaluation games</span><strong id="hp-backtest-games">—</strong><small id="hp-eval-period">Sequential pre-game tests</small></article>
+                <article><span>Evaluation accuracy</span><strong id="hp-accuracy">—</strong><small id="hp-accuracy-ci">95% interval</small></article>
+                <article><span id="hp-coverage-label">Data coverage</span><strong id="hp-roster-coverage">—</strong><small id="hp-coverage-note">Model scope</small></article>
             </div>
             <section class="hp-winner-grid" aria-label="Projected champions">
                 <article class="hp-winner hp-winner-primary">
@@ -96,6 +96,11 @@
             <article class="hp-card hp-table-card">
                 <header><div><p class="hp-kicker">At a glance</p><h3>League Power Ranking</h3></div><button type="button" class="hp-text-button" data-hp-view="simulation">View full simulation →</button></header>
                 <div class="hp-table-wrap"><table><thead><tr><th>Rank</th><th>Team</th><th>Elo</th><th>Avg. points</th><th>Regular title</th><th>Playoff title</th></tr></thead><tbody id="hp-overview-table"></tbody></table></div>
+            </article>
+            <article class="hp-card hp-table-card" id="hp-upcoming-card">
+                <header><div><p class="hp-kicker">Published before game time</p><h3>Upcoming NHL Games</h3></div><span id="hp-upcoming-period"></span></header>
+                <p>Team-results probabilities include home ice. Check the source date before using a forecast; lineup and goalie news can change the matchup.</p>
+                <div class="hp-table-wrap"><table><thead><tr><th>Start (Eastern)</th><th>Matchup</th><th>Home win</th><th>Favorite</th><th>Model chance</th></tr></thead><tbody id="hp-upcoming-table"></tbody></table></div>
             </article>
         </section>
 
@@ -133,7 +138,7 @@
         <section class="hp-panel" data-hp-panel="simulation" role="tabpanel" aria-labelledby="hp-simulation-heading" hidden>
             <header class="hp-section-heading hp-simulation-heading">
                 <div><p class="hp-kicker">Regular season through championship</p><h2 id="hp-simulation-heading">2026–27 Monte Carlo Projection</h2></div>
-                <div class="hp-run-control"><label><span>Runs</span><select id="hp-runs"><option value="1000">1,000</option><option value="5000">5,000</option><option value="10000" selected>10,000</option></select></label><button id="hp-run-simulation" type="button">Run again</button></div>
+                <div class="hp-run-control"><label><span>Published runs</span><select id="hp-runs" disabled><option value="10000" selected>10,000</option></select></label><button id="hp-run-simulation" type="button" disabled>Deterministic published run</button></div>
             </header>
             <p id="hp-simulation-status" class="hp-status" role="status" aria-live="polite">Showing the published 10,000-run model.</p>
             <div class="hp-sim-winners">
@@ -173,25 +178,27 @@
                 <div><p class="hp-kicker">Transparent evaluation</p><h2 id="hp-model-heading">Model Quality &amp; Coverage</h2></div>
                 <p>Rolling, pre-game backtests</p>
             </header>
-            <section class="hp-model-explainer">
+            <section class="hp-model-explainer" id="hp-method-explainer">
                 <article><span>Combined Elo</span><strong>Transfer-aware</strong><p>One identity and rating follows a player or club between organizations, enabling meaningful cross-league comparisons.</p></article>
                 <article><span>League-only Elo</span><strong>Competition-isolated</strong><p>Ratings reset within each organization, reducing cross-league assumptions and creating a clean league-specific baseline.</p></article>
                 <article><span>Selection rule</span><strong id="hp-selection-rule">Lower log loss</strong><p>Probability quality drives the recommendation; favorite-pick accuracy breaks near ties.</p></article>
             </section>
             <div class="hp-model-comparison">
-                <article><span>Combined accuracy</span><strong id="hp-combined-accuracy">—</strong><small id="hp-combined-loss">—</small></article>
-                <article><span>League-only accuracy</span><strong id="hp-league-accuracy">—</strong><small id="hp-league-loss">—</small></article>
-                <article><span>Recommended for this league</span><strong id="hp-recommended-model">—</strong><small id="hp-recommendation-detail">—</small></article>
+                <article><span id="hp-combined-label">Combined accuracy</span><strong id="hp-combined-accuracy">—</strong><small id="hp-combined-loss">—</small></article>
+                <article><span id="hp-league-label">League-only accuracy</span><strong id="hp-league-accuracy">—</strong><small id="hp-league-loss">—</small></article>
+                <article><span id="hp-recommendation-label">Recommended for this league</span><strong id="hp-recommended-model">—</strong><small id="hp-recommendation-detail">—</small></article>
             </div>
+            <article class="hp-card hp-table-card" id="hp-evaluation-details"></article>
             <article class="hp-card hp-table-card">
                 <header><div><p class="hp-kicker">All organizations</p><h3>League Model Comparison</h3></div><span>Click a row to open</span></header>
-                <div class="hp-table-wrap"><table><thead><tr><th>League</th><th>Games</th><th>Combined</th><th>League-only</th><th>Recommended</th><th>Player-boxscore coverage</th><th>Latest game</th></tr></thead><tbody id="hp-model-table"></tbody></table></div>
+                <p>NHL shows the complete-season benchmark and prior-games home baseline. Archived leagues show their original combined and league-only aggregate results. The evaluation periods differ.</p>
+                <div class="hp-table-wrap"><table><thead><tr><th>League</th><th>Evaluation games</th><th>Primary accuracy</th><th>Comparison accuracy</th><th>Status</th><th>Data scope</th><th>Latest game</th></tr></thead><tbody id="hp-model-table"></tbody></table></div>
             </article>
-            <section class="hp-sources"><h3>Data notes &amp; sources</h3><div id="hp-source-links"></div><p>Score-only leagues update a team fallback rating but do not claim player-roster precision. Expansion teams without game history begin at the 1,000 Elo baseline. Balanced projections model a full season against the displayed active field when an exact future schedule is not available.</p></section>
+            <section class="hp-sources"><h3>Data notes &amp; sources</h3><div id="hp-source-links"></div><p>The current NHL benchmark uses official completed games, standings and the remaining schedule. Archived leagues retain their original data dates. Cross-league scales are unvalidated, and archived balanced-season scenarios are not current playoff forecasts.</p></section>
         </section>
     </main>
     <footer><p>&copy; 2026 Richard Lavey. All rights reserved.</p></footer>
     <script src="js/includeHeader.js?v=20260817-ada3"></script>
-    <script src="js/hockeyPredictor.js?v=20260817-ada"></script>
+    <script src="js/hockeyPredictor.js?v=20261130-audited"></script>
 </body>
 </html>

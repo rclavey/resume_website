@@ -34,68 +34,19 @@ const dashboardColors = {
 };
 
 const modelCatalog = [
-    {
-        key: 'ensemble_score', title: 'Detailed Stats Ensemble', type: 'Primary model when eligible', primary: true,
-        description: 'When both fighters have the required detailed statistics, selects the deepest available history scenario and combines every eligible component probability with a gradient forest, regardless of promotion.',
-        equation: 'P(final) = reconcile(GBDT_scenario(component scores A->B), GBDT_scenario(B->A))'
-    },
-    {
-        key: 'elo_score', title: 'Elo Baseline', type: 'Fallback model',
-        description: 'Transforms the difference between current cross-promotion fighter ratings into an expected win probability. Every fighter receives an Elo score; matchups without complete telemetry use Elo only.',
-        equation: 'P(A) = 1 / (1 + 10 ^ ((R_B - R_A) / 400))'
-    },
-    {
-        key: 'base_logistic_score', title: 'Base Logistic', type: 'Statistical model',
-        description: 'A logistic regression over latest-fight differences in striking, grappling, age, stance, and Elo. Multicollinear features are removed before fitting.',
-        equation: 'P(A) = 1 / (1 + exp(-(beta_0 + sum(beta_j * delta_x_j))))'
-    },
-    {
-        key: 'style_matchup_score', title: 'Style Matchup', type: 'Statistical model',
-        description: 'Maps each fighter into one of three learned style clusters, one-hot encodes the pairing, and applies a style-interaction logistic coefficient.',
-        equation: 'P(A) = logistic(alpha_0 + alpha_(style_A, style_B))'
-    },
-    {
-        key: 'moving_avg_3_score', title: '3-Fight Window', type: 'History model',
-        description: 'Compares each fighter\'s change across a three-fight performance window for twenty pace, target, grappling, and defensive metrics.',
-        equation: 'delta_m = (x_A,t - x_A,t-3) - (x_B,t - x_B,t-3); P = logistic(beta * delta)'
-    },
-    {
-        key: 'moving_avg_5_score', title: '5-Fight Window', type: 'History model',
-        description: 'Extends the rolling logistic model with both three- and five-fight changes, requiring deeper shared history before it can produce a score.',
-        equation: 'P(A) = logistic(beta_0 + beta_3 * delta_3 + beta_5 * delta_5)'
-    },
-    {
-        key: 'moving_avg_7_score', title: '7-Fight Window', type: 'History model',
-        description: 'Adds seven-fight performance changes to the three- and five-fight feature blocks for established fighters.',
-        equation: 'P(A) = logistic(beta_0 + sum(beta_n * delta_n)), n in {3, 5, 7}'
-    },
-    {
-        key: 'moving_avg_10_score', title: '10-Fight Window', type: 'History model',
-        description: 'The deepest rolling logistic model uses three-, five-, seven-, and ten-fight changes and routes the matchup to the most experienced ensemble scenario.',
-        equation: 'P(A) = logistic(beta_0 + sum(beta_n * delta_n)), n in {3, 5, 7, 10}'
-    },
-    {
-        key: 'gradient_boost_score', title: 'Gradient Boost', type: 'Tree model',
-        description: 'One hundred shallow decision trees learn nonlinear interactions among the latest statistical differences, stances, ages, and Elo features.',
-        equation: 'P(A) = logistic(F_0 + 0.1 * sum(tree_m(x))), m = 1..100'
-    },
-    {
-        key: 'multi_layer_perceptron_score', title: 'Neural Network', type: 'Neural model',
-        description: 'A feed-forward multilayer perceptron processes the same latest-fight difference features through learned dense layers and a logistic output.',
-        equation: 'P(A) = logistic(W_L * phi(... phi(W_1 x + b_1)) + b_L)'
-    }
+    { key: 'ensemble_score', title: 'Calibrated Selected Model', type: 'Published forecast', primary: true,
+      description: 'A blend weight is selected on January–June 2024 bouts. A separate July–December 2024 sample calibrates its probabilities. The 2025-onward holdout is untouched by both choices. A weight of 100% logistic means this is calibrated logistic regression.',
+      equation: 'P = logistic(slope × logit(weight × P_logistic + (1 − weight) × P_tree))' },
+    { key: 'elo_score', title: 'Elo Baseline', type: 'Transparent comparison and fallback',
+      description: 'UFC fighters start at 1,000; completed wins and losses update a fixed K = 32 rating. Draws and no contests do not create wins or losses. Cross-promotion archived ratings have separate coverage and no validated cross-promotion accuracy claim.',
+      equation: 'P(A) = 1 / (1 + 10 ^ ((R_B − R_A) / 400))' },
+    { key: 'base_logistic_score', title: 'Regularized Logistic', type: 'Statistical component',
+      description: 'Uses 42 differences in prior Elo, observed history, career and last-five striking/grappling rates and target shares. Historical profile age, stance, height and reach are excluded because their pre-bout timestamps are unverified. Scaling and coefficients are fitted on pre-2024 bouts only.',
+      equation: 'P(A) = reconcile(logistic(beta × standardized differences))' },
+    { key: 'gradient_boost_score', title: 'Gradient Boost', type: 'Nonlinear comparison',
+      description: 'Eighty depth-two trees use the same strictly pre-bout features. Both fighter orientations are reconciled so swapping the names complements the probability.',
+      equation: 'P(A) = (tree(A,B) + 1 − tree(B,A)) / 2' }
 ];
-
-const signalKeyByLabel = {
-    'Base logistic': 'base_logistic_score',
-    'Style matchup': 'style_matchup_score',
-    '3-fight window': 'moving_avg_3_score',
-    '5-fight window': 'moving_avg_5_score',
-    '7-fight window': 'moving_avg_7_score',
-    '10-fight window': 'moving_avg_10_score',
-    'Gradient boost': 'gradient_boost_score',
-    'Neural network': 'multi_layer_perceptron_score'
-};
 
 const element = id => document.getElementById(id);
 
@@ -158,17 +109,6 @@ function ratingProbability(ratingOne, ratingTwo) {
     return 1 / (1 + (10 ** ((ratingTwo - ratingOne) / 400)));
 }
 
-function wilsonInterval(probability, sampleSize, z = 1.96) {
-    if (!sampleSize) {
-        return null;
-    }
-    const denominator = 1 + ((z ** 2) / sampleSize);
-    const center = (probability + ((z ** 2) / (2 * sampleSize))) / denominator;
-    const margin = (z * Math.sqrt(
-        (probability * (1 - probability) / sampleSize) + ((z ** 2) / (4 * (sampleSize ** 2)))
-    )) / denominator;
-    return [Math.max(0, center - margin), Math.min(1, center + margin)];
-}
 
 function fairOdds(probability) {
     const bounded = Math.min(0.999, Math.max(0.001, probability));
@@ -188,22 +128,11 @@ function fairOddsText(probability) {
 }
 
 function probabilityRangeMarkup(name, probability, interval, tone) {
-    const range = interval || [probability, probability];
-    const lower = Math.max(0, range[0]);
-    const upper = Math.min(1, range[1]);
-    const rangeLabel = `${formatPercent(lower * 100, 1)}-${formatPercent(upper * 100, 1)}`;
-    return `
-        <div class="probability-range-row">
-            <div class="probability-range-label">
-                <strong>${escapeHtml(name)}</strong>
-                <span>${formatPercent(probability * 100, 1)} | Fair ${escapeHtml(fairOddsText(probability))}</span>
-            </div>
-            <div class="probability-range-track" role="img" aria-label="${escapeHtml(name)} projected at ${formatPercent(probability * 100, 1)} with a 95% range of ${rangeLabel}">
-                <span class="probability-range-line ${tone}" style="left:${lower * 100}%;width:${Math.max(0, (upper - lower) * 100)}%"></span>
-                <i class="probability-range-point ${tone}" style="left:${probability * 100}%"></i>
-            </div>
-            <div class="probability-range-scale"><span>0%</span><strong>95% range ${rangeLabel}</strong><span>100%</span></div>
-        </div>`;
+    return `<div class="probability-range-row">
+        <div class="probability-range-label"><strong>${escapeHtml(name)}</strong><span>${formatPercent(probability * 100, 1)} | Fair ${escapeHtml(fairOddsText(probability))}</span></div>
+        <div class="probability-range-track" role="img" aria-label="${escapeHtml(name)} projected probability ${formatPercent(probability * 100, 1)}">
+            <i class="probability-range-point ${tone}" style="left:${probability * 100}%"></i></div>
+        <div class="probability-range-scale"><span>0%</span><strong>Model estimate</strong><span>100%</span></div></div>`;
 }
 
 function formDots(form) {
@@ -212,7 +141,7 @@ function formDots(form) {
     }
     const dots = form.split('').map(result => {
         const className = result === 'W' ? 'win' : result === 'L' ? 'loss' : 'draw';
-        return `<i class="${className}" title="${result === 'W' ? 'Win' : result === 'L' ? 'Loss' : 'Draw'}"></i>`;
+        return `<i class="${className}" title="${result === 'W' ? 'Win' : result === 'L' ? 'Loss' : result === 'N' ? 'No contest' : 'Draw'}"></i>`;
     }).join('');
     return `<span class="form-dots" aria-label="Last five results ${escapeHtml(form)}">${dots}</span>`;
 }
@@ -671,7 +600,7 @@ function updateCrossPromotionNote() {
         && organizationTwo !== 'all'
         && organizationOne !== organizationTwo;
     element('cross-promotion-note').textContent = crossPromotion
-        ? `Cross-promotion scenario: ${organizationOne} vs ${organizationTwo}. Advanced models activate whenever both fighters have complete detailed statistics.`
+        ? `Cross-promotion scenario: ${organizationOne} vs ${organizationTwo}. Detailed models have been evaluated on UFC bouts only; cross-promotion ratings are exploratory.`
         : 'Choose different fighter promotions to create a cross-promotion fight. Elo remains available for every matchup.';
 }
 
@@ -701,12 +630,13 @@ function matchupReliability(fighterOne, fighterTwo) {
 
 function scenarioLabel(scenario) {
     const labels = {
-        '3to5': '3-fight scenario',
+        chronological: 'Career + last-five history',
+        '3to5': 'Archived scenario',
         '5to7': '5-fight scenario',
         '7to10': '7-fight scenario',
         over10: '10-fight scenario'
     };
-    return labels[scenario] || 'No ensemble scenario';
+    return labels[scenario] || 'Elo fallback';
 }
 
 function renderMatchup() {
@@ -726,7 +656,7 @@ function renderMatchup() {
         fighterOne.name,
         fighterTwo.name,
         fighterOne.lastOrganizer || 'UFC',
-        dashboardState.data.meta.latestFightDate
+        new Date(Date.now() + 86400000).toISOString().slice(0, 10)
     );
     const selectedScore = element('matchup-score-model').value;
     const effectiveScore = selectedScore === 'best_available_score'
@@ -739,7 +669,7 @@ function renderMatchup() {
     const scoreAvailable = Number.isFinite(selectedProbability);
     const probabilityOne = scoreAvailable ? selectedProbability : 0.5;
     const probabilityTwo = 1 - probabilityOne;
-    const interval = wilsonInterval(probabilityOne, Math.min(fighterOne.fights, fighterTwo.fights));
+    const interval = null;
     const intervalTwo = interval ? [1 - interval[1], 1 - interval[0]] : null;
     const [reliability, reliabilityClass] = matchupReliability(fighterOne, fighterTwo);
     const availableScoreCount = modelResult
@@ -764,9 +694,7 @@ function renderMatchup() {
     element('projection-kicker').textContent = `${selectedLabel} projection`;
     element('projection-heading').textContent = scoreAvailable ? 'Projected win probability' : 'Projection unavailable';
     element('matchup-elo-gap').textContent = `${selectedLabel} | ${ratingGap >= 0 ? '+' : ''}${formatNumber(ratingGap, 0)} Elo difference`;
-    element('matchup-confidence').textContent = interval && scoreAvailable
-        ? `95% model range using the smaller ${Math.min(fighterOne.fights, fighterTwo.fights)}-fight MMA sample`
-        : '95% interval unavailable';
+    element('matchup-confidence').textContent = modelResult?.reason || `Point estimate; observed data through ${formatDate(modelResult?.resultsAsOf)}. No individual-fight confidence interval is claimed.`;
     element('matchup-reliability').textContent = effectiveScore === 'ensemble_score'
         ? scenarioLabel(modelResult?.scenario)
         : 'Elo only';
@@ -803,8 +731,9 @@ function renderMatchupComparison(fighterOne, fighterTwo) {
         ['Takedown accuracy', formatPercent(fighterOne.takedownAccuracy, 1), formatPercent(fighterTwo.takedownAccuracy, 1)],
         ['Sub attempts / 15 min', formatNumber(fighterOne.submissionAttemptsPer15, 2), formatNumber(fighterTwo.submissionAttemptsPer15, 2)],
         ['Control time share', formatPercent(fighterOne.controlPct, 1), formatPercent(fighterTwo.controlPct, 1)],
-        ['Style cluster', fighterOne.style, fighterTwo.style],
-        ['Age at last fight', formatNumber(fighterOne.ageAtLastFight, 1), formatNumber(fighterTwo.ageAtLastFight, 1)]
+        ['Reported stance (descriptive only)', fighterOne.style, fighterTwo.style],
+        ['Telemetry through', formatDate(fighterOne.lastTelemetry), formatDate(fighterTwo.lastTelemetry)],
+        ['No contests', formatNumber(fighterOne.noContests), formatNumber(fighterTwo.noContests)]
     ] : [];
     const rows = [...coreRows, ...advancedRows];
     element('matchup-comparison-body').innerHTML = rows.map(row => `
@@ -1034,8 +963,8 @@ function filteredFightRows() {
         }))
     )).filter(({ card, fight }) => {
         const matchesModel = model === 'all'
-            || (model === 'advanced' && fight.modelType === 'Advanced ensemble')
-            || (model === 'elo' && fight.modelType !== 'Advanced ensemble');
+            || (model === 'advanced' && fight.modelType === 'Calibrated model')
+            || (model === 'elo' && fight.modelType !== 'Calibrated model');
         const isConfirmed = !`${fight.fighterOne} ${fight.fighterTwo}`.toLowerCase().includes('tba');
         const haystack = `${fight.fighterOne} ${fight.fighterTwo} ${fight.favorite} ${card.event} ${card.organizer}`.toLowerCase();
         return matchesModel && (status === 'all' || isConfirmed) && (!search || haystack.includes(search));
@@ -1195,7 +1124,7 @@ function renderFightDetail(fight, row = null) {
         ? ratingProbability(fighterOne.currentRating, fighterTwo.currentRating)
         : null;
     const sampleSize = fighterOne && fighterTwo ? Math.min(fighterOne.fights, fighterTwo.fights) : 0;
-    const intervalOne = wilsonInterval(fight.probabilityOne, sampleSize);
+    const intervalOne = null;
     const intervalTwo = intervalOne ? [1 - intervalOne[1], 1 - intervalOne[0]] : null;
 
     element('fight-detail-title').textContent = `${fight.fighterOne} vs ${fight.fighterTwo}`;
@@ -1275,44 +1204,23 @@ function populateModelExplorer() {
 }
 
 function renderScenarioCards() {
-    const order = ['3to5', '5to7', '7to10', 'over10'];
-    const depth = { '3to5': 3, '5to7': 5, '7to10': 7, over10: 10 };
-    element('scenario-cards').innerHTML = order.map(scenario => {
-        const metrics = dashboardState.modelBundle.scenarios[scenario];
-        const inputCount = dashboardState.modelBundle.models.ensemble[scenario].features.length;
-        return `
-            <article class="scenario-card">
-                <span>Deepest shared window</span>
-                <strong>${depth[scenario]} fights</strong>
-                <dl>
-                    <dt>Component inputs</dt><dd>${inputCount}</dd>
-                    <dt>Test AUC</dt><dd>${metrics.auc === null ? '-' : formatNumber(metrics.auc, 3)}</dd>
-                    <dt>Test accuracy</dt><dd>${metrics.accuracy === null ? '-' : formatPercent(metrics.accuracy * 100, 1)}</dd>
-                    <dt>Test matchups</dt><dd>${formatNumber(metrics.testSize)}</dd>
-                </dl>
-            </article>`;
-    }).join('');
+    const report = dashboardState.modelBundle.evaluation;
+    const labels = { train: 'Fit model', selection: 'Select blend', calibration: 'Calibrate', holdout: 'Untouched holdout' };
+    const cards = Object.entries(report.partitions).map(([key, part]) => `<article class="scenario-card"><span>${labels[key]}</span><strong>${formatNumber(part.games)} bouts</strong><p>${formatDate(part.from)} to ${formatDate(part.through)}</p></article>`).join('');
+    const route = report.routing;
+    const score = route.allBoutsMetrics;
+    element('scenario-cards').innerHTML = cards + `<article class="model-card primary" style="grid-column:1/-1"><h3>Every decided holdout bout</h3>
+        <p>${formatNumber(route.detailedEligibleBouts)} of ${formatNumber(route.allDecidedBouts)} decided bouts (${formatPercent(route.detailedCoverage * 100)}) qualified for detailed statistics; ${formatNumber(route.fallbackBouts)} used Elo. Forecasts were withheld for ${formatNumber(route.withheldIdentityOrResultBouts)} bouts with unresolved identities or results.</p>
+        <p>Combined routing on ${formatNumber(score.games)} scored bouts: ${formatPercent(score.accuracy * 100)} accuracy · ${formatNumber(score.brier, 4)} Brier · ${formatNumber(score.logLoss, 4)} log loss. Same-bout Elo: ${formatPercent(route.allBoutsEloBaseline.accuracy * 100)} accuracy · ${formatNumber(route.allBoutsEloBaseline.brier, 4)} Brier.</p>
+        <p>The component scores below use the identical detailed-eligible subset. Lower Brier and log loss are better. These results do not establish a betting edge.</p>
+        <p><a href="data/ufc-evaluation.json">Evaluation and source audit</a> · <a href="data/ufc-routing-holdout.csv">All-bout prediction ledger</a> · <a href="data/ufc-holdout-predictions.csv">Component comparison ledger</a></p></article>`;
 }
 
 function modelMetricMarkup(model) {
-    if (model.key === 'ensemble_score') {
-        const scenarios = Object.values(dashboardState.modelBundle.scenarios);
-        const aucValues = scenarios.map(item => item.auc).filter(Number.isFinite);
-        const accuracyValues = scenarios.map(item => item.accuracy).filter(Number.isFinite);
-        return `
-            <span>4 scenario forests</span>
-            <span>Test AUC ${formatNumber(Math.min(...aucValues), 3)}-${formatNumber(Math.max(...aucValues), 3)}</span>
-            <span>Accuracy ${formatPercent(Math.min(...accuracyValues) * 100, 1)}-${formatPercent(Math.max(...accuracyValues) * 100, 1)}</span>`;
-    }
-    if (model.key === 'elo_score') {
-        return '<span>400-point logistic scale</span><span>Transparent baseline</span>';
-    }
     const metrics = dashboardState.modelBundle.metrics[model.key];
-    if (!metrics) return '<span>Generated component</span>';
-    return `
-        <span>AUC ${metrics.auc === null ? '-' : formatNumber(metrics.auc, 3)}</span>
-        <span>Accuracy ${metrics.accuracy === null ? '-' : formatPercent(metrics.accuracy * 100, 1)}</span>
-        ${metrics.observations ? `<span>${formatNumber(metrics.observations)} observations</span>` : ''}`;
+    if (!metrics) return '<span>No verified evaluation</span>';
+    return `<span>${formatNumber(metrics.games)} identical held-out bouts</span><span>Accuracy ${formatPercent(metrics.accuracy * 100, 1)}</span>
+        <span>AUC ${formatNumber(metrics.auc, 3)}</span><span>Brier ${formatNumber(metrics.brier, 4)}</span><span>Log loss ${formatNumber(metrics.logLoss, 4)}</span>`;
 }
 
 function renderModelCatalog() {
@@ -1341,10 +1249,6 @@ function generatedModelScores(item) {
         item.date
     );
     if (!result) return null;
-    result.probabilities.elo_score = fight.eloProbabilityOne ?? result.probabilities.elo_score;
-    if (Number.isFinite(fight.advancedEnsembleProbabilityOne)) {
-        result.probabilities.ensemble_score = fight.advancedEnsembleProbabilityOne;
-    }
     return result;
 }
 
@@ -1410,7 +1314,7 @@ function renderModelExplorer() {
 }
 
 function renderMethodology() {
-    const bins = dashboardState.data.eloBins;
+    const bins = dashboardState.modelBundle.evaluation.holdout.ensemble_score.calibration;
     const selected = selectedOrganizer()?.name;
     const coverageRows = [...(dashboardState.data.telemetryCoverage || [])]
         .sort((a, b) => Number(b.organizer === selected) - Number(a.organizer === selected)
@@ -1431,17 +1335,17 @@ function renderMethodology() {
         </tr>
     `).join('');
     element('elo-calibration-body').innerHTML = bins.map(bin => `
-        <tr><td>${escapeHtml(bin.range)}</td><td>${formatNumber(bin.fights)}</td><td>${formatPercent(bin.winPct, 1)}</td><td>${formatPercent(bin.lower, 1)}-${formatPercent(bin.upper, 1)}</td></tr>
+        <tr><td>${formatPercent(bin.lower * 100, 0)}–${formatPercent(bin.upper * 100, 0)}</td><td>${formatNumber(bin.games)}</td><td>${formatPercent(bin.observedRate * 100, 1)}</td><td>${formatPercent(bin.observedRateInterval[0] * 100, 1)}–${formatPercent(bin.observedRateInterval[1] * 100, 1)}</td></tr>
     `).join('');
 
     createChart('elo-calibration', 'elo-calibration-chart', {
         type: 'line',
         data: {
-            labels: bins.map(bin => bin.range),
+            labels: bins.map(bin => `${Math.round(bin.lower * 100)}–${Math.round(bin.upper * 100)}%`),
             datasets: [
                 {
-                    label: 'Higher-rated fighter win rate',
-                    data: bins.map(bin => bin.winPct),
+                    label: 'Observed fighter-A win rate',
+                    data: bins.map(bin => bin.observedRate * 100),
                     borderColor: dashboardColors.teal,
                     backgroundColor: dashboardColors.tealSoft,
                     fill: true,
@@ -1449,8 +1353,8 @@ function renderMethodology() {
                     tension: 0.18
                 },
                 {
-                    label: 'Even chance',
-                    data: bins.map(() => 50),
+                    label: 'Mean forecast probability',
+                    data: bins.map(bin => bin.meanProbability * 100),
                     borderColor: dashboardColors.muted,
                     borderDash: [5, 5],
                     pointRadius: 0
@@ -1460,7 +1364,7 @@ function renderMethodology() {
         options: chartOptions({
             scales: {
                 x: { grid: { display: false }, ticks: { color: dashboardColors.muted, maxRotation: 45, minRotation: 45 } },
-                y: { min: 40, max: 100, ticks: { color: dashboardColors.muted, callback: value => `${value}%` } }
+                y: { min: 0, max: 100, ticks: { color: dashboardColors.muted, callback: value => `${value}%` } }
             }
         })
     });
@@ -1641,10 +1545,15 @@ async function initializeDashboard() {
             throw new Error(`MMA data request failed with ${dataResponse.status}/${modelResponse.status}`);
         }
         const [data, modelBundle] = await Promise.all([dataResponse.json(), modelResponse.json()]);
+        if (!data.meta.snapshotSha256 || data.meta.snapshotSha256 !== modelBundle.meta.snapshotSha256 || data.meta.modelSha256 !== modelBundle.meta.modelSha256) throw new Error('MMA data and model snapshots do not match.');
         dashboardState.data = data;
         dashboardState.modelBundle = modelBundle;
         dashboardState.fighterMap = new Map(data.fighters.map(fighter => [fighter.name, fighter]));
         dashboardState.modelEngine = new UfcModelEngine(modelBundle, dashboardState.fighterMap);
+        element('model-data-status').textContent = `Completed results through ${formatDate(modelBundle.meta.resultsAsOf)}; latest complete telemetry ${formatDate(modelBundle.meta.featuresAsOf)}. Model ${modelBundle.meta.version}. Per-fighter coverage is checked before scoring.`;
+        const options = UFC_SCORE_KEYS.map(key => `<option value="${key}">${UFC_SCORE_LABELS[key]}</option>`).join('');
+        element('matchup-score-model').innerHTML = '<option value="best_available_score">Best available</option>' + options;
+        element('model-focus-filter').innerHTML = '<option value="all">All models</option>' + options;
 
         Chart.defaults.font.family = 'ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif';
         Chart.defaults.color = dashboardColors.muted;

@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>MMA Fight Predictor | Richard Lavey</title>
+    <title>UFC Fight Analysis | Richard Lavey</title>
     <meta name="description" content="Multi-promotion MMA Elo ratings, UFC-focused analytics, cross-promotion hypothetical matchups, detailed-stat fight predictions, and upcoming cards from every collected promotion.">
     <link rel="stylesheet" href="css/styles.css?v=20260817-ada2">
     <link rel="stylesheet" href="css/ufc-dashboard.css?v=20260817-ada2">
@@ -13,9 +13,9 @@
     <main id="main-content" class="ufc-dashboard" tabindex="-1">
         <section class="ufc-masthead" aria-labelledby="ufc-title">
             <div>
-                <p class="dashboard-eyebrow">UFC-first · 27-promotion coverage</p>
-                <h1 id="ufc-title">MMA Fight Predictor</h1>
-                <p class="dashboard-intro">Explore a shared cross-promotion rating system, compare fighters from different organizations, and inspect upcoming fight predictions. UFC remains the primary focus, while detailed statistical models activate for any matchup with sufficient fighter telemetry.</p>
+                <p class="dashboard-eyebrow">UFC · chronological validation</p>
+                <h1 id="ufc-title">UFC Fight Analysis</h1>
+                <p class="dashboard-intro">Compare fighters, inspect upcoming UFC matchups, and audit a chronological prediction model. Detailed forecasts use recorded pre-fight statistics; archived cross-promotion rankings remain exploratory.</p>
             </div>
             <dl class="snapshot-meta">
                 <div>
@@ -30,8 +30,8 @@
         </section>
 
         <aside class="analytics-disclaimer" role="note">
-            <strong>Model disclaimer</strong>
-            <span>These estimates are an analytical project, not betting advice. Historical performance does not guarantee future results.</span>
+            <strong>Data and evaluation</strong>
+            <span id="model-data-status">Loading the model version and source coverage.</span>
         </aside>
 
         <section class="promotion-command" aria-label="Promotion controls">
@@ -54,7 +54,7 @@
             <button type="button" role="tab" aria-selected="false" aria-controls="methodology-panel" data-dashboard-view="methodology">Methodology</button>
         </nav>
 
-        <div id="dashboard-loading" class="dashboard-loading" role="status" aria-live="polite">Loading multi-promotion MMA analytics...</div>
+        <div id="dashboard-loading" class="dashboard-loading" role="status" aria-live="polite">Loading UFC analytics...</div>
 
         <section id="overview-panel" class="dashboard-panel" role="tabpanel" data-dashboard-panel="overview">
             <div class="panel-heading">
@@ -93,8 +93,8 @@
             </div>
 
             <section class="ensemble-overview" aria-label="Ensemble model overview">
-                <div><span>Every matchup</span><strong>Best available model</strong><small>Detailed-stat ensemble when eligible, Elo-only fallback otherwise</small></div>
-                <div><span>Detailed stats</span><strong>Advanced ensemble</strong><small>Style, rolling windows, gradient trees, and neural scores</small></div>
+                <div><span>Every matchup</span><strong>Best available model</strong><small>Chronologically evaluated model when eligible; Elo fallback otherwise</small></div>
+                <div><span>Detailed stats</span><strong>Calibrated model</strong><small>42 historical inputs; selected logistic model with Elo and tree comparisons</small></div>
                 <button type="button" data-dashboard-view="models">Explore model</button>
             </section>
 
@@ -275,16 +275,10 @@
                     <span>Projection score</span>
                     <select id="matchup-score-model">
                         <option value="best_available_score">Best available</option>
-                        <option value="ensemble_score">Detailed stats ensemble</option>
+                        <option value="ensemble_score">Calibrated selected model</option>
                         <option value="elo_score">Elo baseline</option>
-                        <option value="base_logistic_score">Base logistic</option>
-                        <option value="style_matchup_score">Style matchup</option>
-                        <option value="moving_avg_3_score">3-fight window</option>
-                        <option value="moving_avg_5_score">5-fight window</option>
-                        <option value="moving_avg_7_score">7-fight window</option>
-                        <option value="moving_avg_10_score">10-fight window</option>
+                        <option value="base_logistic_score">Regularized logistic</option>
                         <option value="gradient_boost_score">Gradient boost</option>
-                        <option value="multi_layer_perceptron_score">Neural network</option>
                     </select>
                 </label>
                 <div><span>Active scenario</span><strong id="matchup-scenario">Calculating</strong></div>
@@ -314,7 +308,7 @@
                 <div id="matchup-probability-ranges" class="probability-ranges" aria-label="Projected probability uncertainty and fair odds"></div>
                 <div class="projection-meta">
                     <span id="matchup-elo-gap">0 Elo difference</span>
-                    <span id="matchup-confidence">95% interval unavailable</span>
+                    <span id="matchup-confidence">Select a matchup to view model availability.</span>
                 </div>
             </section>
 
@@ -370,7 +364,7 @@
                     <span>Prediction model</span>
                     <select id="fight-model-filter">
                         <option value="all">All models</option>
-                        <option value="advanced">Advanced ensemble</option>
+                        <option value="advanced">Calibrated model</option>
                         <option value="elo">Elo only</option>
                     </select>
                 </label>
@@ -457,29 +451,23 @@
                     <span>Model focus</span>
                     <select id="model-focus-filter">
                         <option value="all">All models</option>
-                        <option value="ensemble_score">Detailed stats ensemble</option>
+                        <option value="ensemble_score">Calibrated selected model</option>
                         <option value="elo_score">Elo baseline</option>
-                        <option value="base_logistic_score">Base logistic</option>
-                        <option value="style_matchup_score">Style matchup</option>
-                        <option value="moving_avg_3_score">3-fight window</option>
-                        <option value="moving_avg_5_score">5-fight window</option>
-                        <option value="moving_avg_7_score">7-fight window</option>
-                        <option value="moving_avg_10_score">10-fight window</option>
+                        <option value="base_logistic_score">Regularized logistic</option>
                         <option value="gradient_boost_score">Gradient boost</option>
-                        <option value="multi_layer_perceptron_score">Neural network</option>
                     </select>
                 </label>
             </div>
 
             <div class="model-pipeline" aria-label="Prediction pipeline">
                 <article><span>01</span><strong>Unify fight history</strong><p>Deduplicate results from multiple sources and preserve fighter identity across promotions.</p></article>
-                <article><span>02</span><strong>Update shared Elo</strong><p>Carry one rating across organizations using calibrated promotion priors only at a fighter's first appearance.</p></article>
-                <article><span>03</span><strong>Check model eligibility</strong><p>Use detailed fighter telemetry only when both competitors have every statistic required by a model.</p></article>
-                <article><span>04</span><strong>Predict the matchup</strong><p>Run the original logistic, style, rolling-window, tree, neural, and ensemble models when eligible; otherwise publish Elo only.</p></article>
+                <article><span>02</span><strong>Update shared Elo</strong><p>Update UFC ratings after completed results using fixed K = 32 and a 1,000 starting rating. Results on the same date update after all pre-fight features are saved.</p></article>
+                <article><span>03</span><strong>Check model eligibility</strong><p>Require three complete prior bouts for each fighter. Missing recent telemetry keeps the detailed model unavailable; no unknown result becomes a loss.</p></article>
+                <article><span>04</span><strong>Predict the matchup</strong><p>Compare regularized logistic and shallow trees, select a blend on validation data, calibrate separately, and evaluate the frozen model on later bouts.</p></article>
             </div>
 
             <section class="scenario-section" aria-labelledby="scenario-heading">
-                <div class="subsection-heading"><div><p class="dashboard-eyebrow">History-aware routing</p><h3 id="scenario-heading">Ensemble Scenarios</h3></div></div>
+                <div class="subsection-heading"><div><p class="dashboard-eyebrow">Chronological evaluation</p><h3 id="scenario-heading">Training and Held-Out Evaluation</h3></div></div>
                 <div id="scenario-cards" class="scenario-cards"></div>
             </section>
 
@@ -519,27 +507,27 @@
             <div class="methodology-grid">
                 <article>
                     <h3>Elo ratings</h3>
-                    <p>Ratings update after each recorded professional MMA fight. A fighter keeps one identity and rating while moving between promotions, making cross-promotion comparisons possible.</p>
+                    <p>The evaluated UFC baseline starts fighters at 1,000 Elo with K = 32. Only decided outcomes update ratings; draws and no contests never become losses. Archived cross-promotion rankings use a different historical system and have no validated cross-promotion probability claim.</p>
                 </article>
                 <article>
                     <h3>Matchup projections</h3>
-                    <p>The Matchup Lab supports fighters from different organizations. It defaults to the detailed-stat ensemble when both fighters are eligible and automatically falls back to the shared Elo rating when required telemetry is missing.</p>
+                    <p>UFC forecasts use career and last-five rates from prior bouts, history counts, and Elo. Age, stance, height and reach are excluded from fitting because the archive lacks reliable historical profile timestamps. The detailed model requires complete recent history; otherwise the displayed baseline is explicitly labeled.</p>
                 </article>
                 <article>
                     <h3>Fair implied odds</h3>
-                    <p>Fair American and decimal odds are calculated directly from each projected probability with no sportsbook margin. The displayed 95% ranges visualize model uncertainty and are not guarantees.</p>
+                    <p>Fair odds are a mathematical conversion of model probability, without a sportsbook margin. A single-fight confidence interval is not claimed. Calibration intervals below describe observed holdout groups, not certainty about an individual fight. Model comparisons share inputs and are correlated; agreement is not independent evidence.</p>
                 </article>
                 <article>
                     <h3>Fight-card model</h3>
-                    <p>Upcoming cards from every collected promotion are shown together. Each matchup uses the original detailed-stat ensemble when eligible and an Elo-only prediction otherwise.</p>
+                    <p>Upcoming UFC cards are sourced and dated separately from completed training results. Each published forecast carries its model version and data cutoff. Past cards are not regenerated using later results.</p>
                 </article>
                 <article>
                     <h3>Insufficient data</h3>
-                    <p>Unknown fighters start from a calibrated promotion prior. Fighters without the required detailed statistics are excluded from component and ensemble models instead of borrowing or manufacturing telemetry.</p>
+                    <p>An unknown fighter receives no numerical forecast. Known fighters without three complete prior bouts use the labeled Elo baseline. Missing or invalid telemetry remains missing, and coverage is reported alongside evaluation.</p>
                 </article>
                 <article>
-                    <h3>Free data sources</h3>
-                    <p>Results and ratings combine public <a href="https://www.espn.com/mma/" target="_blank" rel="noopener noreferrer">ESPN</a> and <a href="https://www.kaggle.com/datasets/leandroiber/mmastats" target="_blank" rel="noopener noreferrer">MIT-licensed Kaggle</a> records. Detailed telemetry uses <a href="http://ufcstats.com/" target="_blank" rel="noopener noreferrer">UFCStats</a> plus attributable <a href="https://www.ufcalendar.com/" target="_blank" rel="noopener noreferrer">UFCalendar</a> bout pages when complete; partial statistics remain visible to the data pipeline but never enter model training.</p>
+                    <h3>Sources and archived work</h3>
+                    <p>The evaluated model uses the pinned <a href="https://github.com/rclavey/ufc" target="_blank" rel="noopener noreferrer">UFCStats archive</a> and separately attributed <a href="https://www.espn.com/mma/" target="_blank" rel="noopener noreferrer">ESPN</a> completed-bout supplements. Source hashes, field coverage, model weights, split dates and software versions are recorded in the downloadable evaluation. <a href="data/ufc-dashboard-archive.json">Download the original broad MMA snapshot from November 2, 2026</a>; it is excluded from the active forecasting model.</p>
                 </article>
             </div>
 
@@ -568,12 +556,12 @@
 
             <div class="methodology-analytics">
                 <article class="chart-frame">
-                    <header><div><p class="chart-kicker">Historical calibration</p><h3>Higher-Rated Fighter Win Rate</h3></div></header>
-                    <div class="chart-canvas"><canvas id="elo-calibration-chart" aria-label="Historical win rate by Elo difference"></canvas></div>
+                    <header><div><p class="chart-kicker">Historical calibration</p><h3>Held-Out Probability Calibration</h3></div></header>
+                    <div class="chart-canvas"><canvas id="elo-calibration-chart" aria-label="Held-out forecast probability and observed fighter win rate"></canvas></div>
                 </article>
                 <div class="data-table-wrap calibration-table-wrap">
-                    <table class="analytics-table" aria-label="Historical Elo calibration table">
-                        <thead><tr><th scope="col">Elo gap</th><th scope="col">Fights</th><th scope="col">Win rate</th><th scope="col">95% interval</th></tr></thead>
+                    <table class="analytics-table" aria-label="Held-out calibration table">
+                        <thead><tr><th scope="col">Forecast bin</th><th scope="col">Fights</th><th scope="col">Win rate</th><th scope="col">Observed-rate 95% interval</th></tr></thead>
                         <tbody id="elo-calibration-body"></tbody>
                     </table>
                 </div>
@@ -581,7 +569,7 @@
 
             <aside class="analytics-disclaimer methodology-disclaimer" role="note">
                 <strong>Not betting advice</strong>
-                <span>Predictions are experimental outputs based on a fixed historical snapshot. Injuries, late replacements, weight cuts, judging, and new information are not represented unless the local pipeline is regenerated.</span>
+                <span>The holdout remains separate from model selection and calibration. Injuries, weight cuts, late replacements and judging uncertainty can change outcomes. No verified market-odds comparison or betting-profit claim is available.</span>
             </aside>
         </section>
     </main>

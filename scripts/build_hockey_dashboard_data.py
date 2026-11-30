@@ -421,6 +421,8 @@ def build_model(params_path: Path) -> dict[str, Any]:
         "validationMetrics": payload["validation_metrics"],
         "holdoutMetrics": payload["holdout_metrics"],
         "fullRunMetrics": payload["full_run_metrics"],
+        "evaluationStatus": "selection-exposed" if payload["top_candidates_evaluated_on_holdout"] > 1 else "historical-holdout",
+        "evaluationNote": "Reported holdout results must be distinguished from aggregate replay results. Multiple finalists evaluated on a holdout make it selection-exposed; do not describe it as an untouched final test.",
     }
     return keep
 
@@ -442,6 +444,8 @@ def build_payload(nhl_root: Path) -> dict[str, Any]:
     generated_at = datetime.fromtimestamp(latest_mtime).astimezone().isoformat(timespec="seconds")
     return {
         "meta": {
+            "status": "archived-player-study",
+            "notice": "Historical player-model research. Current team-results forecasts are published separately by build_hockey_predictor_data.py.",
             "generatedAt": generated_at,
             "dataStart": schedule_meta["dataStart"],
             "dataEnd": schedule_meta["dataEnd"],

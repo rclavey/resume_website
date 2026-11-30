@@ -1,0 +1,2061 @@
+{
+  "schemaVersion": 1,
+  "records": [
+    {
+      "forecastId": "8a37889fe6baacf2175950a3cb56bf89a02b32f899dca775ffe8d00ae049bc29",
+      "issuedAt": "2026-11-30T19:23:57.695981+00:00",
+      "scheduledAt": "2026-12-05T15:00:00+00:00",
+      "eventId": "600062700",
+      "boutId": "401933601",
+      "event": "UFC Fight Night: Adesanya vs Magomedov",
+      "date": "2026-12-05",
+      "fighterOne": "Bruno Silva",
+      "fighterTwo": "Jafel Filho",
+      "probabilityOne": 0.33358638597788864,
+      "route": "Calibrated model",
+      "modelSha256": "e156287dff4d2a2da0ba462d26a23a4a201eb839a5a208e0d210cde5c61403be",
+      "sourceSha256": "525741de6b55285169bdb39dac669575bc92a91f1dad35b41c87ab0535c961ef",
+      "snapshotSha256": "aa2dd699ecb8fa1807c512066e4e7220bb8be3ef3b08c087140aac227a793ad6",
+      "scheduleSha256": "7bfb26712d0580cff8b2e7e0f6571ce1ced9da53a8fe47cfb787b132d6b57adb",
+      "resultsAsOf": "2026-11-21",
+      "telemetryDates": [
+        "2026-06-06",
+        "2026-04-25"
+      ],
+      "settlement": null,
+      "withdrawal": {
+        "recordedAt": "2026-11-30T19:28:30.731420+00:00",
+        "reason": "Unpublished validation build superseded before first public release after verified archive identity repair. Excluded from prospective performance."
+      }
+    },
+    {
+      "forecastId": "bee55af608154b11b9151c27a1e3b9e75d1e8597b7b289ff663dcb66e4aca8ad",
+      "issuedAt": "2026-11-30T19:23:57.695981+00:00",
+      "scheduledAt": "2026-12-05T18:00:00+00:00",
+      "eventId": "600062700",
+      "boutId": "401933596",
+      "event": "UFC Fight Night: Adesanya vs Magomedov",
+      "date": "2026-12-05",
+      "fighterOne": "Yaroslav Amosov",
+      "fighterTwo": "Ian Machado Garry",
+      "probabilityOne": 0.3807424099273887,
+      "route": "Elo only",
+      "modelSha256": "e156287dff4d2a2da0ba462d26a23a4a201eb839a5a208e0d210cde5c61403be",
+      "sourceSha256": "525741de6b55285169bdb39dac669575bc92a91f1dad35b41c87ab0535c961ef",
+      "snapshotSha256": "aa2dd699ecb8fa1807c512066e4e7220bb8be3ef3b08c087140aac227a793ad6",
+      "scheduleSha256": "7bfb26712d0580cff8b2e7e0f6571ce1ced9da53a8fe47cfb787b132d6b57adb",
+      "resultsAsOf": "2026-11-21",
+      "telemetryDates": [
+        "2026-05-09",
+        "2026-08-15"
+      ],
+      "settlement": null,
+      "withdrawal": {
+        "recordedAt": "2026-11-30T19:28:30.731447+00:00",
+        "reason": "Unpublished validation build superseded before first public release after verified archive identity repair. Excluded from prospective performance."
+      }
+    },
+    {
+      "forecastId": "62797570fd5576042983d890cf6369b0da3909a9e75c639e3e9656131b4d8ac6",
+      "issuedAt": "2026-11-30T19:23:57.695981+00:00",
+      "scheduledAt": "2026-12-05T18:00:00+00:00",
+      "eventId": "600062700",
+      "boutId": "401936244",
+      "event": "UFC Fight Night: Adesanya vs Magomedov",
+      "date": "2026-12-05",
+      "fighterOne": "Gabriel Santos",
+      "fighterTwo": "Luke Riley",
+      "probabilityOne": 0.4034288571000662,
+      "route": "Calibrated model",
+      "modelSha256": "e156287dff4d2a2da0ba462d26a23a4a201eb839a5a208e0d210cde5c61403be",
+      "sourceSha256": "525741de6b55285169bdb39dac669575bc92a91f1dad35b41c87ab0535c961ef",
+      "snapshotSha256": "aa2dd699ecb8fa1807c512066e4e7220bb8be3ef3b08c087140aac227a793ad6",
+      "scheduleSha256": "7bfb26712d0580cff8b2e7e0f6571ce1ced9da53a8fe47cfb787b132d6b57adb",
+      "resultsAsOf": "2026-11-21",
+      "telemetryDates": [
+        "2025-02-08",
+        "2026-07-11"
+      ],
+      "settlement": null,
+      "withdrawal": {
+        "recordedAt": "2026-11-30T19:28:30.731451+00:00",
+        "reason": "Unpublished validation build superseded before first public release after verified archive identity repair. Excluded from prospective performance."
+      }
+    },
+    {
+      "forecastId": "01a13e87ad035b817b2eaab42bf9101a6d17e54a4cdefee32bd9d223d82a545b",
+      "issuedAt": "2026-11-30T19:23:57.695981+00:00",
+      "scheduledAt": "2026-12-05T18:00:00+00:00",
+      "eventId": "600062700",
+      "boutId": "401933595",
+      "event": "UFC Fight Night: Adesanya vs Magomedov",
+      "date": "2026-12-05",
+      "fighterOne": "Israel Adesanya",
+      "fighterTwo": "Shara Magomedov",
+      "probabilityOne": 0.40992369861722483,
+      "route": "Calibrated model",
+      "modelSha256": "e156287dff4d2a2da0ba462d26a23a4a201eb839a5a208e0d210cde5c61403be",
+      "sourceSha256": "525741de6b55285169bdb39dac669575bc92a91f1dad35b41c87ab0535c961ef",
+      "snapshotSha256": "aa2dd699ecb8fa1807c512066e4e7220bb8be3ef3b08c087140aac227a793ad6",
+      "scheduleSha256": "7bfb26712d0580cff8b2e7e0f6571ce1ced9da53a8fe47cfb787b132d6b57adb",
+      "resultsAsOf": "2026-11-21",
+      "telemetryDates": [
+        "2026-03-28",
+        "2026-06-27"
+      ],
+      "settlement": null,
+      "withdrawal": {
+        "recordedAt": "2026-11-30T19:28:30.731452+00:00",
+        "reason": "Unpublished validation build superseded before first public release after verified archive identity repair. Excluded from prospective performance."
+      }
+    },
+    {
+      "forecastId": "5c5e26ba819c86a1d2a9699d23bcb3b50aaff0e52851ed0714ef81de2a0ad7b5",
+      "issuedAt": "2026-11-30T19:23:57.695981+00:00",
+      "scheduledAt": "2026-12-05T15:00:00+00:00",
+      "eventId": "600062700",
+      "boutId": "401933603",
+      "event": "UFC Fight Night: Adesanya vs Magomedov",
+      "date": "2026-12-05",
+      "fighterOne": "JunYong Park",
+      "fighterTwo": "Marco Tulio",
+      "probabilityOne": 0.5582741786618083,
+      "route": "Calibrated model",
+      "modelSha256": "e156287dff4d2a2da0ba462d26a23a4a201eb839a5a208e0d210cde5c61403be",
+      "sourceSha256": "525741de6b55285169bdb39dac669575bc92a91f1dad35b41c87ab0535c961ef",
+      "snapshotSha256": "aa2dd699ecb8fa1807c512066e4e7220bb8be3ef3b08c087140aac227a793ad6",
+      "scheduleSha256": "7bfb26712d0580cff8b2e7e0f6571ce1ced9da53a8fe47cfb787b132d6b57adb",
+      "resultsAsOf": "2026-11-21",
+      "telemetryDates": [
+        "2025-10-25",
+        "2026-05-09"
+      ],
+      "settlement": null,
+      "withdrawal": {
+        "recordedAt": "2026-11-30T19:28:30.731454+00:00",
+        "reason": "Unpublished validation build superseded before first public release after verified archive identity repair. Excluded from prospective performance."
+      }
+    },
+    {
+      "forecastId": "7d9d4b9991d17598edaaf4f0511082d2e8dfb7fe55ba7a0dfa055abf957c94b0",
+      "issuedAt": "2026-11-30T19:23:57.695981+00:00",
+      "scheduledAt": "2026-12-05T15:00:00+00:00",
+      "eventId": "600062700",
+      "boutId": "401933604",
+      "event": "UFC Fight Night: Adesanya vs Magomedov",
+      "date": "2026-12-05",
+      "fighterOne": "Mehemmedeli Osmanli",
+      "fighterTwo": "Pavel Andrusca",
+      "probabilityOne": 0.44800122049337576,
+      "route": "Elo only",
+      "modelSha256": "e156287dff4d2a2da0ba462d26a23a4a201eb839a5a208e0d210cde5c61403be",
+      "sourceSha256": "525741de6b55285169bdb39dac669575bc92a91f1dad35b41c87ab0535c961ef",
+      "snapshotSha256": "aa2dd699ecb8fa1807c512066e4e7220bb8be3ef3b08c087140aac227a793ad6",
+      "scheduleSha256": "7bfb26712d0580cff8b2e7e0f6571ce1ced9da53a8fe47cfb787b132d6b57adb",
+      "resultsAsOf": "2026-11-21",
+      "telemetryDates": [
+        "2026-09-26",
+        "2026-09-05"
+      ],
+      "settlement": null,
+      "withdrawal": {
+        "recordedAt": "2026-11-30T19:28:30.731456+00:00",
+        "reason": "Unpublished validation build superseded before first public release after verified archive identity repair. Excluded from prospective performance."
+      }
+    },
+    {
+      "forecastId": "85813db5daeeebb1e69c06cc19bb5f089c86e3ce7461646098613dfd6c4bef7e",
+      "issuedAt": "2026-11-30T19:23:57.695981+00:00",
+      "scheduledAt": "2026-12-05T15:00:00+00:00",
+      "eventId": "600062700",
+      "boutId": "401936473",
+      "event": "UFC Fight Night: Adesanya vs Magomedov",
+      "date": "2026-12-05",
+      "fighterOne": "Mateusz Rebecki",
+      "fighterTwo": "Elves Brener",
+      "probabilityOne": 0.5344918732160319,
+      "route": "Calibrated model",
+      "modelSha256": "e156287dff4d2a2da0ba462d26a23a4a201eb839a5a208e0d210cde5c61403be",
+      "sourceSha256": "525741de6b55285169bdb39dac669575bc92a91f1dad35b41c87ab0535c961ef",
+      "snapshotSha256": "aa2dd699ecb8fa1807c512066e4e7220bb8be3ef3b08c087140aac227a793ad6",
+      "scheduleSha256": "7bfb26712d0580cff8b2e7e0f6571ce1ced9da53a8fe47cfb787b132d6b57adb",
+      "resultsAsOf": "2026-11-21",
+      "telemetryDates": [
+        "2026-08-01",
+        "2026-09-26"
+      ],
+      "settlement": null,
+      "withdrawal": {
+        "recordedAt": "2026-11-30T19:28:30.731458+00:00",
+        "reason": "Unpublished validation build superseded before first public release after verified archive identity repair. Excluded from prospective performance."
+      }
+    },
+    {
+      "forecastId": "d9e0aa251d1520096ab87f40f9c179b264937b421d8826c793f56f1fc404cae1",
+      "issuedAt": "2026-11-30T19:23:57.695981+00:00",
+      "scheduledAt": "2026-12-05T18:00:00+00:00",
+      "eventId": "600062700",
+      "boutId": "401933600",
+      "event": "UFC Fight Night: Adesanya vs Magomedov",
+      "date": "2026-12-05",
+      "fighterOne": "Ion Cutelaba",
+      "fighterTwo": "Magomed Tuchalov",
+      "probabilityOne": 0.4783638436493268,
+      "route": "Elo only",
+      "modelSha256": "e156287dff4d2a2da0ba462d26a23a4a201eb839a5a208e0d210cde5c61403be",
+      "sourceSha256": "525741de6b55285169bdb39dac669575bc92a91f1dad35b41c87ab0535c961ef",
+      "snapshotSha256": "aa2dd699ecb8fa1807c512066e4e7220bb8be3ef3b08c087140aac227a793ad6",
+      "scheduleSha256": "7bfb26712d0580cff8b2e7e0f6571ce1ced9da53a8fe47cfb787b132d6b57adb",
+      "resultsAsOf": "2026-11-21",
+      "telemetryDates": [
+        "2026-06-20",
+        "2026-07-25"
+      ],
+      "settlement": null,
+      "withdrawal": {
+        "recordedAt": "2026-11-30T19:28:30.731460+00:00",
+        "reason": "Unpublished validation build superseded before first public release after verified archive identity repair. Excluded from prospective performance."
+      }
+    },
+    {
+      "forecastId": "9af8f32927105f86bd234d7000c7fe31a25a2f24f76f470f7654e86d4336bdc4",
+      "issuedAt": "2026-11-30T19:23:57.695981+00:00",
+      "scheduledAt": "2026-12-05T15:00:00+00:00",
+      "eventId": "600062700",
+      "boutId": "401933606",
+      "event": "UFC Fight Night: Adesanya vs Magomedov",
+      "date": "2026-12-05",
+      "fighterOne": "Abdul Hussein",
+      "fighterTwo": "Hecher Sosa",
+      "probabilityOne": 0.49761843769428316,
+      "route": "Elo only",
+      "modelSha256": "e156287dff4d2a2da0ba462d26a23a4a201eb839a5a208e0d210cde5c61403be",
+      "sourceSha256": "525741de6b55285169bdb39dac669575bc92a91f1dad35b41c87ab0535c961ef",
+      "snapshotSha256": "aa2dd699ecb8fa1807c512066e4e7220bb8be3ef3b08c087140aac227a793ad6",
+      "scheduleSha256": "7bfb26712d0580cff8b2e7e0f6571ce1ced9da53a8fe47cfb787b132d6b57adb",
+      "resultsAsOf": "2026-11-21",
+      "telemetryDates": [
+        "2026-07-25",
+        "2026-03-14"
+      ],
+      "settlement": null,
+      "withdrawal": {
+        "recordedAt": "2026-11-30T19:28:30.731462+00:00",
+        "reason": "Unpublished validation build superseded before first public release after verified archive identity repair. Excluded from prospective performance."
+      }
+    },
+    {
+      "forecastId": "6a507f067783587cabe4393bb90e3ae0507da4f6101e630af2cfe80998ce75b7",
+      "issuedAt": "2026-11-30T19:23:57.695981+00:00",
+      "scheduledAt": "2026-12-05T18:00:00+00:00",
+      "eventId": "600062700",
+      "boutId": "401933598",
+      "event": "UFC Fight Night: Adesanya vs Magomedov",
+      "date": "2026-12-05",
+      "fighterOne": "Levan Chokheli",
+      "fighterTwo": "Islam Dulatov",
+      "probabilityOne": 0.49981984510186933,
+      "route": "Elo only",
+      "modelSha256": "e156287dff4d2a2da0ba462d26a23a4a201eb839a5a208e0d210cde5c61403be",
+      "sourceSha256": "525741de6b55285169bdb39dac669575bc92a91f1dad35b41c87ab0535c961ef",
+      "snapshotSha256": "aa2dd699ecb8fa1807c512066e4e7220bb8be3ef3b08c087140aac227a793ad6",
+      "scheduleSha256": "7bfb26712d0580cff8b2e7e0f6571ce1ced9da53a8fe47cfb787b132d6b57adb",
+      "resultsAsOf": "2026-11-21",
+      "telemetryDates": [
+        "2026-06-20",
+        "2025-07-19"
+      ],
+      "settlement": null,
+      "withdrawal": {
+        "recordedAt": "2026-11-30T19:28:30.731465+00:00",
+        "reason": "Unpublished validation build superseded before first public release after verified archive identity repair. Excluded from prospective performance."
+      }
+    },
+    {
+      "forecastId": "ffcbfa2831331a38c1dd3ebfe062b8d22f3f160b506033d43b5020fd62c1ee07",
+      "issuedAt": "2026-11-30T19:23:57.695981+00:00",
+      "scheduledAt": "2026-12-13T02:00:00+00:00",
+      "eventId": "600061401",
+      "boutId": "401913651",
+      "event": "UFC 335: Oliveira vs. Lopes",
+      "date": "2026-12-13",
+      "fighterOne": "Brandon Moreno",
+      "fighterTwo": "Charles Johnson",
+      "probabilityOne": 0.6762589807920086,
+      "route": "Calibrated model",
+      "modelSha256": "e156287dff4d2a2da0ba462d26a23a4a201eb839a5a208e0d210cde5c61403be",
+      "sourceSha256": "525741de6b55285169bdb39dac669575bc92a91f1dad35b41c87ab0535c961ef",
+      "snapshotSha256": "aa2dd699ecb8fa1807c512066e4e7220bb8be3ef3b08c087140aac227a793ad6",
+      "scheduleSha256": "7bfb26712d0580cff8b2e7e0f6571ce1ced9da53a8fe47cfb787b132d6b57adb",
+      "resultsAsOf": "2026-11-21",
+      "telemetryDates": [
+        "2026-09-12",
+        "2026-08-15"
+      ],
+      "settlement": null,
+      "withdrawal": {
+        "recordedAt": "2026-11-30T19:28:30.731467+00:00",
+        "reason": "Unpublished validation build superseded before first public release after verified archive identity repair. Excluded from prospective performance."
+      }
+    },
+    {
+      "forecastId": "df4887f1dc97541dee796901786e09521389caa0617e982c2a08482304641280",
+      "issuedAt": "2026-11-30T19:23:57.695981+00:00",
+      "scheduledAt": "2026-12-13T02:00:00+00:00",
+      "eventId": "600061401",
+      "boutId": "401913649",
+      "event": "UFC 335: Oliveira vs. Lopes",
+      "date": "2026-12-13",
+      "fighterOne": "Charles Oliveira",
+      "fighterTwo": "Diego Lopes",
+      "probabilityOne": 0.655635098470336,
+      "route": "Calibrated model",
+      "modelSha256": "e156287dff4d2a2da0ba462d26a23a4a201eb839a5a208e0d210cde5c61403be",
+      "sourceSha256": "525741de6b55285169bdb39dac669575bc92a91f1dad35b41c87ab0535c961ef",
+      "snapshotSha256": "aa2dd699ecb8fa1807c512066e4e7220bb8be3ef3b08c087140aac227a793ad6",
+      "scheduleSha256": "7bfb26712d0580cff8b2e7e0f6571ce1ced9da53a8fe47cfb787b132d6b57adb",
+      "resultsAsOf": "2026-11-21",
+      "telemetryDates": [
+        "2026-03-07",
+        "2026-06-14"
+      ],
+      "settlement": null,
+      "withdrawal": {
+        "recordedAt": "2026-11-30T19:28:30.731468+00:00",
+        "reason": "Unpublished validation build superseded before first public release after verified archive identity repair. Excluded from prospective performance."
+      }
+    },
+    {
+      "forecastId": "5f6d3417890619a0016d1b9c7df10211aae2cc1c8fdd44881a09b4530e514fce",
+      "issuedAt": "2026-11-30T19:23:57.695981+00:00",
+      "scheduledAt": "2026-12-13T02:00:00+00:00",
+      "eventId": "600061401",
+      "boutId": "401928327",
+      "event": "UFC 335: Oliveira vs. Lopes",
+      "date": "2026-12-13",
+      "fighterOne": "Sergei Pavlovich",
+      "fighterTwo": "Alex Pereira",
+      "probabilityOne": 0.44786926576057634,
+      "route": "Calibrated model",
+      "modelSha256": "e156287dff4d2a2da0ba462d26a23a4a201eb839a5a208e0d210cde5c61403be",
+      "sourceSha256": "525741de6b55285169bdb39dac669575bc92a91f1dad35b41c87ab0535c961ef",
+      "snapshotSha256": "aa2dd699ecb8fa1807c512066e4e7220bb8be3ef3b08c087140aac227a793ad6",
+      "scheduleSha256": "7bfb26712d0580cff8b2e7e0f6571ce1ced9da53a8fe47cfb787b132d6b57adb",
+      "resultsAsOf": "2026-11-21",
+      "telemetryDates": [
+        "2026-05-30",
+        "2026-06-14"
+      ],
+      "settlement": null,
+      "withdrawal": {
+        "recordedAt": "2026-11-30T19:28:30.731470+00:00",
+        "reason": "Unpublished validation build superseded before first public release after verified archive identity repair. Excluded from prospective performance."
+      }
+    },
+    {
+      "forecastId": "0ef633c28c7aac26ed12fdc183bd379002d2bd594a7a9a02c4c1c1d968f9d67d",
+      "issuedAt": "2026-11-30T19:23:57.695981+00:00",
+      "scheduledAt": "2026-12-12T22:00:00+00:00",
+      "eventId": "600061401",
+      "boutId": "401936998",
+      "event": "UFC 335: Oliveira vs. Lopes",
+      "date": "2026-12-12",
+      "fighterOne": "Jacqueline Cavalcanti",
+      "fighterTwo": "Michelle Montague",
+      "probabilityOne": 0.5358616142635905,
+      "route": "Elo only",
+      "modelSha256": "e156287dff4d2a2da0ba462d26a23a4a201eb839a5a208e0d210cde5c61403be",
+      "sourceSha256": "525741de6b55285169bdb39dac669575bc92a91f1dad35b41c87ab0535c961ef",
+      "snapshotSha256": "aa2dd699ecb8fa1807c512066e4e7220bb8be3ef3b08c087140aac227a793ad6",
+      "scheduleSha256": "7bfb26712d0580cff8b2e7e0f6571ce1ced9da53a8fe47cfb787b132d6b57adb",
+      "resultsAsOf": "2026-11-21",
+      "telemetryDates": [
+        "2026-05-16",
+        "2026-04-25"
+      ],
+      "settlement": null,
+      "withdrawal": {
+        "recordedAt": "2026-11-30T19:28:30.731472+00:00",
+        "reason": "Unpublished validation build superseded before first public release after verified archive identity repair. Excluded from prospective performance."
+      }
+    },
+    {
+      "forecastId": "e5929c0615037fe2001d28a30d5099e8e1392167ae3cf4e06f25f18fb704158f",
+      "issuedAt": "2026-11-30T19:23:57.695981+00:00",
+      "scheduledAt": "2026-12-13T02:00:00+00:00",
+      "eventId": "600061401",
+      "boutId": "401936139",
+      "event": "UFC 335: Oliveira vs. Lopes",
+      "date": "2026-12-13",
+      "fighterOne": "Damian Pinas",
+      "fighterTwo": "Baisangur Susurkaev",
+      "probabilityOne": 0.4781086782740647,
+      "route": "Calibrated model",
+      "modelSha256": "e156287dff4d2a2da0ba462d26a23a4a201eb839a5a208e0d210cde5c61403be",
+      "sourceSha256": "525741de6b55285169bdb39dac669575bc92a91f1dad35b41c87ab0535c961ef",
+      "snapshotSha256": "aa2dd699ecb8fa1807c512066e4e7220bb8be3ef3b08c087140aac227a793ad6",
+      "scheduleSha256": "7bfb26712d0580cff8b2e7e0f6571ce1ced9da53a8fe47cfb787b132d6b57adb",
+      "resultsAsOf": "2026-11-21",
+      "telemetryDates": [
+        "2026-10-03",
+        "2026-05-09"
+      ],
+      "settlement": null,
+      "withdrawal": {
+        "recordedAt": "2026-11-30T19:28:30.731473+00:00",
+        "reason": "Unpublished validation build superseded before first public release after verified archive identity repair. Excluded from prospective performance."
+      }
+    },
+    {
+      "forecastId": "b13aa75d586b1dfebc38fd9adc00a754df5640946d4354592a203ca64eee0869",
+      "issuedAt": "2026-11-30T19:23:57.695981+00:00",
+      "scheduledAt": "2026-12-13T02:00:00+00:00",
+      "eventId": "600061401",
+      "boutId": "401936138",
+      "event": "UFC 335: Oliveira vs. Lopes",
+      "date": "2026-12-13",
+      "fighterOne": "Kyler Phillips",
+      "fighterTwo": "Ethyn Ewing",
+      "probabilityOne": 0.48774726276238933,
+      "route": "Elo only",
+      "modelSha256": "e156287dff4d2a2da0ba462d26a23a4a201eb839a5a208e0d210cde5c61403be",
+      "sourceSha256": "525741de6b55285169bdb39dac669575bc92a91f1dad35b41c87ab0535c961ef",
+      "snapshotSha256": "aa2dd699ecb8fa1807c512066e4e7220bb8be3ef3b08c087140aac227a793ad6",
+      "scheduleSha256": "7bfb26712d0580cff8b2e7e0f6571ce1ced9da53a8fe47cfb787b132d6b57adb",
+      "resultsAsOf": "2026-11-21",
+      "telemetryDates": [
+        "2026-04-18",
+        "2026-04-04"
+      ],
+      "settlement": null,
+      "withdrawal": {
+        "recordedAt": "2026-11-30T19:28:30.731476+00:00",
+        "reason": "Unpublished validation build superseded before first public release after verified archive identity repair. Excluded from prospective performance."
+      }
+    },
+    {
+      "forecastId": "e6fe11985ec8089a391a1ac3511e772f060a3632edf08cb3d82d97598bc30e3d",
+      "issuedAt": "2026-11-30T19:23:57.695981+00:00",
+      "scheduledAt": "2027-01-16T22:00:00+00:00",
+      "eventId": "600062421",
+      "boutId": "401936041",
+      "event": "UFC Fight Night: Rodriguez vs. Garcia",
+      "date": "2027-01-16",
+      "fighterOne": "Karolina Kowalkiewicz",
+      "fighterTwo": "Sam Hughes",
+      "probabilityOne": 0.3232957046663076,
+      "route": "Calibrated model",
+      "modelSha256": "e156287dff4d2a2da0ba462d26a23a4a201eb839a5a208e0d210cde5c61403be",
+      "sourceSha256": "525741de6b55285169bdb39dac669575bc92a91f1dad35b41c87ab0535c961ef",
+      "snapshotSha256": "aa2dd699ecb8fa1807c512066e4e7220bb8be3ef3b08c087140aac227a793ad6",
+      "scheduleSha256": "7bfb26712d0580cff8b2e7e0f6571ce1ced9da53a8fe47cfb787b132d6b57adb",
+      "resultsAsOf": "2026-11-21",
+      "telemetryDates": [
+        "2025-10-11",
+        "2026-03-14"
+      ],
+      "settlement": null,
+      "withdrawal": {
+        "recordedAt": "2026-11-30T19:28:30.731477+00:00",
+        "reason": "Unpublished validation build superseded before first public release after verified archive identity repair. Excluded from prospective performance."
+      }
+    },
+    {
+      "forecastId": "a38b28a68ae24edfcbaec4949127948037e1f551a7595665e8d14c05037c6007",
+      "issuedAt": "2026-11-30T19:23:57.695981+00:00",
+      "scheduledAt": "2027-01-16T22:00:00+00:00",
+      "eventId": "600062421",
+      "boutId": "401936035",
+      "event": "UFC Fight Night: Rodriguez vs. Garcia",
+      "date": "2027-01-16",
+      "fighterOne": "Gilbert Urbina",
+      "fighterTwo": "Robert Valentin",
+      "probabilityOne": 0.6532417113870006,
+      "route": "Calibrated model",
+      "modelSha256": "e156287dff4d2a2da0ba462d26a23a4a201eb839a5a208e0d210cde5c61403be",
+      "sourceSha256": "525741de6b55285169bdb39dac669575bc92a91f1dad35b41c87ab0535c961ef",
+      "snapshotSha256": "aa2dd699ecb8fa1807c512066e4e7220bb8be3ef3b08c087140aac227a793ad6",
+      "scheduleSha256": "7bfb26712d0580cff8b2e7e0f6571ce1ced9da53a8fe47cfb787b132d6b57adb",
+      "resultsAsOf": "2026-11-21",
+      "telemetryDates": [
+        "2026-08-01",
+        "2026-08-01"
+      ],
+      "settlement": null,
+      "withdrawal": {
+        "recordedAt": "2026-11-30T19:28:30.731478+00:00",
+        "reason": "Unpublished validation build superseded before first public release after verified archive identity repair. Excluded from prospective performance."
+      }
+    },
+    {
+      "forecastId": "80d2e001858b38bddd93ab3d57b076456d04c8582e7e1d773312b99cb8ab0404",
+      "issuedAt": "2026-11-30T19:23:57.695981+00:00",
+      "scheduledAt": "2027-01-16T22:00:00+00:00",
+      "eventId": "600062421",
+      "boutId": "401936037",
+      "event": "UFC Fight Night: Rodriguez vs. Garcia",
+      "date": "2027-01-16",
+      "fighterOne": "Diego Ferreira",
+      "fighterTwo": "MarQuel Mederos",
+      "probabilityOne": 0.36312170259911697,
+      "route": "Calibrated model",
+      "modelSha256": "e156287dff4d2a2da0ba462d26a23a4a201eb839a5a208e0d210cde5c61403be",
+      "sourceSha256": "525741de6b55285169bdb39dac669575bc92a91f1dad35b41c87ab0535c961ef",
+      "snapshotSha256": "aa2dd699ecb8fa1807c512066e4e7220bb8be3ef3b08c087140aac227a793ad6",
+      "scheduleSha256": "7bfb26712d0580cff8b2e7e0f6571ce1ced9da53a8fe47cfb787b132d6b57adb",
+      "resultsAsOf": "2026-11-21",
+      "telemetryDates": [
+        "2026-08-08",
+        "2026-08-22"
+      ],
+      "settlement": null,
+      "withdrawal": {
+        "recordedAt": "2026-11-30T19:28:30.731480+00:00",
+        "reason": "Unpublished validation build superseded before first public release after verified archive identity repair. Excluded from prospective performance."
+      }
+    },
+    {
+      "forecastId": "5ff8ccf33efa6eebf94f093624f7201f22969c8d297567f09d060f0c84a49f08",
+      "issuedAt": "2026-11-30T19:23:57.695981+00:00",
+      "scheduledAt": "2027-01-17T01:00:00+00:00",
+      "eventId": "600062421",
+      "boutId": "401934435",
+      "event": "UFC Fight Night: Rodriguez vs. Garcia",
+      "date": "2027-01-17",
+      "fighterOne": "Roberto Soldić",
+      "fighterTwo": "Daniel Rodriguez",
+      "probabilityOne": 0.40466347320973006,
+      "route": "Elo only",
+      "modelSha256": "e156287dff4d2a2da0ba462d26a23a4a201eb839a5a208e0d210cde5c61403be",
+      "sourceSha256": "525741de6b55285169bdb39dac669575bc92a91f1dad35b41c87ab0535c961ef",
+      "snapshotSha256": "aa2dd699ecb8fa1807c512066e4e7220bb8be3ef3b08c087140aac227a793ad6",
+      "scheduleSha256": "7bfb26712d0580cff8b2e7e0f6571ce1ced9da53a8fe47cfb787b132d6b57adb",
+      "resultsAsOf": "2026-11-21",
+      "telemetryDates": [
+        "2026-10-03",
+        "2026-08-01"
+      ],
+      "settlement": null,
+      "withdrawal": {
+        "recordedAt": "2026-11-30T19:28:30.731482+00:00",
+        "reason": "Unpublished validation build superseded before first public release after verified archive identity repair. Excluded from prospective performance."
+      }
+    },
+    {
+      "forecastId": "fee23c0269b74b7da6b6d7b59429372695a52a2321f061d567c5a86243ff57a0",
+      "issuedAt": "2026-11-30T19:23:57.695981+00:00",
+      "scheduledAt": "2027-01-16T22:00:00+00:00",
+      "eventId": "600062421",
+      "boutId": "401936036",
+      "event": "UFC Fight Night: Rodriguez vs. Garcia",
+      "date": "2027-01-16",
+      "fighterOne": "Alden Coria",
+      "fighterTwo": "Michael Aljarouj",
+      "probabilityOne": 0.5609863103953544,
+      "route": "Elo only",
+      "modelSha256": "e156287dff4d2a2da0ba462d26a23a4a201eb839a5a208e0d210cde5c61403be",
+      "sourceSha256": "525741de6b55285169bdb39dac669575bc92a91f1dad35b41c87ab0535c961ef",
+      "snapshotSha256": "aa2dd699ecb8fa1807c512066e4e7220bb8be3ef3b08c087140aac227a793ad6",
+      "scheduleSha256": "7bfb26712d0580cff8b2e7e0f6571ce1ced9da53a8fe47cfb787b132d6b57adb",
+      "resultsAsOf": "2026-11-21",
+      "telemetryDates": [
+        "2026-10-03",
+        "2026-09-05"
+      ],
+      "settlement": null,
+      "withdrawal": {
+        "recordedAt": "2026-11-30T19:28:30.731484+00:00",
+        "reason": "Unpublished validation build superseded before first public release after verified archive identity repair. Excluded from prospective performance."
+      }
+    },
+    {
+      "forecastId": "abd23eb6fbe3e75a1effad29abcf6879aaa9e9c7c6d224e2f2103a8c820e9492",
+      "issuedAt": "2026-11-30T19:23:57.695981+00:00",
+      "scheduledAt": "2027-01-16T22:00:00+00:00",
+      "eventId": "600062421",
+      "boutId": "401932035",
+      "event": "UFC Fight Night: Rodriguez vs. Garcia",
+      "date": "2027-01-16",
+      "fighterOne": "Kennedy Nzechukwu",
+      "fighterTwo": "Elisha Ellison",
+      "probabilityOne": 0.5546907567254676,
+      "route": "Elo only",
+      "modelSha256": "e156287dff4d2a2da0ba462d26a23a4a201eb839a5a208e0d210cde5c61403be",
+      "sourceSha256": "525741de6b55285169bdb39dac669575bc92a91f1dad35b41c87ab0535c961ef",
+      "snapshotSha256": "aa2dd699ecb8fa1807c512066e4e7220bb8be3ef3b08c087140aac227a793ad6",
+      "scheduleSha256": "7bfb26712d0580cff8b2e7e0f6571ce1ced9da53a8fe47cfb787b132d6b57adb",
+      "resultsAsOf": "2026-11-21",
+      "telemetryDates": [
+        "2026-08-22",
+        "2026-07-11"
+      ],
+      "settlement": null,
+      "withdrawal": {
+        "recordedAt": "2026-11-30T19:28:30.731485+00:00",
+        "reason": "Unpublished validation build superseded before first public release after verified archive identity repair. Excluded from prospective performance."
+      }
+    },
+    {
+      "forecastId": "fe838075375553a98688a0252fc9fabe2438727e1b646900bf7f8acad9d5c0f8",
+      "issuedAt": "2026-11-30T19:23:57.695981+00:00",
+      "scheduledAt": "2027-01-17T01:00:00+00:00",
+      "eventId": "600062421",
+      "boutId": "401934436",
+      "event": "UFC Fight Night: Rodriguez vs. Garcia",
+      "date": "2027-01-17",
+      "fighterOne": "Chidi Njokuani",
+      "fighterTwo": "Ignacio Bahamondes",
+      "probabilityOne": 0.5518344768824387,
+      "route": "Calibrated model",
+      "modelSha256": "e156287dff4d2a2da0ba462d26a23a4a201eb839a5a208e0d210cde5c61403be",
+      "sourceSha256": "525741de6b55285169bdb39dac669575bc92a91f1dad35b41c87ab0535c961ef",
+      "snapshotSha256": "aa2dd699ecb8fa1807c512066e4e7220bb8be3ef3b08c087140aac227a793ad6",
+      "scheduleSha256": "7bfb26712d0580cff8b2e7e0f6571ce1ced9da53a8fe47cfb787b132d6b57adb",
+      "resultsAsOf": "2026-11-21",
+      "telemetryDates": [
+        "2026-08-15",
+        "2026-09-12"
+      ],
+      "settlement": null,
+      "withdrawal": {
+        "recordedAt": "2026-11-30T19:28:30.731487+00:00",
+        "reason": "Unpublished validation build superseded before first public release after verified archive identity repair. Excluded from prospective performance."
+      }
+    },
+    {
+      "forecastId": "395ecd8f084bc43a9485e5cbec7aa335be5349b2c4e177a1605237b096f6560b",
+      "issuedAt": "2026-11-30T19:23:57.695981+00:00",
+      "scheduledAt": "2027-01-16T22:00:00+00:00",
+      "eventId": "600062421",
+      "boutId": "401936039",
+      "event": "UFC Fight Night: Rodriguez vs. Garcia",
+      "date": "2027-01-16",
+      "fighterOne": "Toshiomi Kazama",
+      "fighterTwo": "John Garza",
+      "probabilityOne": 0.4511337826963137,
+      "route": "Elo only",
+      "modelSha256": "e156287dff4d2a2da0ba462d26a23a4a201eb839a5a208e0d210cde5c61403be",
+      "sourceSha256": "525741de6b55285169bdb39dac669575bc92a91f1dad35b41c87ab0535c961ef",
+      "snapshotSha256": "aa2dd699ecb8fa1807c512066e4e7220bb8be3ef3b08c087140aac227a793ad6",
+      "scheduleSha256": "7bfb26712d0580cff8b2e7e0f6571ce1ced9da53a8fe47cfb787b132d6b57adb",
+      "resultsAsOf": "2026-11-21",
+      "telemetryDates": [
+        "2025-08-09",
+        "2026-07-11"
+      ],
+      "settlement": null,
+      "withdrawal": {
+        "recordedAt": "2026-11-30T19:28:30.731488+00:00",
+        "reason": "Unpublished validation build superseded before first public release after verified archive identity repair. Excluded from prospective performance."
+      }
+    },
+    {
+      "forecastId": "f3a8e3e8826794b2217c11e653ce83b00336eda5b4e2a01916719c6d8d261b8a",
+      "issuedAt": "2026-11-30T19:23:57.695981+00:00",
+      "scheduledAt": "2027-01-17T01:00:00+00:00",
+      "eventId": "600062421",
+      "boutId": "401936034",
+      "event": "UFC Fight Night: Rodriguez vs. Garcia",
+      "date": "2027-01-17",
+      "fighterOne": "Ryan Spann",
+      "fighterTwo": "Louie Sutherland",
+      "probabilityOne": 0.5252105996245058,
+      "route": "Calibrated model",
+      "modelSha256": "e156287dff4d2a2da0ba462d26a23a4a201eb839a5a208e0d210cde5c61403be",
+      "sourceSha256": "525741de6b55285169bdb39dac669575bc92a91f1dad35b41c87ab0535c961ef",
+      "snapshotSha256": "aa2dd699ecb8fa1807c512066e4e7220bb8be3ef3b08c087140aac227a793ad6",
+      "scheduleSha256": "7bfb26712d0580cff8b2e7e0f6571ce1ced9da53a8fe47cfb787b132d6b57adb",
+      "resultsAsOf": "2026-11-21",
+      "telemetryDates": [
+        "2026-09-05",
+        "2026-08-08"
+      ],
+      "settlement": null,
+      "withdrawal": {
+        "recordedAt": "2026-11-30T19:28:30.731489+00:00",
+        "reason": "Unpublished validation build superseded before first public release after verified archive identity repair. Excluded from prospective performance."
+      }
+    },
+    {
+      "forecastId": "6af3ab933584efc52ade430b3a6d07748026717e4df712bd97b4664e119f0027",
+      "issuedAt": "2026-11-30T19:23:57.695981+00:00",
+      "scheduledAt": "2027-01-17T01:00:00+00:00",
+      "eventId": "600062421",
+      "boutId": "401936033",
+      "event": "UFC Fight Night: Rodriguez vs. Garcia",
+      "date": "2027-01-17",
+      "fighterOne": "Chris Curtis",
+      "fighterTwo": "Geoff Neal",
+      "probabilityOne": 0.5056403741433436,
+      "route": "Calibrated model",
+      "modelSha256": "e156287dff4d2a2da0ba462d26a23a4a201eb839a5a208e0d210cde5c61403be",
+      "sourceSha256": "525741de6b55285169bdb39dac669575bc92a91f1dad35b41c87ab0535c961ef",
+      "snapshotSha256": "aa2dd699ecb8fa1807c512066e4e7220bb8be3ef3b08c087140aac227a793ad6",
+      "scheduleSha256": "7bfb26712d0580cff8b2e7e0f6571ce1ced9da53a8fe47cfb787b132d6b57adb",
+      "resultsAsOf": "2026-11-21",
+      "telemetryDates": [
+        "2026-03-14",
+        "2026-02-21"
+      ],
+      "settlement": null,
+      "withdrawal": {
+        "recordedAt": "2026-11-30T19:28:30.731491+00:00",
+        "reason": "Unpublished validation build superseded before first public release after verified archive identity repair. Excluded from prospective performance."
+      }
+    },
+    {
+      "forecastId": "c1bca1b12e91c942a72667eff157666368c152376cb71ea5264d0a6508bfb801",
+      "issuedAt": "2026-11-30T19:23:57.695981+00:00",
+      "scheduledAt": "2027-01-17T01:00:00+00:00",
+      "eventId": "600062421",
+      "boutId": "401932014",
+      "event": "UFC Fight Night: Rodriguez vs. Garcia",
+      "date": "2027-01-17",
+      "fighterOne": "Steve Garcia",
+      "fighterTwo": "Yair Rodriguez",
+      "probabilityOne": 0.5027207611367537,
+      "route": "Calibrated model",
+      "modelSha256": "e156287dff4d2a2da0ba462d26a23a4a201eb839a5a208e0d210cde5c61403be",
+      "sourceSha256": "525741de6b55285169bdb39dac669575bc92a91f1dad35b41c87ab0535c961ef",
+      "snapshotSha256": "aa2dd699ecb8fa1807c512066e4e7220bb8be3ef3b08c087140aac227a793ad6",
+      "scheduleSha256": "7bfb26712d0580cff8b2e7e0f6571ce1ced9da53a8fe47cfb787b132d6b57adb",
+      "resultsAsOf": "2026-11-21",
+      "telemetryDates": [
+        "2026-06-14",
+        "2025-04-12"
+      ],
+      "settlement": null,
+      "withdrawal": {
+        "recordedAt": "2026-11-30T19:28:30.731492+00:00",
+        "reason": "Unpublished validation build superseded before first public release after verified archive identity repair. Excluded from prospective performance."
+      }
+    },
+    {
+      "forecastId": "005a948ae743d6ed616990d3046c71910c77e6a5f96f83f088a55b53b464ba42",
+      "issuedAt": "2026-11-30T19:23:57.695981+00:00",
+      "scheduledAt": "2027-01-16T22:00:00+00:00",
+      "eventId": "600062421",
+      "boutId": "401936040",
+      "event": "UFC Fight Night: Rodriguez vs. Garcia",
+      "date": "2027-01-16",
+      "fighterOne": "Gokhan Saricam",
+      "fighterTwo": "Steven Asplund",
+      "probabilityOne": 0.4986654162682219,
+      "route": "Elo only",
+      "modelSha256": "e156287dff4d2a2da0ba462d26a23a4a201eb839a5a208e0d210cde5c61403be",
+      "sourceSha256": "525741de6b55285169bdb39dac669575bc92a91f1dad35b41c87ab0535c961ef",
+      "snapshotSha256": "aa2dd699ecb8fa1807c512066e4e7220bb8be3ef3b08c087140aac227a793ad6",
+      "scheduleSha256": "7bfb26712d0580cff8b2e7e0f6571ce1ced9da53a8fe47cfb787b132d6b57adb",
+      "resultsAsOf": "2026-11-21",
+      "telemetryDates": [
+        "2026-04-18",
+        "2026-08-08"
+      ],
+      "settlement": null,
+      "withdrawal": {
+        "recordedAt": "2026-11-30T19:28:30.731494+00:00",
+        "reason": "Unpublished validation build superseded before first public release after verified archive identity repair. Excluded from prospective performance."
+      }
+    },
+    {
+      "forecastId": "41efc64f57561d0e178b3e8a6bc8f5b294421a90b700d4e17c593e2f69797d1b",
+      "issuedAt": "2026-11-30T19:23:57.695981+00:00",
+      "scheduledAt": "2027-01-24T01:00:00+00:00",
+      "eventId": "600062900",
+      "boutId": "401937494",
+      "event": "UFC Fight Night: Bonfim vs. Brady",
+      "date": "2027-01-24",
+      "fighterOne": "Neil Magny",
+      "fighterTwo": "Daniil Donchenko",
+      "probabilityOne": 0.23325487766216127,
+      "route": "Calibrated model",
+      "modelSha256": "e156287dff4d2a2da0ba462d26a23a4a201eb839a5a208e0d210cde5c61403be",
+      "sourceSha256": "525741de6b55285169bdb39dac669575bc92a91f1dad35b41c87ab0535c961ef",
+      "snapshotSha256": "aa2dd699ecb8fa1807c512066e4e7220bb8be3ef3b08c087140aac227a793ad6",
+      "scheduleSha256": "7bfb26712d0580cff8b2e7e0f6571ce1ced9da53a8fe47cfb787b132d6b57adb",
+      "resultsAsOf": "2026-11-21",
+      "telemetryDates": [
+        "2026-08-15",
+        "2026-09-05"
+      ],
+      "settlement": null,
+      "withdrawal": {
+        "recordedAt": "2026-11-30T19:28:30.731496+00:00",
+        "reason": "Unpublished validation build superseded before first public release after verified archive identity repair. Excluded from prospective performance."
+      }
+    },
+    {
+      "forecastId": "f3d0e12e5bbda36867c937247c6d96009be45a34e5230b3e216ba3790a6caeb4",
+      "issuedAt": "2026-11-30T19:23:57.695981+00:00",
+      "scheduledAt": "2027-01-24T01:00:00+00:00",
+      "eventId": "600062900",
+      "boutId": "401934437",
+      "event": "UFC Fight Night: Bonfim vs. Brady",
+      "date": "2027-01-24",
+      "fighterOne": "Sean Brady",
+      "fighterTwo": "Gabriel Bonfim",
+      "probabilityOne": 0.4086853370510045,
+      "route": "Calibrated model",
+      "modelSha256": "e156287dff4d2a2da0ba462d26a23a4a201eb839a5a208e0d210cde5c61403be",
+      "sourceSha256": "525741de6b55285169bdb39dac669575bc92a91f1dad35b41c87ab0535c961ef",
+      "snapshotSha256": "aa2dd699ecb8fa1807c512066e4e7220bb8be3ef3b08c087140aac227a793ad6",
+      "scheduleSha256": "7bfb26712d0580cff8b2e7e0f6571ce1ced9da53a8fe47cfb787b132d6b57adb",
+      "resultsAsOf": "2026-11-21",
+      "telemetryDates": [
+        "2026-05-09",
+        "2026-06-06"
+      ],
+      "settlement": null,
+      "withdrawal": {
+        "recordedAt": "2026-11-30T19:28:30.731497+00:00",
+        "reason": "Unpublished validation build superseded before first public release after verified archive identity repair. Excluded from prospective performance."
+      }
+    },
+    {
+      "forecastId": "ba9631824e05239a90983cf8d139ab56d8e86879c7ac440ee5396dd74d7d6a2d",
+      "issuedAt": "2026-11-30T19:23:57.695981+00:00",
+      "scheduledAt": "2027-01-24T01:00:00+00:00",
+      "eventId": "600062900",
+      "boutId": "401937495",
+      "event": "UFC Fight Night: Bonfim vs. Brady",
+      "date": "2027-01-24",
+      "fighterOne": "Eric McConico",
+      "fighterTwo": "Azamat Bekoev",
+      "probabilityOne": 0.5528301148922502,
+      "route": "Calibrated model",
+      "modelSha256": "e156287dff4d2a2da0ba462d26a23a4a201eb839a5a208e0d210cde5c61403be",
+      "sourceSha256": "525741de6b55285169bdb39dac669575bc92a91f1dad35b41c87ab0535c961ef",
+      "snapshotSha256": "aa2dd699ecb8fa1807c512066e4e7220bb8be3ef3b08c087140aac227a793ad6",
+      "scheduleSha256": "7bfb26712d0580cff8b2e7e0f6571ce1ced9da53a8fe47cfb787b132d6b57adb",
+      "resultsAsOf": "2026-11-21",
+      "telemetryDates": [
+        "2026-08-15",
+        "2026-04-04"
+      ],
+      "settlement": null,
+      "withdrawal": {
+        "recordedAt": "2026-11-30T19:28:30.731499+00:00",
+        "reason": "Unpublished validation build superseded before first public release after verified archive identity repair. Excluded from prospective performance."
+      }
+    },
+    {
+      "forecastId": "ec1199cf3314f272acf5eb98b779a7e594d02303bfcb256b29b92c259a6f36af",
+      "issuedAt": "2026-11-30T19:23:57.695981+00:00",
+      "scheduledAt": "2027-01-24T01:00:00+00:00",
+      "eventId": "600062900",
+      "boutId": "401937496",
+      "event": "UFC Fight Night: Bonfim vs. Brady",
+      "date": "2027-01-24",
+      "fighterOne": "Yadier del Valle",
+      "fighterTwo": "Ezra Elliott",
+      "probabilityOne": 0.5228629017065675,
+      "route": "Elo only",
+      "modelSha256": "e156287dff4d2a2da0ba462d26a23a4a201eb839a5a208e0d210cde5c61403be",
+      "sourceSha256": "525741de6b55285169bdb39dac669575bc92a91f1dad35b41c87ab0535c961ef",
+      "snapshotSha256": "aa2dd699ecb8fa1807c512066e4e7220bb8be3ef3b08c087140aac227a793ad6",
+      "scheduleSha256": "7bfb26712d0580cff8b2e7e0f6571ce1ced9da53a8fe47cfb787b132d6b57adb",
+      "resultsAsOf": "2026-11-21",
+      "telemetryDates": [
+        "2026-08-08",
+        "2026-07-18"
+      ],
+      "settlement": null,
+      "withdrawal": {
+        "recordedAt": "2026-11-30T19:28:30.731500+00:00",
+        "reason": "Unpublished validation build superseded before first public release after verified archive identity repair. Excluded from prospective performance."
+      }
+    },
+    {
+      "forecastId": "5227ac70118431487a54bbd8dc650d33b8cda480a30f440460ae596e58911ed9",
+      "issuedAt": "2026-11-30T19:23:57.695981+00:00",
+      "scheduledAt": "2027-01-24T01:00:00+00:00",
+      "eventId": "600062900",
+      "boutId": "401937493",
+      "event": "UFC Fight Night: Bonfim vs. Brady",
+      "date": "2027-01-24",
+      "fighterOne": "Pat Sabatini",
+      "fighterTwo": "Vinicius Oliveira",
+      "probabilityOne": 0.48544018667500427,
+      "route": "Calibrated model",
+      "modelSha256": "e156287dff4d2a2da0ba462d26a23a4a201eb839a5a208e0d210cde5c61403be",
+      "sourceSha256": "525741de6b55285169bdb39dac669575bc92a91f1dad35b41c87ab0535c961ef",
+      "snapshotSha256": "aa2dd699ecb8fa1807c512066e4e7220bb8be3ef3b08c087140aac227a793ad6",
+      "scheduleSha256": "7bfb26712d0580cff8b2e7e0f6571ce1ced9da53a8fe47cfb787b132d6b57adb",
+      "resultsAsOf": "2026-11-21",
+      "telemetryDates": [
+        "2026-05-09",
+        "2026-06-20"
+      ],
+      "settlement": null,
+      "withdrawal": {
+        "recordedAt": "2026-11-30T19:28:30.731501+00:00",
+        "reason": "Unpublished validation build superseded before first public release after verified archive identity repair. Excluded from prospective performance."
+      }
+    },
+    {
+      "forecastId": "503d0a96d5b2f293edc337844211f7ab185d55263e38fc1e218fe6fbf5bb29ff",
+      "issuedAt": "2026-11-30T19:23:57.695981+00:00",
+      "scheduledAt": "2027-01-23T22:00:00+00:00",
+      "eventId": "600062900",
+      "boutId": "401937500",
+      "event": "UFC Fight Night: Bonfim vs. Brady",
+      "date": "2027-01-23",
+      "fighterOne": "Anna Melisano",
+      "fighterTwo": "Marina Spasić",
+      "probabilityOne": 0.5011512455811142,
+      "route": "Elo only",
+      "modelSha256": "e156287dff4d2a2da0ba462d26a23a4a201eb839a5a208e0d210cde5c61403be",
+      "sourceSha256": "525741de6b55285169bdb39dac669575bc92a91f1dad35b41c87ab0535c961ef",
+      "snapshotSha256": "aa2dd699ecb8fa1807c512066e4e7220bb8be3ef3b08c087140aac227a793ad6",
+      "scheduleSha256": "7bfb26712d0580cff8b2e7e0f6571ce1ced9da53a8fe47cfb787b132d6b57adb",
+      "resultsAsOf": "2026-11-21",
+      "telemetryDates": [
+        "2026-07-18",
+        "2026-08-01"
+      ],
+      "settlement": null,
+      "withdrawal": {
+        "recordedAt": "2026-11-30T19:28:30.731503+00:00",
+        "reason": "Unpublished validation build superseded before first public release after verified archive identity repair. Excluded from prospective performance."
+      }
+    },
+    {
+      "forecastId": "92c911b59c178ee313452b64d1a1d306a234ebf28f811c021ff3d7e19c9656c5",
+      "issuedAt": "2026-11-30T19:23:57.695981+00:00",
+      "scheduledAt": "2027-01-31T02:00:00+00:00",
+      "eventId": "600062191",
+      "boutId": "401930620",
+      "event": "UFC 336: Van vs. Kape",
+      "date": "2027-01-31",
+      "fighterOne": "Carlos Prates",
+      "fighterTwo": "Michael Morales",
+      "probabilityOne": 0.3203069102520987,
+      "route": "Calibrated model",
+      "modelSha256": "e156287dff4d2a2da0ba462d26a23a4a201eb839a5a208e0d210cde5c61403be",
+      "sourceSha256": "525741de6b55285169bdb39dac669575bc92a91f1dad35b41c87ab0535c961ef",
+      "snapshotSha256": "aa2dd699ecb8fa1807c512066e4e7220bb8be3ef3b08c087140aac227a793ad6",
+      "scheduleSha256": "7bfb26712d0580cff8b2e7e0f6571ce1ced9da53a8fe47cfb787b132d6b57adb",
+      "resultsAsOf": "2026-11-21",
+      "telemetryDates": [
+        "2026-05-02",
+        "2025-11-15"
+      ],
+      "settlement": null,
+      "withdrawal": {
+        "recordedAt": "2026-11-30T19:28:30.731505+00:00",
+        "reason": "Unpublished validation build superseded before first public release after verified archive identity repair. Excluded from prospective performance."
+      }
+    },
+    {
+      "forecastId": "b19461a23e9d041ff2d392d8416ed0d5ab00bac60bcda7bd105ae56f5a19da14",
+      "issuedAt": "2026-11-30T19:23:57.695981+00:00",
+      "scheduledAt": "2027-01-31T00:00:00+00:00",
+      "eventId": "600062191",
+      "boutId": "401936293",
+      "event": "UFC 336: Van vs. Kape",
+      "date": "2027-01-31",
+      "fighterOne": "Marc-Andre Barriault",
+      "fighterTwo": "Tresean Gore",
+      "probabilityOne": 0.35792658248306614,
+      "route": "Calibrated model",
+      "modelSha256": "e156287dff4d2a2da0ba462d26a23a4a201eb839a5a208e0d210cde5c61403be",
+      "sourceSha256": "525741de6b55285169bdb39dac669575bc92a91f1dad35b41c87ab0535c961ef",
+      "snapshotSha256": "aa2dd699ecb8fa1807c512066e4e7220bb8be3ef3b08c087140aac227a793ad6",
+      "scheduleSha256": "7bfb26712d0580cff8b2e7e0f6571ce1ced9da53a8fe47cfb787b132d6b57adb",
+      "resultsAsOf": "2026-11-21",
+      "telemetryDates": [
+        "2026-10-17",
+        "2026-08-15"
+      ],
+      "settlement": null,
+      "withdrawal": {
+        "recordedAt": "2026-11-30T19:28:30.731506+00:00",
+        "reason": "Unpublished validation build superseded before first public release after verified archive identity repair. Excluded from prospective performance."
+      }
+    },
+    {
+      "forecastId": "3ca6f85fc2fd2bba47818ec8717f5e171996c52cf27b71d448c95a9fa7ab91ba",
+      "issuedAt": "2026-11-30T19:23:57.695981+00:00",
+      "scheduledAt": "2027-01-31T02:00:00+00:00",
+      "eventId": "600062191",
+      "boutId": "401931631",
+      "event": "UFC 336: Van vs. Kape",
+      "date": "2027-01-31",
+      "fighterOne": "Manel Kape",
+      "fighterTwo": "Joshua Van",
+      "probabilityOne": 0.3924685651653245,
+      "route": "Calibrated model",
+      "modelSha256": "e156287dff4d2a2da0ba462d26a23a4a201eb839a5a208e0d210cde5c61403be",
+      "sourceSha256": "525741de6b55285169bdb39dac669575bc92a91f1dad35b41c87ab0535c961ef",
+      "snapshotSha256": "aa2dd699ecb8fa1807c512066e4e7220bb8be3ef3b08c087140aac227a793ad6",
+      "scheduleSha256": "7bfb26712d0580cff8b2e7e0f6571ce1ced9da53a8fe47cfb787b132d6b57adb",
+      "resultsAsOf": "2026-11-21",
+      "telemetryDates": [
+        "2026-06-20",
+        "2026-09-19"
+      ],
+      "settlement": null,
+      "withdrawal": {
+        "recordedAt": "2026-11-30T19:28:30.731507+00:00",
+        "reason": "Unpublished validation build superseded before first public release after verified archive identity repair. Excluded from prospective performance."
+      }
+    },
+    {
+      "forecastId": "5c14d8cdd829e0fa28cfe5237c2ef9ef9dcf7c3eb5acc7c9de30d106b18126e7",
+      "issuedAt": "2026-11-30T19:23:57.695981+00:00",
+      "scheduledAt": "2027-01-30T22:00:00+00:00",
+      "eventId": "600062191",
+      "boutId": "401936460",
+      "event": "UFC 336: Van vs. Kape",
+      "date": "2027-01-30",
+      "fighterOne": "Julien Leblanc",
+      "fighterTwo": "Vlasto Čepo",
+      "probabilityOne": 0.47714756743371595,
+      "route": "Elo only",
+      "modelSha256": "e156287dff4d2a2da0ba462d26a23a4a201eb839a5a208e0d210cde5c61403be",
+      "sourceSha256": "525741de6b55285169bdb39dac669575bc92a91f1dad35b41c87ab0535c961ef",
+      "snapshotSha256": "aa2dd699ecb8fa1807c512066e4e7220bb8be3ef3b08c087140aac227a793ad6",
+      "scheduleSha256": "7bfb26712d0580cff8b2e7e0f6571ce1ced9da53a8fe47cfb787b132d6b57adb",
+      "resultsAsOf": "2026-11-21",
+      "telemetryDates": [
+        "2026-10-17",
+        "2026-08-01"
+      ],
+      "settlement": null,
+      "withdrawal": {
+        "recordedAt": "2026-11-30T19:28:30.731509+00:00",
+        "reason": "Unpublished validation build superseded before first public release after verified archive identity repair. Excluded from prospective performance."
+      }
+    },
+    {
+      "forecastId": "81bfb064675604723da127a17823ca9c2564d60aa4351ea82055bbd9025d7e29",
+      "issuedAt": "2026-11-30T19:23:57.695981+00:00",
+      "scheduledAt": "2027-01-31T00:00:00+00:00",
+      "eventId": "600062191",
+      "boutId": "401936459",
+      "event": "UFC 336: Van vs. Kape",
+      "date": "2027-01-31",
+      "fighterOne": "Tanner Boser",
+      "fighterTwo": "José Montanha",
+      "probabilityOne": 0.47826509779466686,
+      "route": "Elo only",
+      "modelSha256": "e156287dff4d2a2da0ba462d26a23a4a201eb839a5a208e0d210cde5c61403be",
+      "sourceSha256": "525741de6b55285169bdb39dac669575bc92a91f1dad35b41c87ab0535c961ef",
+      "snapshotSha256": "aa2dd699ecb8fa1807c512066e4e7220bb8be3ef3b08c087140aac227a793ad6",
+      "scheduleSha256": "7bfb26712d0580cff8b2e7e0f6571ce1ced9da53a8fe47cfb787b132d6b57adb",
+      "resultsAsOf": "2026-11-21",
+      "telemetryDates": [
+        "2026-10-17",
+        "2026-08-08"
+      ],
+      "settlement": null,
+      "withdrawal": {
+        "recordedAt": "2026-11-30T19:28:30.731510+00:00",
+        "reason": "Unpublished validation build superseded before first public release after verified archive identity repair. Excluded from prospective performance."
+      }
+    },
+    {
+      "forecastId": "deda7adeda920d3521f3219a0ef0d02cf34114e9fac12f40c35fbda8e7383dcb",
+      "issuedAt": "2026-11-30T19:23:57.695981+00:00",
+      "scheduledAt": "2027-01-31T00:00:00+00:00",
+      "eventId": "600062191",
+      "boutId": "401930621",
+      "event": "UFC 336: Van vs. Kape",
+      "date": "2027-01-31",
+      "fighterOne": "Michael Johnson",
+      "fighterTwo": "Lance Gibson Jr.",
+      "probabilityOne": 0.5205999923125662,
+      "route": "Elo only",
+      "modelSha256": "e156287dff4d2a2da0ba462d26a23a4a201eb839a5a208e0d210cde5c61403be",
+      "sourceSha256": "525741de6b55285169bdb39dac669575bc92a91f1dad35b41c87ab0535c961ef",
+      "snapshotSha256": "aa2dd699ecb8fa1807c512066e4e7220bb8be3ef3b08c087140aac227a793ad6",
+      "scheduleSha256": "7bfb26712d0580cff8b2e7e0f6571ce1ced9da53a8fe47cfb787b132d6b57adb",
+      "resultsAsOf": "2026-11-21",
+      "telemetryDates": [
+        "2026-03-07",
+        "2026-03-28"
+      ],
+      "settlement": null,
+      "withdrawal": {
+        "recordedAt": "2026-11-30T19:28:30.731511+00:00",
+        "reason": "Unpublished validation build superseded before first public release after verified archive identity repair. Excluded from prospective performance."
+      }
+    },
+    {
+      "forecastId": "ae460ae52cd2ea02dd53f8fd1fb9ccae1399fd29c8c57767d36924a47ce825d1",
+      "issuedAt": "2026-11-30T19:23:57.695981+00:00",
+      "scheduledAt": "2027-01-31T00:00:00+00:00",
+      "eventId": "600062191",
+      "boutId": "401936458",
+      "event": "UFC 336: Van vs. Kape",
+      "date": "2027-01-31",
+      "fighterOne": "Gable Steveson",
+      "fighterTwo": "Terrance Chatman",
+      "probabilityOne": 0.5188114365994843,
+      "route": "Elo only",
+      "modelSha256": "e156287dff4d2a2da0ba462d26a23a4a201eb839a5a208e0d210cde5c61403be",
+      "sourceSha256": "525741de6b55285169bdb39dac669575bc92a91f1dad35b41c87ab0535c961ef",
+      "snapshotSha256": "aa2dd699ecb8fa1807c512066e4e7220bb8be3ef3b08c087140aac227a793ad6",
+      "scheduleSha256": "7bfb26712d0580cff8b2e7e0f6571ce1ced9da53a8fe47cfb787b132d6b57adb",
+      "resultsAsOf": "2026-11-21",
+      "telemetryDates": [
+        "2026-09-19",
+        "2026-08-22"
+      ],
+      "settlement": null,
+      "withdrawal": {
+        "recordedAt": "2026-11-30T19:28:30.731514+00:00",
+        "reason": "Unpublished validation build superseded before first public release after verified archive identity repair. Excluded from prospective performance."
+      }
+    },
+    {
+      "forecastId": "dc286e4e0d646e81ab903047f981c0ca9556507a2cdb6558afc0caf563781c60",
+      "issuedAt": "2026-11-30T19:28:07.649265+00:00",
+      "scheduledAt": "2026-12-05T18:00:00+00:00",
+      "eventId": "600062700",
+      "boutId": "401933596",
+      "event": "UFC Fight Night: Adesanya vs Magomedov",
+      "date": "2026-12-05",
+      "fighterOne": "Yaroslav Amosov",
+      "fighterTwo": "Ian Machado Garry",
+      "probabilityOne": 0.380742409538066,
+      "route": "Elo only",
+      "modelSha256": "ea2f9978a43324759a54edaf1a0d72cc8de9ac5b1fc8a6661c28b159a3edcbb3",
+      "sourceSha256": "7d3e762e00a13d5f3384cccf6ad05bdf5ae8ecc05640b851b2895338fdac799c",
+      "snapshotSha256": "bc71ca64229deb54894cb8e68cb742f583928164e13311817e39a7bdeb71ba71",
+      "scheduleSha256": "7bfb26712d0580cff8b2e7e0f6571ce1ced9da53a8fe47cfb787b132d6b57adb",
+      "resultsAsOf": "2026-11-21",
+      "telemetryDates": [
+        "2026-05-09",
+        "2026-08-15"
+      ],
+      "settlement": null
+    },
+    {
+      "forecastId": "4e7ebd6da78ef231bf8706c675ec0ded59ce6e104e542521259dd129fc30a3c4",
+      "issuedAt": "2026-11-30T19:28:07.649265+00:00",
+      "scheduledAt": "2026-12-05T18:00:00+00:00",
+      "eventId": "600062700",
+      "boutId": "401936244",
+      "event": "UFC Fight Night: Adesanya vs Magomedov",
+      "date": "2026-12-05",
+      "fighterOne": "Gabriel Santos",
+      "fighterTwo": "Luke Riley",
+      "probabilityOne": 0.4026331894896154,
+      "route": "Calibrated model",
+      "modelSha256": "ea2f9978a43324759a54edaf1a0d72cc8de9ac5b1fc8a6661c28b159a3edcbb3",
+      "sourceSha256": "7d3e762e00a13d5f3384cccf6ad05bdf5ae8ecc05640b851b2895338fdac799c",
+      "snapshotSha256": "bc71ca64229deb54894cb8e68cb742f583928164e13311817e39a7bdeb71ba71",
+      "scheduleSha256": "7bfb26712d0580cff8b2e7e0f6571ce1ced9da53a8fe47cfb787b132d6b57adb",
+      "resultsAsOf": "2026-11-21",
+      "telemetryDates": [
+        "2025-02-08",
+        "2026-07-11"
+      ],
+      "settlement": null
+    },
+    {
+      "forecastId": "695ac2bbe37c01f336e97746fdc6ed5f009bee72f86a2614cec24d2515a82dc6",
+      "issuedAt": "2026-11-30T19:28:07.649265+00:00",
+      "scheduledAt": "2026-12-05T15:00:00+00:00",
+      "eventId": "600062700",
+      "boutId": "401933601",
+      "event": "UFC Fight Night: Adesanya vs Magomedov",
+      "date": "2026-12-05",
+      "fighterOne": "Bruno Silva (born 1990)",
+      "fighterTwo": "Jafel Filho",
+      "probabilityOne": 0.4042109398218134,
+      "route": "Calibrated model",
+      "modelSha256": "ea2f9978a43324759a54edaf1a0d72cc8de9ac5b1fc8a6661c28b159a3edcbb3",
+      "sourceSha256": "7d3e762e00a13d5f3384cccf6ad05bdf5ae8ecc05640b851b2895338fdac799c",
+      "snapshotSha256": "bc71ca64229deb54894cb8e68cb742f583928164e13311817e39a7bdeb71ba71",
+      "scheduleSha256": "7bfb26712d0580cff8b2e7e0f6571ce1ced9da53a8fe47cfb787b132d6b57adb",
+      "resultsAsOf": "2026-11-21",
+      "telemetryDates": [
+        "2026-06-06",
+        "2026-04-25"
+      ],
+      "settlement": null
+    },
+    {
+      "forecastId": "bfab3dd87bbb7acdc1ac60ed5ccaa3a93441b4e53460aeeaa56289022bc8d42b",
+      "issuedAt": "2026-11-30T19:28:07.649265+00:00",
+      "scheduledAt": "2026-12-05T18:00:00+00:00",
+      "eventId": "600062700",
+      "boutId": "401933595",
+      "event": "UFC Fight Night: Adesanya vs Magomedov",
+      "date": "2026-12-05",
+      "fighterOne": "Israel Adesanya",
+      "fighterTwo": "Shara Magomedov",
+      "probabilityOne": 0.4069338875567744,
+      "route": "Calibrated model",
+      "modelSha256": "ea2f9978a43324759a54edaf1a0d72cc8de9ac5b1fc8a6661c28b159a3edcbb3",
+      "sourceSha256": "7d3e762e00a13d5f3384cccf6ad05bdf5ae8ecc05640b851b2895338fdac799c",
+      "snapshotSha256": "bc71ca64229deb54894cb8e68cb742f583928164e13311817e39a7bdeb71ba71",
+      "scheduleSha256": "7bfb26712d0580cff8b2e7e0f6571ce1ced9da53a8fe47cfb787b132d6b57adb",
+      "resultsAsOf": "2026-11-21",
+      "telemetryDates": [
+        "2026-03-28",
+        "2026-06-27"
+      ],
+      "settlement": null
+    },
+    {
+      "forecastId": "44340cadda6c2aed85e792df1fb57f65f488af3fd48b4ee641e8ad8e7d039214",
+      "issuedAt": "2026-11-30T19:28:07.649265+00:00",
+      "scheduledAt": "2026-12-05T15:00:00+00:00",
+      "eventId": "600062700",
+      "boutId": "401933603",
+      "event": "UFC Fight Night: Adesanya vs Magomedov",
+      "date": "2026-12-05",
+      "fighterOne": "JunYong Park",
+      "fighterTwo": "Marco Tulio",
+      "probabilityOne": 0.5521860296564325,
+      "route": "Calibrated model",
+      "modelSha256": "ea2f9978a43324759a54edaf1a0d72cc8de9ac5b1fc8a6661c28b159a3edcbb3",
+      "sourceSha256": "7d3e762e00a13d5f3384cccf6ad05bdf5ae8ecc05640b851b2895338fdac799c",
+      "snapshotSha256": "bc71ca64229deb54894cb8e68cb742f583928164e13311817e39a7bdeb71ba71",
+      "scheduleSha256": "7bfb26712d0580cff8b2e7e0f6571ce1ced9da53a8fe47cfb787b132d6b57adb",
+      "resultsAsOf": "2026-11-21",
+      "telemetryDates": [
+        "2025-10-25",
+        "2026-05-09"
+      ],
+      "settlement": null
+    },
+    {
+      "forecastId": "ad92118f564a7d7d2f66c0282bb420cfa909960bc60eaf5c27552a45e2bcfb4e",
+      "issuedAt": "2026-11-30T19:28:07.649265+00:00",
+      "scheduledAt": "2026-12-05T15:00:00+00:00",
+      "eventId": "600062700",
+      "boutId": "401933604",
+      "event": "UFC Fight Night: Adesanya vs Magomedov",
+      "date": "2026-12-05",
+      "fighterOne": "Mehemmedeli Osmanli",
+      "fighterTwo": "Pavel Andrusca",
+      "probabilityOne": 0.44800122049337576,
+      "route": "Elo only",
+      "modelSha256": "ea2f9978a43324759a54edaf1a0d72cc8de9ac5b1fc8a6661c28b159a3edcbb3",
+      "sourceSha256": "7d3e762e00a13d5f3384cccf6ad05bdf5ae8ecc05640b851b2895338fdac799c",
+      "snapshotSha256": "bc71ca64229deb54894cb8e68cb742f583928164e13311817e39a7bdeb71ba71",
+      "scheduleSha256": "7bfb26712d0580cff8b2e7e0f6571ce1ced9da53a8fe47cfb787b132d6b57adb",
+      "resultsAsOf": "2026-11-21",
+      "telemetryDates": [
+        "2026-09-26",
+        "2026-09-05"
+      ],
+      "settlement": null
+    },
+    {
+      "forecastId": "285304b3942df6f6a2e12c6fb078825a0f054b032ccc86f1270389fa946e0bf3",
+      "issuedAt": "2026-11-30T19:28:07.649265+00:00",
+      "scheduledAt": "2026-12-05T15:00:00+00:00",
+      "eventId": "600062700",
+      "boutId": "401936473",
+      "event": "UFC Fight Night: Adesanya vs Magomedov",
+      "date": "2026-12-05",
+      "fighterOne": "Mateusz Rebecki",
+      "fighterTwo": "Elves Brener",
+      "probabilityOne": 0.5397159382298985,
+      "route": "Calibrated model",
+      "modelSha256": "ea2f9978a43324759a54edaf1a0d72cc8de9ac5b1fc8a6661c28b159a3edcbb3",
+      "sourceSha256": "7d3e762e00a13d5f3384cccf6ad05bdf5ae8ecc05640b851b2895338fdac799c",
+      "snapshotSha256": "bc71ca64229deb54894cb8e68cb742f583928164e13311817e39a7bdeb71ba71",
+      "scheduleSha256": "7bfb26712d0580cff8b2e7e0f6571ce1ced9da53a8fe47cfb787b132d6b57adb",
+      "resultsAsOf": "2026-11-21",
+      "telemetryDates": [
+        "2026-08-01",
+        "2026-09-26"
+      ],
+      "settlement": null
+    },
+    {
+      "forecastId": "3938b6fe6b07ba08dac6761109c453ada05a0a5ca8bd578d15272c6d66f6f786",
+      "issuedAt": "2026-11-30T19:28:07.649265+00:00",
+      "scheduledAt": "2026-12-05T18:00:00+00:00",
+      "eventId": "600062700",
+      "boutId": "401933600",
+      "event": "UFC Fight Night: Adesanya vs Magomedov",
+      "date": "2026-12-05",
+      "fighterOne": "Ion Cutelaba",
+      "fighterTwo": "Magomed Tuchalov",
+      "probabilityOne": 0.47836384327712944,
+      "route": "Elo only",
+      "modelSha256": "ea2f9978a43324759a54edaf1a0d72cc8de9ac5b1fc8a6661c28b159a3edcbb3",
+      "sourceSha256": "7d3e762e00a13d5f3384cccf6ad05bdf5ae8ecc05640b851b2895338fdac799c",
+      "snapshotSha256": "bc71ca64229deb54894cb8e68cb742f583928164e13311817e39a7bdeb71ba71",
+      "scheduleSha256": "7bfb26712d0580cff8b2e7e0f6571ce1ced9da53a8fe47cfb787b132d6b57adb",
+      "resultsAsOf": "2026-11-21",
+      "telemetryDates": [
+        "2026-06-20",
+        "2026-07-25"
+      ],
+      "settlement": null
+    },
+    {
+      "forecastId": "a5df5a58c5404350b022e51e9222b6bfcca68c95d797e9fe6e930ec7480c14a8",
+      "issuedAt": "2026-11-30T19:28:07.649265+00:00",
+      "scheduledAt": "2026-12-05T15:00:00+00:00",
+      "eventId": "600062700",
+      "boutId": "401933606",
+      "event": "UFC Fight Night: Adesanya vs Magomedov",
+      "date": "2026-12-05",
+      "fighterOne": "Abdul Hussein",
+      "fighterTwo": "Hecher Sosa",
+      "probabilityOne": 0.49761843769428316,
+      "route": "Elo only",
+      "modelSha256": "ea2f9978a43324759a54edaf1a0d72cc8de9ac5b1fc8a6661c28b159a3edcbb3",
+      "sourceSha256": "7d3e762e00a13d5f3384cccf6ad05bdf5ae8ecc05640b851b2895338fdac799c",
+      "snapshotSha256": "bc71ca64229deb54894cb8e68cb742f583928164e13311817e39a7bdeb71ba71",
+      "scheduleSha256": "7bfb26712d0580cff8b2e7e0f6571ce1ced9da53a8fe47cfb787b132d6b57adb",
+      "resultsAsOf": "2026-11-21",
+      "telemetryDates": [
+        "2026-07-25",
+        "2026-03-14"
+      ],
+      "settlement": null
+    },
+    {
+      "forecastId": "76003c7550381758955ecaf782cdbb94bf8ef51135e20a62e41ea092e7134969",
+      "issuedAt": "2026-11-30T19:28:07.649265+00:00",
+      "scheduledAt": "2026-12-05T18:00:00+00:00",
+      "eventId": "600062700",
+      "boutId": "401933598",
+      "event": "UFC Fight Night: Adesanya vs Magomedov",
+      "date": "2026-12-05",
+      "fighterOne": "Levan Chokheli",
+      "fighterTwo": "Islam Dulatov",
+      "probabilityOne": 0.49981984510186933,
+      "route": "Elo only",
+      "modelSha256": "ea2f9978a43324759a54edaf1a0d72cc8de9ac5b1fc8a6661c28b159a3edcbb3",
+      "sourceSha256": "7d3e762e00a13d5f3384cccf6ad05bdf5ae8ecc05640b851b2895338fdac799c",
+      "snapshotSha256": "bc71ca64229deb54894cb8e68cb742f583928164e13311817e39a7bdeb71ba71",
+      "scheduleSha256": "7bfb26712d0580cff8b2e7e0f6571ce1ced9da53a8fe47cfb787b132d6b57adb",
+      "resultsAsOf": "2026-11-21",
+      "telemetryDates": [
+        "2026-06-20",
+        "2025-07-19"
+      ],
+      "settlement": null
+    },
+    {
+      "forecastId": "c30c2837530a69f88ab4698b19517e590d8e412b92bb488049a2382e9c2bb442",
+      "issuedAt": "2026-11-30T19:28:07.649265+00:00",
+      "scheduledAt": "2026-12-13T02:00:00+00:00",
+      "eventId": "600061401",
+      "boutId": "401913651",
+      "event": "UFC 335: Oliveira vs. Lopes",
+      "date": "2026-12-13",
+      "fighterOne": "Brandon Moreno",
+      "fighterTwo": "Charles Johnson",
+      "probabilityOne": 0.6783191300909371,
+      "route": "Calibrated model",
+      "modelSha256": "ea2f9978a43324759a54edaf1a0d72cc8de9ac5b1fc8a6661c28b159a3edcbb3",
+      "sourceSha256": "7d3e762e00a13d5f3384cccf6ad05bdf5ae8ecc05640b851b2895338fdac799c",
+      "snapshotSha256": "bc71ca64229deb54894cb8e68cb742f583928164e13311817e39a7bdeb71ba71",
+      "scheduleSha256": "7bfb26712d0580cff8b2e7e0f6571ce1ced9da53a8fe47cfb787b132d6b57adb",
+      "resultsAsOf": "2026-11-21",
+      "telemetryDates": [
+        "2026-09-12",
+        "2026-08-15"
+      ],
+      "settlement": null
+    },
+    {
+      "forecastId": "2be81bf9c352530564955e87533bca0f6fad5466036fdbb783ee387d2ab7abbe",
+      "issuedAt": "2026-11-30T19:28:07.649265+00:00",
+      "scheduledAt": "2026-12-13T02:00:00+00:00",
+      "eventId": "600061401",
+      "boutId": "401913649",
+      "event": "UFC 335: Oliveira vs. Lopes",
+      "date": "2026-12-13",
+      "fighterOne": "Charles Oliveira",
+      "fighterTwo": "Diego Lopes",
+      "probabilityOne": 0.6621580039635507,
+      "route": "Calibrated model",
+      "modelSha256": "ea2f9978a43324759a54edaf1a0d72cc8de9ac5b1fc8a6661c28b159a3edcbb3",
+      "sourceSha256": "7d3e762e00a13d5f3384cccf6ad05bdf5ae8ecc05640b851b2895338fdac799c",
+      "snapshotSha256": "bc71ca64229deb54894cb8e68cb742f583928164e13311817e39a7bdeb71ba71",
+      "scheduleSha256": "7bfb26712d0580cff8b2e7e0f6571ce1ced9da53a8fe47cfb787b132d6b57adb",
+      "resultsAsOf": "2026-11-21",
+      "telemetryDates": [
+        "2026-03-07",
+        "2026-06-14"
+      ],
+      "settlement": null
+    },
+    {
+      "forecastId": "cec62c17c1a132f0543fe1ee9e5acb0b26e7ee7672bcc34eae8ac33df98f1a62",
+      "issuedAt": "2026-11-30T19:28:07.649265+00:00",
+      "scheduledAt": "2026-12-13T02:00:00+00:00",
+      "eventId": "600061401",
+      "boutId": "401928327",
+      "event": "UFC 335: Oliveira vs. Lopes",
+      "date": "2026-12-13",
+      "fighterOne": "Sergei Pavlovich",
+      "fighterTwo": "Alex Pereira",
+      "probabilityOne": 0.44883008874595454,
+      "route": "Calibrated model",
+      "modelSha256": "ea2f9978a43324759a54edaf1a0d72cc8de9ac5b1fc8a6661c28b159a3edcbb3",
+      "sourceSha256": "7d3e762e00a13d5f3384cccf6ad05bdf5ae8ecc05640b851b2895338fdac799c",
+      "snapshotSha256": "bc71ca64229deb54894cb8e68cb742f583928164e13311817e39a7bdeb71ba71",
+      "scheduleSha256": "7bfb26712d0580cff8b2e7e0f6571ce1ced9da53a8fe47cfb787b132d6b57adb",
+      "resultsAsOf": "2026-11-21",
+      "telemetryDates": [
+        "2026-05-30",
+        "2026-06-14"
+      ],
+      "settlement": null
+    },
+    {
+      "forecastId": "6588b2b145aa598cc6e0e88bc87a98285056ead96a15b9622e69de1634a0db51",
+      "issuedAt": "2026-11-30T19:28:07.649265+00:00",
+      "scheduledAt": "2026-12-12T22:00:00+00:00",
+      "eventId": "600061401",
+      "boutId": "401936998",
+      "event": "UFC 335: Oliveira vs. Lopes",
+      "date": "2026-12-12",
+      "fighterOne": "Jacqueline Cavalcanti",
+      "fighterTwo": "Michelle Montague",
+      "probabilityOne": 0.5358616142635905,
+      "route": "Elo only",
+      "modelSha256": "ea2f9978a43324759a54edaf1a0d72cc8de9ac5b1fc8a6661c28b159a3edcbb3",
+      "sourceSha256": "7d3e762e00a13d5f3384cccf6ad05bdf5ae8ecc05640b851b2895338fdac799c",
+      "snapshotSha256": "bc71ca64229deb54894cb8e68cb742f583928164e13311817e39a7bdeb71ba71",
+      "scheduleSha256": "7bfb26712d0580cff8b2e7e0f6571ce1ced9da53a8fe47cfb787b132d6b57adb",
+      "resultsAsOf": "2026-11-21",
+      "telemetryDates": [
+        "2026-05-16",
+        "2026-04-25"
+      ],
+      "settlement": null
+    },
+    {
+      "forecastId": "b72a55df63537b79cd86b14f29194eae608f84ecb9d158af33726880bbdaea62",
+      "issuedAt": "2026-11-30T19:28:07.649265+00:00",
+      "scheduledAt": "2026-12-13T02:00:00+00:00",
+      "eventId": "600061401",
+      "boutId": "401936139",
+      "event": "UFC 335: Oliveira vs. Lopes",
+      "date": "2026-12-13",
+      "fighterOne": "Damian Pinas",
+      "fighterTwo": "Baisangur Susurkaev",
+      "probabilityOne": 0.4697884975865648,
+      "route": "Calibrated model",
+      "modelSha256": "ea2f9978a43324759a54edaf1a0d72cc8de9ac5b1fc8a6661c28b159a3edcbb3",
+      "sourceSha256": "7d3e762e00a13d5f3384cccf6ad05bdf5ae8ecc05640b851b2895338fdac799c",
+      "snapshotSha256": "bc71ca64229deb54894cb8e68cb742f583928164e13311817e39a7bdeb71ba71",
+      "scheduleSha256": "7bfb26712d0580cff8b2e7e0f6571ce1ced9da53a8fe47cfb787b132d6b57adb",
+      "resultsAsOf": "2026-11-21",
+      "telemetryDates": [
+        "2026-10-03",
+        "2026-05-09"
+      ],
+      "settlement": null
+    },
+    {
+      "forecastId": "068e2798e39401fcdef885b2e36a1b1dfaf80feb8d6912cb1fdd7e914c5c5ccd",
+      "issuedAt": "2026-11-30T19:28:07.649265+00:00",
+      "scheduledAt": "2026-12-13T02:00:00+00:00",
+      "eventId": "600061401",
+      "boutId": "401936138",
+      "event": "UFC 335: Oliveira vs. Lopes",
+      "date": "2026-12-13",
+      "fighterOne": "Kyler Phillips",
+      "fighterTwo": "Ethyn Ewing",
+      "probabilityOne": 0.48774726276238933,
+      "route": "Elo only",
+      "modelSha256": "ea2f9978a43324759a54edaf1a0d72cc8de9ac5b1fc8a6661c28b159a3edcbb3",
+      "sourceSha256": "7d3e762e00a13d5f3384cccf6ad05bdf5ae8ecc05640b851b2895338fdac799c",
+      "snapshotSha256": "bc71ca64229deb54894cb8e68cb742f583928164e13311817e39a7bdeb71ba71",
+      "scheduleSha256": "7bfb26712d0580cff8b2e7e0f6571ce1ced9da53a8fe47cfb787b132d6b57adb",
+      "resultsAsOf": "2026-11-21",
+      "telemetryDates": [
+        "2026-04-18",
+        "2026-04-04"
+      ],
+      "settlement": null
+    },
+    {
+      "forecastId": "741038a7a90262e54c91377b358378abe56739b5948199c1d7eedde4aa2d86b2",
+      "issuedAt": "2026-11-30T19:28:07.649265+00:00",
+      "scheduledAt": "2027-01-16T22:00:00+00:00",
+      "eventId": "600062421",
+      "boutId": "401936041",
+      "event": "UFC Fight Night: Rodriguez vs. Garcia",
+      "date": "2027-01-16",
+      "fighterOne": "Karolina Kowalkiewicz",
+      "fighterTwo": "Sam Hughes",
+      "probabilityOne": 0.3193793715509446,
+      "route": "Calibrated model",
+      "modelSha256": "ea2f9978a43324759a54edaf1a0d72cc8de9ac5b1fc8a6661c28b159a3edcbb3",
+      "sourceSha256": "7d3e762e00a13d5f3384cccf6ad05bdf5ae8ecc05640b851b2895338fdac799c",
+      "snapshotSha256": "bc71ca64229deb54894cb8e68cb742f583928164e13311817e39a7bdeb71ba71",
+      "scheduleSha256": "7bfb26712d0580cff8b2e7e0f6571ce1ced9da53a8fe47cfb787b132d6b57adb",
+      "resultsAsOf": "2026-11-21",
+      "telemetryDates": [
+        "2025-10-11",
+        "2026-03-14"
+      ],
+      "settlement": null
+    },
+    {
+      "forecastId": "796748f639c0de6d215657b7ca42b0e8bf4b67812ddef27e15ddf77045ccfc75",
+      "issuedAt": "2026-11-30T19:28:07.649265+00:00",
+      "scheduledAt": "2027-01-16T22:00:00+00:00",
+      "eventId": "600062421",
+      "boutId": "401936035",
+      "event": "UFC Fight Night: Rodriguez vs. Garcia",
+      "date": "2027-01-16",
+      "fighterOne": "Gilbert Urbina",
+      "fighterTwo": "Robert Valentin",
+      "probabilityOne": 0.6609137312322384,
+      "route": "Calibrated model",
+      "modelSha256": "ea2f9978a43324759a54edaf1a0d72cc8de9ac5b1fc8a6661c28b159a3edcbb3",
+      "sourceSha256": "7d3e762e00a13d5f3384cccf6ad05bdf5ae8ecc05640b851b2895338fdac799c",
+      "snapshotSha256": "bc71ca64229deb54894cb8e68cb742f583928164e13311817e39a7bdeb71ba71",
+      "scheduleSha256": "7bfb26712d0580cff8b2e7e0f6571ce1ced9da53a8fe47cfb787b132d6b57adb",
+      "resultsAsOf": "2026-11-21",
+      "telemetryDates": [
+        "2026-08-01",
+        "2026-08-01"
+      ],
+      "settlement": null
+    },
+    {
+      "forecastId": "06d0363af832f575baa765a9ae58987da52e1626b047e697f4b47e71f79a5f96",
+      "issuedAt": "2026-11-30T19:28:07.649265+00:00",
+      "scheduledAt": "2027-01-16T22:00:00+00:00",
+      "eventId": "600062421",
+      "boutId": "401936037",
+      "event": "UFC Fight Night: Rodriguez vs. Garcia",
+      "date": "2027-01-16",
+      "fighterOne": "Diego Ferreira",
+      "fighterTwo": "MarQuel Mederos",
+      "probabilityOne": 0.3598523792056943,
+      "route": "Calibrated model",
+      "modelSha256": "ea2f9978a43324759a54edaf1a0d72cc8de9ac5b1fc8a6661c28b159a3edcbb3",
+      "sourceSha256": "7d3e762e00a13d5f3384cccf6ad05bdf5ae8ecc05640b851b2895338fdac799c",
+      "snapshotSha256": "bc71ca64229deb54894cb8e68cb742f583928164e13311817e39a7bdeb71ba71",
+      "scheduleSha256": "7bfb26712d0580cff8b2e7e0f6571ce1ced9da53a8fe47cfb787b132d6b57adb",
+      "resultsAsOf": "2026-11-21",
+      "telemetryDates": [
+        "2026-08-08",
+        "2026-08-22"
+      ],
+      "settlement": null
+    },
+    {
+      "forecastId": "1f6967e01c45b41b85a08cbf1b3c1eb21cb19d4312ae88a69d679332a88af6e7",
+      "issuedAt": "2026-11-30T19:28:07.649265+00:00",
+      "scheduledAt": "2027-01-17T01:00:00+00:00",
+      "eventId": "600062421",
+      "boutId": "401934435",
+      "event": "UFC Fight Night: Rodriguez vs. Garcia",
+      "date": "2027-01-17",
+      "fighterOne": "Roberto Soldić",
+      "fighterTwo": "Daniel Rodriguez",
+      "probabilityOne": 0.404663482265749,
+      "route": "Elo only",
+      "modelSha256": "ea2f9978a43324759a54edaf1a0d72cc8de9ac5b1fc8a6661c28b159a3edcbb3",
+      "sourceSha256": "7d3e762e00a13d5f3384cccf6ad05bdf5ae8ecc05640b851b2895338fdac799c",
+      "snapshotSha256": "bc71ca64229deb54894cb8e68cb742f583928164e13311817e39a7bdeb71ba71",
+      "scheduleSha256": "7bfb26712d0580cff8b2e7e0f6571ce1ced9da53a8fe47cfb787b132d6b57adb",
+      "resultsAsOf": "2026-11-21",
+      "telemetryDates": [
+        "2026-10-03",
+        "2026-08-01"
+      ],
+      "settlement": null
+    },
+    {
+      "forecastId": "9deb27120b4487166a6ed343c6bea6eef3218e53930de2e0420cfe57efabfde1",
+      "issuedAt": "2026-11-30T19:28:07.649265+00:00",
+      "scheduledAt": "2027-01-16T22:00:00+00:00",
+      "eventId": "600062421",
+      "boutId": "401936036",
+      "event": "UFC Fight Night: Rodriguez vs. Garcia",
+      "date": "2027-01-16",
+      "fighterOne": "Alden Coria",
+      "fighterTwo": "Michael Aljarouj",
+      "probabilityOne": 0.5609863103888448,
+      "route": "Elo only",
+      "modelSha256": "ea2f9978a43324759a54edaf1a0d72cc8de9ac5b1fc8a6661c28b159a3edcbb3",
+      "sourceSha256": "7d3e762e00a13d5f3384cccf6ad05bdf5ae8ecc05640b851b2895338fdac799c",
+      "snapshotSha256": "bc71ca64229deb54894cb8e68cb742f583928164e13311817e39a7bdeb71ba71",
+      "scheduleSha256": "7bfb26712d0580cff8b2e7e0f6571ce1ced9da53a8fe47cfb787b132d6b57adb",
+      "resultsAsOf": "2026-11-21",
+      "telemetryDates": [
+        "2026-10-03",
+        "2026-09-05"
+      ],
+      "settlement": null
+    },
+    {
+      "forecastId": "b95bd3ef8f170c0dbdceaba85c5e4bc1322bfdc7cf2c43ee88ca042755b32c9a",
+      "issuedAt": "2026-11-30T19:28:07.649265+00:00",
+      "scheduledAt": "2027-01-16T22:00:00+00:00",
+      "eventId": "600062421",
+      "boutId": "401932035",
+      "event": "UFC Fight Night: Rodriguez vs. Garcia",
+      "date": "2027-01-16",
+      "fighterOne": "Kennedy Nzechukwu",
+      "fighterTwo": "Elisha Ellison",
+      "probabilityOne": 0.5546907567246585,
+      "route": "Elo only",
+      "modelSha256": "ea2f9978a43324759a54edaf1a0d72cc8de9ac5b1fc8a6661c28b159a3edcbb3",
+      "sourceSha256": "7d3e762e00a13d5f3384cccf6ad05bdf5ae8ecc05640b851b2895338fdac799c",
+      "snapshotSha256": "bc71ca64229deb54894cb8e68cb742f583928164e13311817e39a7bdeb71ba71",
+      "scheduleSha256": "7bfb26712d0580cff8b2e7e0f6571ce1ced9da53a8fe47cfb787b132d6b57adb",
+      "resultsAsOf": "2026-11-21",
+      "telemetryDates": [
+        "2026-08-22",
+        "2026-07-11"
+      ],
+      "settlement": null
+    },
+    {
+      "forecastId": "b57a50956025600f979ee3a3bcc83f69d59407efb4ed10d49eac1860ab0a3781",
+      "issuedAt": "2026-11-30T19:28:07.649265+00:00",
+      "scheduledAt": "2027-01-17T01:00:00+00:00",
+      "eventId": "600062421",
+      "boutId": "401934436",
+      "event": "UFC Fight Night: Rodriguez vs. Garcia",
+      "date": "2027-01-17",
+      "fighterOne": "Chidi Njokuani",
+      "fighterTwo": "Ignacio Bahamondes",
+      "probabilityOne": 0.5528912076578821,
+      "route": "Calibrated model",
+      "modelSha256": "ea2f9978a43324759a54edaf1a0d72cc8de9ac5b1fc8a6661c28b159a3edcbb3",
+      "sourceSha256": "7d3e762e00a13d5f3384cccf6ad05bdf5ae8ecc05640b851b2895338fdac799c",
+      "snapshotSha256": "bc71ca64229deb54894cb8e68cb742f583928164e13311817e39a7bdeb71ba71",
+      "scheduleSha256": "7bfb26712d0580cff8b2e7e0f6571ce1ced9da53a8fe47cfb787b132d6b57adb",
+      "resultsAsOf": "2026-11-21",
+      "telemetryDates": [
+        "2026-08-15",
+        "2026-09-12"
+      ],
+      "settlement": null
+    },
+    {
+      "forecastId": "0c765ab254240b986a1f766a261da4cf034630f1ad33986c41fe5f4f78f76ad1",
+      "issuedAt": "2026-11-30T19:28:07.649265+00:00",
+      "scheduledAt": "2027-01-16T22:00:00+00:00",
+      "eventId": "600062421",
+      "boutId": "401936039",
+      "event": "UFC Fight Night: Rodriguez vs. Garcia",
+      "date": "2027-01-16",
+      "fighterOne": "Toshiomi Kazama",
+      "fighterTwo": "John Garza",
+      "probabilityOne": 0.4511337826963137,
+      "route": "Elo only",
+      "modelSha256": "ea2f9978a43324759a54edaf1a0d72cc8de9ac5b1fc8a6661c28b159a3edcbb3",
+      "sourceSha256": "7d3e762e00a13d5f3384cccf6ad05bdf5ae8ecc05640b851b2895338fdac799c",
+      "snapshotSha256": "bc71ca64229deb54894cb8e68cb742f583928164e13311817e39a7bdeb71ba71",
+      "scheduleSha256": "7bfb26712d0580cff8b2e7e0f6571ce1ced9da53a8fe47cfb787b132d6b57adb",
+      "resultsAsOf": "2026-11-21",
+      "telemetryDates": [
+        "2025-08-09",
+        "2026-07-11"
+      ],
+      "settlement": null
+    },
+    {
+      "forecastId": "2543002667d61359996387b3cc8483706c222b70d6e5328622ee3bc034b827dd",
+      "issuedAt": "2026-11-30T19:28:07.649265+00:00",
+      "scheduledAt": "2027-01-17T01:00:00+00:00",
+      "eventId": "600062421",
+      "boutId": "401936034",
+      "event": "UFC Fight Night: Rodriguez vs. Garcia",
+      "date": "2027-01-17",
+      "fighterOne": "Ryan Spann",
+      "fighterTwo": "Louie Sutherland",
+      "probabilityOne": 0.5277515242432149,
+      "route": "Calibrated model",
+      "modelSha256": "ea2f9978a43324759a54edaf1a0d72cc8de9ac5b1fc8a6661c28b159a3edcbb3",
+      "sourceSha256": "7d3e762e00a13d5f3384cccf6ad05bdf5ae8ecc05640b851b2895338fdac799c",
+      "snapshotSha256": "bc71ca64229deb54894cb8e68cb742f583928164e13311817e39a7bdeb71ba71",
+      "scheduleSha256": "7bfb26712d0580cff8b2e7e0f6571ce1ced9da53a8fe47cfb787b132d6b57adb",
+      "resultsAsOf": "2026-11-21",
+      "telemetryDates": [
+        "2026-09-05",
+        "2026-08-08"
+      ],
+      "settlement": null
+    },
+    {
+      "forecastId": "acd8626b21db803cdc260c450d8569574ca225b459de09b2e1330018f68876f0",
+      "issuedAt": "2026-11-30T19:28:07.649265+00:00",
+      "scheduledAt": "2027-01-17T01:00:00+00:00",
+      "eventId": "600062421",
+      "boutId": "401932014",
+      "event": "UFC Fight Night: Rodriguez vs. Garcia",
+      "date": "2027-01-17",
+      "fighterOne": "Steve Garcia",
+      "fighterTwo": "Yair Rodriguez",
+      "probabilityOne": 0.5098066188165993,
+      "route": "Calibrated model",
+      "modelSha256": "ea2f9978a43324759a54edaf1a0d72cc8de9ac5b1fc8a6661c28b159a3edcbb3",
+      "sourceSha256": "7d3e762e00a13d5f3384cccf6ad05bdf5ae8ecc05640b851b2895338fdac799c",
+      "snapshotSha256": "bc71ca64229deb54894cb8e68cb742f583928164e13311817e39a7bdeb71ba71",
+      "scheduleSha256": "7bfb26712d0580cff8b2e7e0f6571ce1ced9da53a8fe47cfb787b132d6b57adb",
+      "resultsAsOf": "2026-11-21",
+      "telemetryDates": [
+        "2026-06-14",
+        "2025-04-12"
+      ],
+      "settlement": null
+    },
+    {
+      "forecastId": "084bfc3c435d54e90aa538c12ea07feaf696a5b9ed8031b5040cfc95d9b6c45f",
+      "issuedAt": "2026-11-30T19:28:07.649265+00:00",
+      "scheduledAt": "2027-01-17T01:00:00+00:00",
+      "eventId": "600062421",
+      "boutId": "401936033",
+      "event": "UFC Fight Night: Rodriguez vs. Garcia",
+      "date": "2027-01-17",
+      "fighterOne": "Chris Curtis",
+      "fighterTwo": "Geoff Neal",
+      "probabilityOne": 0.4980805641798789,
+      "route": "Calibrated model",
+      "modelSha256": "ea2f9978a43324759a54edaf1a0d72cc8de9ac5b1fc8a6661c28b159a3edcbb3",
+      "sourceSha256": "7d3e762e00a13d5f3384cccf6ad05bdf5ae8ecc05640b851b2895338fdac799c",
+      "snapshotSha256": "bc71ca64229deb54894cb8e68cb742f583928164e13311817e39a7bdeb71ba71",
+      "scheduleSha256": "7bfb26712d0580cff8b2e7e0f6571ce1ced9da53a8fe47cfb787b132d6b57adb",
+      "resultsAsOf": "2026-11-21",
+      "telemetryDates": [
+        "2026-03-14",
+        "2026-02-21"
+      ],
+      "settlement": null
+    },
+    {
+      "forecastId": "6d5e26306008d93eb009ec185669864de7d93e86bd5704209cc2af1cd47c08fd",
+      "issuedAt": "2026-11-30T19:28:07.649265+00:00",
+      "scheduledAt": "2027-01-16T22:00:00+00:00",
+      "eventId": "600062421",
+      "boutId": "401936040",
+      "event": "UFC Fight Night: Rodriguez vs. Garcia",
+      "date": "2027-01-16",
+      "fighterOne": "Gokhan Saricam",
+      "fighterTwo": "Steven Asplund",
+      "probabilityOne": 0.49866541628893224,
+      "route": "Elo only",
+      "modelSha256": "ea2f9978a43324759a54edaf1a0d72cc8de9ac5b1fc8a6661c28b159a3edcbb3",
+      "sourceSha256": "7d3e762e00a13d5f3384cccf6ad05bdf5ae8ecc05640b851b2895338fdac799c",
+      "snapshotSha256": "bc71ca64229deb54894cb8e68cb742f583928164e13311817e39a7bdeb71ba71",
+      "scheduleSha256": "7bfb26712d0580cff8b2e7e0f6571ce1ced9da53a8fe47cfb787b132d6b57adb",
+      "resultsAsOf": "2026-11-21",
+      "telemetryDates": [
+        "2026-04-18",
+        "2026-08-08"
+      ],
+      "settlement": null
+    },
+    {
+      "forecastId": "c3bf39c6dcd1c87b7a34e05b257ac0bbf7860d726973e8264c3a2a305578be05",
+      "issuedAt": "2026-11-30T19:28:07.649265+00:00",
+      "scheduledAt": "2027-01-24T01:00:00+00:00",
+      "eventId": "600062900",
+      "boutId": "401937494",
+      "event": "UFC Fight Night: Bonfim vs. Brady",
+      "date": "2027-01-24",
+      "fighterOne": "Neil Magny",
+      "fighterTwo": "Daniil Donchenko",
+      "probabilityOne": 0.23114245498205513,
+      "route": "Calibrated model",
+      "modelSha256": "ea2f9978a43324759a54edaf1a0d72cc8de9ac5b1fc8a6661c28b159a3edcbb3",
+      "sourceSha256": "7d3e762e00a13d5f3384cccf6ad05bdf5ae8ecc05640b851b2895338fdac799c",
+      "snapshotSha256": "bc71ca64229deb54894cb8e68cb742f583928164e13311817e39a7bdeb71ba71",
+      "scheduleSha256": "7bfb26712d0580cff8b2e7e0f6571ce1ced9da53a8fe47cfb787b132d6b57adb",
+      "resultsAsOf": "2026-11-21",
+      "telemetryDates": [
+        "2026-08-15",
+        "2026-09-05"
+      ],
+      "settlement": null
+    },
+    {
+      "forecastId": "76a43c04269badcb3772bf9c7c6249b7c36fef477ac8e526b83feac08a1e7cc0",
+      "issuedAt": "2026-11-30T19:28:07.649265+00:00",
+      "scheduledAt": "2027-01-24T01:00:00+00:00",
+      "eventId": "600062900",
+      "boutId": "401934437",
+      "event": "UFC Fight Night: Bonfim vs. Brady",
+      "date": "2027-01-24",
+      "fighterOne": "Sean Brady",
+      "fighterTwo": "Gabriel Bonfim",
+      "probabilityOne": 0.4084027773190696,
+      "route": "Calibrated model",
+      "modelSha256": "ea2f9978a43324759a54edaf1a0d72cc8de9ac5b1fc8a6661c28b159a3edcbb3",
+      "sourceSha256": "7d3e762e00a13d5f3384cccf6ad05bdf5ae8ecc05640b851b2895338fdac799c",
+      "snapshotSha256": "bc71ca64229deb54894cb8e68cb742f583928164e13311817e39a7bdeb71ba71",
+      "scheduleSha256": "7bfb26712d0580cff8b2e7e0f6571ce1ced9da53a8fe47cfb787b132d6b57adb",
+      "resultsAsOf": "2026-11-21",
+      "telemetryDates": [
+        "2026-05-09",
+        "2026-06-06"
+      ],
+      "settlement": null
+    },
+    {
+      "forecastId": "5d0a6632bd50ec3cf0576e343b614516bb8fd5ebeee017bb59ee4620ebba34c0",
+      "issuedAt": "2026-11-30T19:28:07.649265+00:00",
+      "scheduledAt": "2027-01-24T01:00:00+00:00",
+      "eventId": "600062900",
+      "boutId": "401937495",
+      "event": "UFC Fight Night: Bonfim vs. Brady",
+      "date": "2027-01-24",
+      "fighterOne": "Eric McConico",
+      "fighterTwo": "Azamat Bekoev",
+      "probabilityOne": 0.5545512130701356,
+      "route": "Calibrated model",
+      "modelSha256": "ea2f9978a43324759a54edaf1a0d72cc8de9ac5b1fc8a6661c28b159a3edcbb3",
+      "sourceSha256": "7d3e762e00a13d5f3384cccf6ad05bdf5ae8ecc05640b851b2895338fdac799c",
+      "snapshotSha256": "bc71ca64229deb54894cb8e68cb742f583928164e13311817e39a7bdeb71ba71",
+      "scheduleSha256": "7bfb26712d0580cff8b2e7e0f6571ce1ced9da53a8fe47cfb787b132d6b57adb",
+      "resultsAsOf": "2026-11-21",
+      "telemetryDates": [
+        "2026-08-15",
+        "2026-04-04"
+      ],
+      "settlement": null
+    },
+    {
+      "forecastId": "2098f6c3f20a84b8e8f0dcf274b87ed0a41e40a8f5f0d22fbf722230658bc5ff",
+      "issuedAt": "2026-11-30T19:28:07.649265+00:00",
+      "scheduledAt": "2027-01-24T01:00:00+00:00",
+      "eventId": "600062900",
+      "boutId": "401937496",
+      "event": "UFC Fight Night: Bonfim vs. Brady",
+      "date": "2027-01-24",
+      "fighterOne": "Yadier del Valle",
+      "fighterTwo": "Ezra Elliott",
+      "probabilityOne": 0.5228629017065675,
+      "route": "Elo only",
+      "modelSha256": "ea2f9978a43324759a54edaf1a0d72cc8de9ac5b1fc8a6661c28b159a3edcbb3",
+      "sourceSha256": "7d3e762e00a13d5f3384cccf6ad05bdf5ae8ecc05640b851b2895338fdac799c",
+      "snapshotSha256": "bc71ca64229deb54894cb8e68cb742f583928164e13311817e39a7bdeb71ba71",
+      "scheduleSha256": "7bfb26712d0580cff8b2e7e0f6571ce1ced9da53a8fe47cfb787b132d6b57adb",
+      "resultsAsOf": "2026-11-21",
+      "telemetryDates": [
+        "2026-08-08",
+        "2026-07-18"
+      ],
+      "settlement": null
+    },
+    {
+      "forecastId": "8cdb70d6c9d8b0da5a3c3f63a9ee3ee91aeb28d76c211e28312a8b73546f7fda",
+      "issuedAt": "2026-11-30T19:28:07.649265+00:00",
+      "scheduledAt": "2027-01-24T01:00:00+00:00",
+      "eventId": "600062900",
+      "boutId": "401937493",
+      "event": "UFC Fight Night: Bonfim vs. Brady",
+      "date": "2027-01-24",
+      "fighterOne": "Pat Sabatini",
+      "fighterTwo": "Vinicius Oliveira",
+      "probabilityOne": 0.48844881703233606,
+      "route": "Calibrated model",
+      "modelSha256": "ea2f9978a43324759a54edaf1a0d72cc8de9ac5b1fc8a6661c28b159a3edcbb3",
+      "sourceSha256": "7d3e762e00a13d5f3384cccf6ad05bdf5ae8ecc05640b851b2895338fdac799c",
+      "snapshotSha256": "bc71ca64229deb54894cb8e68cb742f583928164e13311817e39a7bdeb71ba71",
+      "scheduleSha256": "7bfb26712d0580cff8b2e7e0f6571ce1ced9da53a8fe47cfb787b132d6b57adb",
+      "resultsAsOf": "2026-11-21",
+      "telemetryDates": [
+        "2026-05-09",
+        "2026-06-20"
+      ],
+      "settlement": null
+    },
+    {
+      "forecastId": "30dffcd65ab0b0a7b7a9eb121701ecf3e357aae41c0a516dc457e799d1f7284d",
+      "issuedAt": "2026-11-30T19:28:07.649265+00:00",
+      "scheduledAt": "2027-01-23T22:00:00+00:00",
+      "eventId": "600062900",
+      "boutId": "401937500",
+      "event": "UFC Fight Night: Bonfim vs. Brady",
+      "date": "2027-01-23",
+      "fighterOne": "Anna Melisano",
+      "fighterTwo": "Marina Spasić",
+      "probabilityOne": 0.5011512455811142,
+      "route": "Elo only",
+      "modelSha256": "ea2f9978a43324759a54edaf1a0d72cc8de9ac5b1fc8a6661c28b159a3edcbb3",
+      "sourceSha256": "7d3e762e00a13d5f3384cccf6ad05bdf5ae8ecc05640b851b2895338fdac799c",
+      "snapshotSha256": "bc71ca64229deb54894cb8e68cb742f583928164e13311817e39a7bdeb71ba71",
+      "scheduleSha256": "7bfb26712d0580cff8b2e7e0f6571ce1ced9da53a8fe47cfb787b132d6b57adb",
+      "resultsAsOf": "2026-11-21",
+      "telemetryDates": [
+        "2026-07-18",
+        "2026-08-01"
+      ],
+      "settlement": null
+    },
+    {
+      "forecastId": "7fa2b07a8cdcf833e1b94373cc11f39b6328874ae82502c703d07958a3b119ea",
+      "issuedAt": "2026-11-30T19:28:07.649265+00:00",
+      "scheduledAt": "2027-01-31T02:00:00+00:00",
+      "eventId": "600062191",
+      "boutId": "401930620",
+      "event": "UFC 336: Van vs. Kape",
+      "date": "2027-01-31",
+      "fighterOne": "Carlos Prates",
+      "fighterTwo": "Michael Morales",
+      "probabilityOne": 0.31612687826949926,
+      "route": "Calibrated model",
+      "modelSha256": "ea2f9978a43324759a54edaf1a0d72cc8de9ac5b1fc8a6661c28b159a3edcbb3",
+      "sourceSha256": "7d3e762e00a13d5f3384cccf6ad05bdf5ae8ecc05640b851b2895338fdac799c",
+      "snapshotSha256": "bc71ca64229deb54894cb8e68cb742f583928164e13311817e39a7bdeb71ba71",
+      "scheduleSha256": "7bfb26712d0580cff8b2e7e0f6571ce1ced9da53a8fe47cfb787b132d6b57adb",
+      "resultsAsOf": "2026-11-21",
+      "telemetryDates": [
+        "2026-05-02",
+        "2025-11-15"
+      ],
+      "settlement": null
+    },
+    {
+      "forecastId": "44726c4c7584b2189b8ab07ac5493ec3c5be2ff924d911d312d25979c7c72682",
+      "issuedAt": "2026-11-30T19:28:07.649265+00:00",
+      "scheduledAt": "2027-01-31T00:00:00+00:00",
+      "eventId": "600062191",
+      "boutId": "401936293",
+      "event": "UFC 336: Van vs. Kape",
+      "date": "2027-01-31",
+      "fighterOne": "Marc-Andre Barriault",
+      "fighterTwo": "Tresean Gore",
+      "probabilityOne": 0.355842374004922,
+      "route": "Calibrated model",
+      "modelSha256": "ea2f9978a43324759a54edaf1a0d72cc8de9ac5b1fc8a6661c28b159a3edcbb3",
+      "sourceSha256": "7d3e762e00a13d5f3384cccf6ad05bdf5ae8ecc05640b851b2895338fdac799c",
+      "snapshotSha256": "bc71ca64229deb54894cb8e68cb742f583928164e13311817e39a7bdeb71ba71",
+      "scheduleSha256": "7bfb26712d0580cff8b2e7e0f6571ce1ced9da53a8fe47cfb787b132d6b57adb",
+      "resultsAsOf": "2026-11-21",
+      "telemetryDates": [
+        "2026-10-17",
+        "2026-08-15"
+      ],
+      "settlement": null
+    },
+    {
+      "forecastId": "069690b9f9a57b71239cf68a99c39a908444d895aaa701954b195f07b388d94e",
+      "issuedAt": "2026-11-30T19:28:07.649265+00:00",
+      "scheduledAt": "2027-01-31T02:00:00+00:00",
+      "eventId": "600062191",
+      "boutId": "401931631",
+      "event": "UFC 336: Van vs. Kape",
+      "date": "2027-01-31",
+      "fighterOne": "Manel Kape",
+      "fighterTwo": "Joshua Van",
+      "probabilityOne": 0.38977570541725604,
+      "route": "Calibrated model",
+      "modelSha256": "ea2f9978a43324759a54edaf1a0d72cc8de9ac5b1fc8a6661c28b159a3edcbb3",
+      "sourceSha256": "7d3e762e00a13d5f3384cccf6ad05bdf5ae8ecc05640b851b2895338fdac799c",
+      "snapshotSha256": "bc71ca64229deb54894cb8e68cb742f583928164e13311817e39a7bdeb71ba71",
+      "scheduleSha256": "7bfb26712d0580cff8b2e7e0f6571ce1ced9da53a8fe47cfb787b132d6b57adb",
+      "resultsAsOf": "2026-11-21",
+      "telemetryDates": [
+        "2026-06-20",
+        "2026-09-19"
+      ],
+      "settlement": null
+    },
+    {
+      "forecastId": "4f561fb367f033a64dbcc749379d399a601f7ce63ca73f957d16dad14bb0f926",
+      "issuedAt": "2026-11-30T19:28:07.649265+00:00",
+      "scheduledAt": "2027-01-30T22:00:00+00:00",
+      "eventId": "600062191",
+      "boutId": "401936460",
+      "event": "UFC 336: Van vs. Kape",
+      "date": "2027-01-30",
+      "fighterOne": "Julien Leblanc",
+      "fighterTwo": "Vlasto Čepo",
+      "probabilityOne": 0.47714756743366693,
+      "route": "Elo only",
+      "modelSha256": "ea2f9978a43324759a54edaf1a0d72cc8de9ac5b1fc8a6661c28b159a3edcbb3",
+      "sourceSha256": "7d3e762e00a13d5f3384cccf6ad05bdf5ae8ecc05640b851b2895338fdac799c",
+      "snapshotSha256": "bc71ca64229deb54894cb8e68cb742f583928164e13311817e39a7bdeb71ba71",
+      "scheduleSha256": "7bfb26712d0580cff8b2e7e0f6571ce1ced9da53a8fe47cfb787b132d6b57adb",
+      "resultsAsOf": "2026-11-21",
+      "telemetryDates": [
+        "2026-10-17",
+        "2026-08-01"
+      ],
+      "settlement": null
+    },
+    {
+      "forecastId": "a5820d617828d9f9d9266102954c6385cd387190a5eb767985cb301c83670424",
+      "issuedAt": "2026-11-30T19:28:07.649265+00:00",
+      "scheduledAt": "2027-01-31T00:00:00+00:00",
+      "eventId": "600062191",
+      "boutId": "401936459",
+      "event": "UFC 336: Van vs. Kape",
+      "date": "2027-01-31",
+      "fighterOne": "Tanner Boser",
+      "fighterTwo": "José Montanha",
+      "probabilityOne": 0.47826509779466686,
+      "route": "Elo only",
+      "modelSha256": "ea2f9978a43324759a54edaf1a0d72cc8de9ac5b1fc8a6661c28b159a3edcbb3",
+      "sourceSha256": "7d3e762e00a13d5f3384cccf6ad05bdf5ae8ecc05640b851b2895338fdac799c",
+      "snapshotSha256": "bc71ca64229deb54894cb8e68cb742f583928164e13311817e39a7bdeb71ba71",
+      "scheduleSha256": "7bfb26712d0580cff8b2e7e0f6571ce1ced9da53a8fe47cfb787b132d6b57adb",
+      "resultsAsOf": "2026-11-21",
+      "telemetryDates": [
+        "2026-10-17",
+        "2026-08-08"
+      ],
+      "settlement": null
+    },
+    {
+      "forecastId": "03e20aa733924b13d00b92f548111da9ead8fbd915346848386f8c3236d9f980",
+      "issuedAt": "2026-11-30T19:28:07.649265+00:00",
+      "scheduledAt": "2027-01-31T00:00:00+00:00",
+      "eventId": "600062191",
+      "boutId": "401930621",
+      "event": "UFC 336: Van vs. Kape",
+      "date": "2027-01-31",
+      "fighterOne": "Michael Johnson",
+      "fighterTwo": "Lance Gibson Jr.",
+      "probabilityOne": 0.5205999923125662,
+      "route": "Elo only",
+      "modelSha256": "ea2f9978a43324759a54edaf1a0d72cc8de9ac5b1fc8a6661c28b159a3edcbb3",
+      "sourceSha256": "7d3e762e00a13d5f3384cccf6ad05bdf5ae8ecc05640b851b2895338fdac799c",
+      "snapshotSha256": "bc71ca64229deb54894cb8e68cb742f583928164e13311817e39a7bdeb71ba71",
+      "scheduleSha256": "7bfb26712d0580cff8b2e7e0f6571ce1ced9da53a8fe47cfb787b132d6b57adb",
+      "resultsAsOf": "2026-11-21",
+      "telemetryDates": [
+        "2026-03-07",
+        "2026-03-28"
+      ],
+      "settlement": null
+    },
+    {
+      "forecastId": "2a2099bd07ab0073299e4ed698237f691c23dd4e0548151b003ab1bcd5b1993d",
+      "issuedAt": "2026-11-30T19:28:07.649265+00:00",
+      "scheduledAt": "2027-01-31T00:00:00+00:00",
+      "eventId": "600062191",
+      "boutId": "401936458",
+      "event": "UFC 336: Van vs. Kape",
+      "date": "2027-01-31",
+      "fighterOne": "Gable Steveson",
+      "fighterTwo": "Terrance Chatman",
+      "probabilityOne": 0.5188114365994843,
+      "route": "Elo only",
+      "modelSha256": "ea2f9978a43324759a54edaf1a0d72cc8de9ac5b1fc8a6661c28b159a3edcbb3",
+      "sourceSha256": "7d3e762e00a13d5f3384cccf6ad05bdf5ae8ecc05640b851b2895338fdac799c",
+      "snapshotSha256": "bc71ca64229deb54894cb8e68cb742f583928164e13311817e39a7bdeb71ba71",
+      "scheduleSha256": "7bfb26712d0580cff8b2e7e0f6571ce1ced9da53a8fe47cfb787b132d6b57adb",
+      "resultsAsOf": "2026-11-21",
+      "telemetryDates": [
+        "2026-09-19",
+        "2026-08-22"
+      ],
+      "settlement": null
+    }
+  ],
+  "scoringPolicy": "For overall prospective performance, count the latest genuinely pre-start, nonwithdrawn snapshot once per provider bout and confirmed participant pair. Report model versions separately; changed opponents do not settle an earlier fixture. Withdrawn prepublication validation records remain in the audit trail and never count as issued public predictions.",
+  "lastCheckedAt": "2026-11-30T19:29:46.243470+00:00",
+  "lastRun": {
+    "newForecasts": 0,
+    "omissions": []
+  }
+}

@@ -291,7 +291,9 @@ function setupMetadata() {
     byId('metric-teams').textContent = formatNumber(teams.length);
     byId('metric-players').textContent = formatNumber(currentPlayers.length);
     byId('metric-schedule').textContent = formatNumber(schedule.length);
-    byId('metric-accuracy').textContent = formatPercent(backtest.accuracy);
+    byId('metric-accuracy').textContent = formatPercent(model.holdoutMetrics.accuracy);
+    byId('metric-accuracy').title = 'Archived selection-exposed holdout; aggregate replay is a separate evaluation';
+    if (byId('run-simulation')) byId('run-simulation').textContent = 'Open current NHL benchmark';
     byId('model-trials').textContent = `${formatNumber(model.completedTrials)} tuning trials`;
 
     const teamNames = teams.map((team) => team.name).sort();
@@ -808,128 +810,10 @@ function renderSchedule() {
     });
 }
 
-function mulberry32(seed) {
-    return function random() {
-        let value = seed += 0x6D2B79F5;
-        value = Math.imul(value ^ value >>> 15, value | 1);
-        value ^= value + Math.imul(value ^ value >>> 7, value | 61);
-        return ((value ^ value >>> 14) >>> 0) / 4294967296;
-    };
-}
-
-function rankTeams(teams, points) {
-    return [...teams].sort((a, b) => points.get(b.name) - points.get(a.name) || b.rating - a.rating || a.name.localeCompare(b.name));
-}
-
-function seedConference(conference, points) {
-    const conferenceTeams = hockeyState.data.teams.filter((team) => team.conference === conference);
-    const divisions = [...new Set(conferenceTeams.map((team) => team.division))];
-    const topThree = new Map();
-    const qualified = new Set();
-    divisions.forEach((division) => {
-        const ranked = rankTeams(conferenceTeams.filter((team) => team.division === division), points).slice(0, 3);
-        topThree.set(division, ranked);
-        ranked.forEach((team) => qualified.add(team.name));
-    });
-    const wildcards = rankTeams(conferenceTeams.filter((team) => !qualified.has(team.name)), points).slice(0, 2);
-    const divisionWinners = divisions.map((division) => topThree.get(division)[0]);
-    divisionWinners.sort((a, b) => points.get(b.name) - points.get(a.name) || b.rating - a.rating);
-    const bestWinner = divisionWinners[0];
-    const otherWinner = divisionWinners[1];
-    const bestDivision = topThree.get(bestWinner.division);
-    const otherDivision = topThree.get(otherWinner.division);
-    return [
-        [bestWinner, wildcards[1]],
-        [bestDivision[1], bestDivision[2]],
-        [otherWinner, wildcards[0]],
-        [otherDivision[1], otherDivision[2]]
-    ];
-}
-
-function simulateSeries(teamA, teamB, random) {
-    const probabilityA = expectedScore(teamA.rating, teamB.rating);
-    let winsA = 0;
-    let winsB = 0;
-    while (winsA < 4 && winsB < 4) {
-        if (random() < probabilityA) winsA += 1;
-        else winsB += 1;
-    }
-    return winsA === 4 ? teamA : teamB;
-}
-
-function simulateConference(conference, points, random, bracket) {
-    const firstRound = seedConference(conference, points);
-    const firstWinners = firstRound.map(([teamA, teamB]) => {
-        const winner = simulateSeries(teamA, teamB, random);
-        if (bracket) bracket.push({ conference, round: 'First round', teamA, teamB, winner });
-        return winner;
-    });
-    const secondPairs = [[firstWinners[0], firstWinners[1]], [firstWinners[2], firstWinners[3]]];
-    const secondWinners = secondPairs.map(([teamA, teamB]) => {
-        const winner = simulateSeries(teamA, teamB, random);
-        if (bracket) bracket.push({ conference, round: 'Second round', teamA, teamB, winner });
-        return winner;
-    });
-    const winner = simulateSeries(secondWinners[0], secondWinners[1], random);
-    if (bracket) bracket.push({ conference, round: 'Conference final', teamA: secondWinners[0], teamB: secondWinners[1], winner });
-    return { winner, playoffTeams: new Set(firstRound.flat().map((team) => team.name)) };
-}
-
-function simulateSeason(runs) {
-    const random = mulberry32(20260319 + runs);
-    const teamTotals = new Map(hockeyState.data.teams.map((team) => [team.name, {
-        points: 0, playoffs: 0, presidents: 0, cups: 0
-    }]));
-    let representativeBracket = [];
-    for (let run = 0; run < runs; run += 1) {
-        const points = new Map(hockeyState.data.teams.map((team) => [team.name, team.points]));
-        hockeyState.data.schedule.forEach((game) => {
-            const homeWins = random() < game.homeProbability;
-            const winner = homeWins ? game.homeTeam : game.awayTeam;
-            const loser = homeWins ? game.awayTeam : game.homeTeam;
-            points.set(winner, points.get(winner) + 2);
-            if (random() < hockeyState.data.playoffs.overtimeRate) points.set(loser, points.get(loser) + 1);
-        });
-        const league = rankTeams(hockeyState.data.teams, points);
-        teamTotals.get(league[0].name).presidents += 1;
-        league.forEach((team) => { teamTotals.get(team.name).points += points.get(team.name); });
-        const bracket = run === 0 ? [] : null;
-        const eastern = simulateConference('Eastern', points, random, bracket);
-        const western = simulateConference('Western', points, random, bracket);
-        [...eastern.playoffTeams, ...western.playoffTeams].forEach((team) => { teamTotals.get(team).playoffs += 1; });
-        const cupWinner = simulateSeries(eastern.winner, western.winner, random);
-        if (bracket) {
-            bracket.push({ conference: 'League', round: 'Stanley Cup Final', teamA: eastern.winner, teamB: western.winner, winner: cupWinner });
-            representativeBracket = bracket;
-        }
-        teamTotals.get(cupWinner.name).cups += 1;
-    }
-    const teams = hockeyState.data.teams.map((team) => {
-        const total = teamTotals.get(team.name);
-        return {
-            ...team,
-            projectedPoints: total.points / runs,
-            playoffProbability: total.playoffs / runs,
-            presidentsProbability: total.presidents / runs,
-            cupProbability: total.cups / runs
-        };
-    }).sort((a, b) => b.projectedPoints - a.projectedPoints || b.rating - a.rating);
-    return { runs, teams, bracket: representativeBracket };
-}
-
 function runSeasonSimulation() {
-    const runs = Number(byId('simulation-runs').value);
-    const button = byId('run-simulation');
-    button.disabled = true;
-    byId('simulation-status').textContent = `Simulating ${formatNumber(runs)} regular seasons and playoff brackets...`;
-    window.setTimeout(() => {
-        const started = performance.now();
-        hockeyState.simulationResult = simulateSeason(runs);
-        renderSimulationResult();
-        const elapsed = Math.max(0.1, (performance.now() - started) / 1000);
-        byId('simulation-status').textContent = `${formatNumber(runs)} simulations complete in ${formatNumber(elapsed, 1)} seconds. Frozen snapshot: ${formatDate(hockeyState.data.playoffs.standingsDate)}.`;
-        button.disabled = false;
-    }, 20);
+    // The old browser simulator used different rules from the production forecast.
+    // Keep the archive navigable without publishing a second, inconsistent model.
+    window.location.assign('hockey_predictor.html');
 }
 
 function bracketCards(bracket) {
@@ -998,7 +882,7 @@ function renderModel() {
     byId('model-log-loss').textContent = formatNumber(backtest.logLoss, 4);
     byId('model-brier').textContent = formatNumber(backtest.brier, 4);
     byId('model-ece').textContent = formatNumber(backtest.ece, 4);
-    byId('selected-trial').textContent = `Production trial ${model.selectedTrial} | regression ${formatPercent(model.regressionRate)}`;
+    byId('selected-trial').textContent = `Archived trial ${model.selectedTrial}. Reported holdout: ${formatPercent(model.holdoutMetrics.accuracy)} accuracy, ${formatNumber(model.holdoutMetrics.log_loss, 4)} log loss; ${model.topCandidatesEvaluated} finalists evaluated, so this is selection-exposed.`;
     byId('model-development-range').textContent = `${model.trainingSeasons[0]}-${model.holdoutSeasons.at(-1)} seasons`;
     byId('creation-game-count').textContent = formatNumber(model.gamesProcessed);
     byId('creation-validation-seasons').textContent = model.validationSeasons.join(', ');

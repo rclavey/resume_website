@@ -1,0 +1,397 @@
+{
+  "schemaVersion": 1,
+  "purpose": "Verified separation of two archived athletes sharing the name Bruno Silva; birth month in the legacy archive was parsed incorrectly. Birth year/day and ESPN IDs are identity evidence only, never predictive features.",
+  "archiveSha256": "9b1dd479459d43756d06063fe565dab8a6a8b772f7499fe021c30195eca2c475",
+  "identities": [
+    {
+      "archiveName": "Bruno Silva",
+      "birthYear": 1990,
+      "birthDay": 16,
+      "name": "Bruno Silva (born 1990)",
+      "providerId": "espn:3895544",
+      "verifiedDOB": "1990-03-16",
+      "nickname": "Bulldog",
+      "archiveRows": 12,
+      "evidence": {
+        "url": "https://sports.core.api.espn.com/v2/sports/mma/athletes/3895544?lang=en&region=us",
+        "capturedAt": "2026-11-30T19:25:49.571702+00:00",
+        "sha256": "85033559fc893b7c1de30be1cf7e2288f0770cae601d8b4a95462ee2133b0842",
+        "payload": {
+          "$ref": "http://sports.core.api.espn.com/v2/sports/mma/athletes/3895544?lang=en&region=us",
+          "id": "3895544",
+          "uid": "s:3301~a:3895544",
+          "guid": "e87d5794-752f-e2f2-75c0-754021578adf",
+          "firstName": "Bruno",
+          "lastName": "Silva",
+          "fullName": "Bruno Silva",
+          "displayName": "Bruno Silva",
+          "nickname": "Bulldog",
+          "shortName": "B. Silva",
+          "weight": 126.0,
+          "displayWeight": "126 lbs",
+          "height": 64.0,
+          "displayHeight": "5' 4\"",
+          "age": 36,
+          "dateOfBirth": "1990-03-16T08:00Z",
+          "gender": "MALE",
+          "links": [
+            {
+              "language": "en-US",
+              "rel": [
+                "playercard",
+                "desktop",
+                "athlete"
+              ],
+              "href": "https://www.espn.com/mma/fighter/_/id/3895544/bruno-silva",
+              "text": "Player Card",
+              "shortText": "Player Card",
+              "isExternal": false,
+              "isPremium": false
+            },
+            {
+              "language": "en-US",
+              "rel": [
+                "stats",
+                "desktop",
+                "athlete"
+              ],
+              "href": "https://www.espn.com/mma/fighter/stats/_/id/3895544/bruno-silva",
+              "text": "Stats",
+              "shortText": "Stats",
+              "isExternal": false,
+              "isPremium": false
+            },
+            {
+              "language": "en-US",
+              "rel": [
+                "news",
+                "desktop",
+                "athlete"
+              ],
+              "href": "https://www.espn.com/mma/fighter/news/_/id/3895544/bruno-silva",
+              "text": "News",
+              "shortText": "News",
+              "isExternal": false,
+              "isPremium": false
+            },
+            {
+              "language": "en-US",
+              "rel": [
+                "bio",
+                "desktop",
+                "athlete"
+              ],
+              "href": "https://www.espn.com/mma/fighter/bio/_/id/3895544/bruno-silva",
+              "text": "Bio",
+              "shortText": "Bio",
+              "isExternal": false,
+              "isPremium": false
+            },
+            {
+              "language": "en-US",
+              "rel": [
+                "overview",
+                "desktop",
+                "athlete"
+              ],
+              "href": "https://www.espn.com/mma/fighter/_/id/3895544/bruno-silva",
+              "text": "Overview",
+              "shortText": "Overview",
+              "isExternal": false,
+              "isPremium": false
+            },
+            {
+              "language": "en-US",
+              "rel": [
+                "history",
+                "desktop",
+                "athlete"
+              ],
+              "href": "https://www.espn.com/mma/fighter/history/_/id/3895544/bruno-silva",
+              "text": "Fight History",
+              "shortText": "Fight History",
+              "isExternal": false,
+              "isPremium": false
+            }
+          ],
+          "citizenship": "Brazil",
+          "citizenshipCountry": {
+            "alternateId": "147",
+            "abbreviation": "BRA",
+            "color": "#FFDF00",
+            "alternateColor": "#002776"
+          },
+          "slug": "bruno-silva",
+          "headshot": {
+            "href": "https://a.espncdn.com/i/headshots/mma/players/full/3895544.png",
+            "alt": "Bruno Silva"
+          },
+          "flag": {
+            "href": "https://a.espncdn.com/i/teamlogos/countries/500/bra.png",
+            "alt": "Brazil",
+            "rel": [
+              "country-flag"
+            ]
+          },
+          "linked": true,
+          "statistics": {
+            "$ref": "http://sports.core.api.espn.com/v2/sports/mma/athletes/3895544/statistics?lang=en&region=us"
+          },
+          "records": {
+            "$ref": "http://sports.core.api.espn.com/v2/sports/mma/athletes/3895544/records?lang=en&region=us"
+          },
+          "active": true,
+          "eventLog": {
+            "$ref": "http://sports.core.api.espn.com/v2/sports/mma/athletes/3895544/eventlog?lang=en&region=us"
+          },
+          "status": {
+            "id": "1",
+            "name": "Active",
+            "type": "active",
+            "abbreviation": "Active"
+          },
+          "leagues": {
+            "$ref": "http://sports.core.api.espn.com/v2/sports/mma/athletes/3895544/leagues?lang=en&region=us"
+          },
+          "defaultLeague": {
+            "$ref": "http://sports.core.api.espn.com/v2/sports/mma/leagues/ufc?lang=en&region=us"
+          },
+          "reach": 65.0,
+          "displayReach": "65\"",
+          "weightClass": {
+            "id": "956",
+            "text": "Flyweight",
+            "shortName": "Flyweight",
+            "slug": "flyweight"
+          },
+          "stance": {
+            "id": "75",
+            "text": "Orthodox"
+          },
+          "association": {
+            "id": "5795",
+            "name": "Fight Ready",
+            "location": {
+              "country": "Brazil"
+            }
+          },
+          "styles": [
+            {
+              "id": "21",
+              "text": "Brazilian Jiu-Jitsu"
+            }
+          ],
+          "images": [
+            {
+              "href": "https://a.espncdn.com/i/headshots/mma/players/stance/left/3895544.png",
+              "rel": [
+                "leftStance"
+              ]
+            },
+            {
+              "href": "https://a.espncdn.com/i/headshots/mma/players/stance/right/3895544.png",
+              "rel": [
+                "rightStance"
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "archiveName": "Bruno Silva",
+      "birthYear": 1989,
+      "birthDay": 13,
+      "name": "Bruno Silva (born 1989)",
+      "providerId": "espn:4333158",
+      "verifiedDOB": "1989-07-13",
+      "nickname": "Blindado",
+      "archiveRows": 11,
+      "evidence": {
+        "url": "https://sports.core.api.espn.com/v2/sports/mma/athletes/4333158?lang=en&region=us",
+        "capturedAt": "2026-11-30T19:25:59.170927+00:00",
+        "sha256": "3204e7ea6d4116f38845eb90ee365c947e48ec5729685cab0f232b7211f05002",
+        "payload": {
+          "$ref": "http://sports.core.api.espn.com/v2/sports/mma/athletes/4333158?lang=en&region=us",
+          "id": "4333158",
+          "uid": "s:3301~a:4333158",
+          "guid": "ab657e27-652c-ed32-2fb9-14fb576e0b8c",
+          "firstName": "Bruno",
+          "lastName": "Silva",
+          "fullName": "Bruno Silva",
+          "displayName": "Bruno Silva",
+          "nickname": "Blindado",
+          "shortName": "B. Silva",
+          "weight": 187.0,
+          "displayWeight": "187 lbs",
+          "height": 72.0,
+          "displayHeight": "6' 0\"",
+          "age": 37,
+          "dateOfBirth": "1989-07-13T07:00Z",
+          "gender": "MALE",
+          "links": [
+            {
+              "language": "en-US",
+              "rel": [
+                "playercard",
+                "desktop",
+                "athlete"
+              ],
+              "href": "https://www.espn.com/mma/fighter/_/id/4333158/bruno-silva",
+              "text": "Player Card",
+              "shortText": "Player Card",
+              "isExternal": false,
+              "isPremium": false
+            },
+            {
+              "language": "en-US",
+              "rel": [
+                "stats",
+                "desktop",
+                "athlete"
+              ],
+              "href": "https://www.espn.com/mma/fighter/stats/_/id/4333158/bruno-silva",
+              "text": "Stats",
+              "shortText": "Stats",
+              "isExternal": false,
+              "isPremium": false
+            },
+            {
+              "language": "en-US",
+              "rel": [
+                "news",
+                "desktop",
+                "athlete"
+              ],
+              "href": "https://www.espn.com/mma/fighter/news/_/id/4333158/bruno-silva",
+              "text": "News",
+              "shortText": "News",
+              "isExternal": false,
+              "isPremium": false
+            },
+            {
+              "language": "en-US",
+              "rel": [
+                "bio",
+                "desktop",
+                "athlete"
+              ],
+              "href": "https://www.espn.com/mma/fighter/bio/_/id/4333158/bruno-silva",
+              "text": "Bio",
+              "shortText": "Bio",
+              "isExternal": false,
+              "isPremium": false
+            },
+            {
+              "language": "en-US",
+              "rel": [
+                "overview",
+                "desktop",
+                "athlete"
+              ],
+              "href": "https://www.espn.com/mma/fighter/_/id/4333158/bruno-silva",
+              "text": "Overview",
+              "shortText": "Overview",
+              "isExternal": false,
+              "isPremium": false
+            },
+            {
+              "language": "en-US",
+              "rel": [
+                "history",
+                "desktop",
+                "athlete"
+              ],
+              "href": "https://www.espn.com/mma/fighter/history/_/id/4333158/bruno-silva",
+              "text": "Fight History",
+              "shortText": "Fight History",
+              "isExternal": false,
+              "isPremium": false
+            }
+          ],
+          "citizenship": "Brazil",
+          "citizenshipCountry": {
+            "alternateId": "147",
+            "abbreviation": "BRA",
+            "color": "#FFDF00",
+            "alternateColor": "#002776"
+          },
+          "slug": "bruno-silva",
+          "headshot": {
+            "href": "https://a.espncdn.com/i/headshots/mma/players/full/4333158.png",
+            "alt": "Bruno Silva"
+          },
+          "flag": {
+            "href": "https://a.espncdn.com/i/teamlogos/countries/500/bra.png",
+            "alt": "Brazil",
+            "rel": [
+              "country-flag"
+            ]
+          },
+          "linked": true,
+          "statistics": {
+            "$ref": "http://sports.core.api.espn.com/v2/sports/mma/athletes/4333158/statistics?lang=en&region=us"
+          },
+          "records": {
+            "$ref": "http://sports.core.api.espn.com/v2/sports/mma/athletes/4333158/records?lang=en&region=us"
+          },
+          "active": true,
+          "eventLog": {
+            "$ref": "http://sports.core.api.espn.com/v2/sports/mma/athletes/4333158/eventlog?lang=en&region=us"
+          },
+          "status": {
+            "id": "1",
+            "name": "Active",
+            "type": "active",
+            "abbreviation": "Active"
+          },
+          "leagues": {
+            "$ref": "http://sports.core.api.espn.com/v2/sports/mma/athletes/4333158/leagues?lang=en&region=us"
+          },
+          "defaultLeague": {
+            "$ref": "http://sports.core.api.espn.com/v2/sports/mma/leagues/ufc?lang=en&region=us"
+          },
+          "reach": 74.0,
+          "displayReach": "74\"",
+          "weightClass": {
+            "id": "972",
+            "text": "Middleweight",
+            "shortName": "Middleweight",
+            "slug": "middleweight"
+          },
+          "stance": {
+            "id": "75",
+            "text": "Orthodox"
+          },
+          "association": {
+            "id": "5549",
+            "name": "Evolucao Thai",
+            "location": {
+              "country": "Brazil"
+            }
+          },
+          "styles": [
+            {
+              "id": "30",
+              "text": "Striker"
+            }
+          ],
+          "images": [
+            {
+              "href": "https://a.espncdn.com/i/headshots/mma/players/stance/left/4333158.png",
+              "rel": [
+                "leftStance"
+              ]
+            },
+            {
+              "href": "https://a.espncdn.com/i/headshots/mma/players/stance/right/4333158.png",
+              "rel": [
+                "rightStance"
+              ]
+            }
+          ]
+        }
+      }
+    }
+  ]
+}
