@@ -180,7 +180,7 @@ function hpFindPick(index,button) {
     } else {
         hpInsert=p;
         hp('ll-find-label').textContent='Who comes out for '+p.name+'?';
-        hp('ll-find').placeholder='Search '+p.teamName+' '+(p.position==='defense'?'defense':hpSlotName[p.position].toLowerCase()+'s');
+        hp('ll-find').placeholder='Search '+p.code+' '+(p.position==='defense'?'defense':hpSlotName[p.position].toLowerCase()+'s');
         hpFindPlayers();
         hp('ll-find').focus();
     }
