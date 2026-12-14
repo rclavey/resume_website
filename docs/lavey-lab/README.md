@@ -1,5 +1,9 @@
 # The Lavey Lab
 
+**December 14, 2026 recording snapshot.** Start with [Lavey Lab](https://rclavey.github.io/resume_website/lavey_lab.html), the [NHL lineup comparison](https://rclavey.github.io/resume_website/hockey_predictor.html#matchup), [Cup history](https://rclavey.github.io/resume_website/cup_history.html) or [UFC cards](https://rclavey.github.io/resume_website/elo_project.html#cards). The NHL schedule uses results through December 13. UFC cards use results through December 12. Scheduled UFC bouts have saved forecasts where eligible. Other pairings use Elo. The two forecast logs, the separate UFC model and evaluation files, and the build instructions below describe earlier snapshots. They cannot reproduce the December recording release. The player study used game participants and goalie usage observed after the start. Those inputs stay outside the current team forecast.
+
+## November release archive
+
 This project connects the NHL and UFC website analysis to reproducible evaluation and the channel's first two model explainer videos.
 
 ## Start here
