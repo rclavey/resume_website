@@ -2,6 +2,11 @@
    source projections. Slot order is the posted order, including 11F / 7D teams. */
 'use strict';
 
+const hpLineupPlayerId = p => p.playerId ?? p.nhlId ?? p.id;
+const hpLineupFold = text => text.toLowerCase().replace(/ø/g,'o').normalize('NFKD')
+    .replace(/[\u0300-\u036f]/g,'');
+const hpLineupNameKey = name => hpLineupFold(name).replace(/[^\p{L}\p{N}]/gu,'');
+
 function hpCreateLineupModel(rosters, reserves = {}) {
     const weights = rosters?.meta?.weights || {
         forward: 0.44707138107282746, defense: 0.2755781715972364, goalie: 0.27735044732993613
@@ -16,11 +21,10 @@ function hpCreateLineupModel(rosters, reserves = {}) {
     const indexOf = i => Number.isInteger(i) ? i : typeof i === 'string' && /^\d+$/.test(i) ? Number(i) : -1;
     const keys = new Map();
     function nameKey(name) {
-        if (!keys.has(name)) keys.set(name,name.toLowerCase().replace(/ø/g,'o').normalize('NFKD')
-            .replace(/[\u0300-\u036f]/g,'').replace(/[^\p{L}\p{N}]/gu,''));
+        if (!keys.has(name)) keys.set(name,hpLineupNameKey(name));
         return keys.get(name);
     }
-    const playerId = p => p.playerId ?? p.nhlId ?? p.id;
+    const playerId = hpLineupPlayerId;
     const valid = p => p && typeof p.name === 'string' && nameKey(p.name) &&
         Object.hasOwn(labels,p.position) && (p.rating == null || Number.isFinite(p.rating));
     const entry = (player, sourceTeam, originKind) => ({
@@ -45,8 +49,10 @@ function hpCreateLineupModel(rosters, reserves = {}) {
             else slots[p.position]++;
         });
         const bench = Array.isArray(reserves?.teams?.[code]) ? reserves.teams[code] : [];
+        const lookup = Array.isArray(reserves?.searchOnly?.[code]) ? reserves.searchOnly[code] : [];
         teams.set(code, {code, original, current:original.slice(), slots, goalies,
-            bench:bench.filter(valid).map(p => entry(p,code,'promotion'))});
+            bench:[...bench, ...lookup.map(p=>({...p,searchOnly:true}))]
+                .filter(valid).map(p => entry(p,code,'promotion'))});
     }
 
     function get(code,index) {
@@ -98,10 +104,15 @@ function hpCreateLineupModel(rosters, reserves = {}) {
         const eligible = [];
         for (const candidate of at.team.bench) {
             const p = candidate.player;
-            if (p.position === at.slot.player.position && !active(p) &&
+            if (!p.searchOnly && p.position === at.slot.player.position && !active(p) &&
                 !eligible.some(other => matches(other,p))) eligible.push(candidate);
         }
         return eligible.map(s => ({...s.player}));
+    }
+    // The search directory de-duplicates all clubs in one pass, even when
+    // a hypothetical return has already been traded to a different team.
+    function depth(code) {
+        return teams.get(code)?.bench.map(s=>({...s.player})) || [];
     }
 
     // Each action is validated before any assignments, and stored as one undo step.
@@ -150,6 +161,13 @@ function hpCreateLineupModel(rosters, reserves = {}) {
         if (matches(a.slot,b.slot.player)) return fail('Select two different players.');
         return commit([a,b.slot],[b,a.slot]);
     }
+    function swap(code,index,otherIndex) {
+        const a=get(code,index), b=get(code,otherIndex);
+        if (!a || !b || a.i === b.i) return fail('Choose two different lineup slots.');
+        if (replacement(a.slot) || replacement(b.slot)) return fail('Choose two players in the lineup.');
+        if (a.slot.player.position !== b.slot.player.position) return fail('Swap players at the same position.');
+        return commit([a,b.slot],[b,a.slot]);
+    }
     function startGoalie(code,index) {
         const choice=get(code,index);
         if (!choice || choice.slot.player.position !== 'goalie' || replacement(choice.slot)) {
@@ -171,8 +189,86 @@ function hpCreateLineupModel(rosters, reserves = {}) {
         message='';
         return true;
     }
-    return {cells, remove, replace, trade, startGoalie, suggestions, undo, clear, shifts,
+    return {cells, remove, replace, trade, swap, startGoalie, suggestions, depth, undo, clear, shifts,
         canUndo:()=>edits.length>0, lastError:()=>message};
 }
 
-if (typeof module === 'object' && module.exports) module.exports = {hpCreateLineupModel};
+// A directory is a snapshot of the edited league. Active destinations have
+// priority over original slots, which in turn take priority over reserve lists.
+function hpLineupDirectory(model,teams) {
+    if (!model) return [];
+    const rows = [], originals = [], reserves = [];
+    const names = new Set(), ids = new Set();
+    function add(row) {
+        const key = hpLineupNameKey(row.name), id = hpLineupPlayerId(row);
+        if (names.has(key) || (id != null && ids.has(String(id)))) return;
+        names.add(key);
+        if (id != null) ids.add(String(id));
+        rows.push(row);
+    }
+    for (const {abbrev:code,name:teamName} of teams) {
+        const place = {code,teamName};
+        for (const [i,p] of model.cells(code).entries()) {
+            if (p.kind !== 'replacement') add({source:'',...p,...place,i});
+            if (p.changed) originals.push({source:'',...p.original,...place,i,kind:'out'});
+        }
+        for (const q of model.depth(code)) {
+            reserves.push({source:'',...q,...place,i:null,kind:'reserve'});
+        }
+    }
+    originals.forEach(add);
+    reserves.forEach(add);
+    return rows;
+}
+
+// Keep the search index out of player records that can become model inputs.
+const hpLineupIndex = new WeakMap();
+// Search aliases only. Roster identity and all model calculations keep the
+// official names, even when the user's query is a nickname or misspelling.
+const hpLineupAliases = new Map([['davidpastrnak','pasta'], ['seankuraly','kurally']]);
+function hpLineupWords(text) {
+    return hpLineupFold(text).replace(/['’.]/g,'').split(/[^\p{L}\p{N}]+/u).filter(Boolean);
+}
+function hpSearchLineup(directory,query) {
+    const words = hpLineupWords(query || '');
+    if (!words.length) return [];
+    const compact = words.join('');
+    const matches = [];
+    for (const row of directory) {
+        let terms = hpLineupIndex.get(row);
+        if (!terms) {
+            // When choosing who comes out, an already empty slot is labelled
+            // with its original player. Search that name, not the placeholder.
+            const label = row.kind === 'replacement' ? row.original?.name : row.name;
+            const parts = hpLineupWords(label || row.name);
+            const club = hpLineupWords(row.teamName);
+            const surname = parts.slice(1).join(''), name = parts.join('');
+            terms = {parts, name, alias:hpLineupAliases.get(name), initials:parts.map(p=>p[0]).join(''),
+                surname, abbreviated:parts[0][0]+surname, reversed:surname+parts[0],
+                club, code:row.code.toLowerCase(), team:club.join('')};
+            hpLineupIndex.set(row,terms);
+        }
+        const {parts,name,alias,initials,surname,abbreviated,reversed,club,code,team} = terms;
+        const byName = w => parts.some(p=>p.startsWith(w)) || alias?.startsWith(w);
+        const byTeam = w => code === w || club.some(p=>p.startsWith(w));
+        let rank;
+        if (compact === name) rank = 0;
+        else if (parts.includes(compact) || compact === surname || compact === alias) rank = 1;
+        else if (surname.startsWith(compact) || words.every(byName) ||
+            (words.length > 1 && (name.startsWith(compact) || reversed.startsWith(compact)))) rank = 2;
+        else if (words.some(byName) && words.every(w=>byName(w) || byTeam(w))) rank = 3;
+        else if (compact === code || compact === team) rank = 4;
+        else if (compact === initials || (compact.length > 2 &&
+            (abbreviated.startsWith(compact) || parts.some(p=>p.includes(compact))))) rank = 5;
+        else if (words.every(byTeam)) rank = 6;
+        else continue;
+        const inactive = row.kind === 'reserve' || row.kind === 'out';
+        matches.push({row,rank, inactive});
+    }
+    matches.sort((a,b)=>a.rank-b.rank || a.inactive-b.inactive || a.row.name.localeCompare(b.row.name));
+    return matches.map(match=>match.row);
+}
+
+if (typeof module === 'object' && module.exports) {
+    module.exports = {hpCreateLineupModel,hpLineupDirectory,hpSearchLineup};
+}

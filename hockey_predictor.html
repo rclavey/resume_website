@@ -8,7 +8,7 @@
     <link rel="stylesheet" href="css/styles.css?v=20261214e">
     <link rel="stylesheet" href="css/hockey-predictor.css?v=20261214j">
     <link rel="icon" type="image/png" href="images/lavey-lab.png">
-    <link rel="stylesheet" href="css/hockey-lineup.css?v=20261214j">
+    <link rel="stylesheet" href="css/hockey-lineup.css?v=20261214k">
 </head>
 <body>
     <header></header>
@@ -142,8 +142,18 @@
                     <section id="hp-board" class="ll-editor" aria-label="Edit NHL lineups">
                         <div class="ll-heading">
                             <div><h3>Projected lineups</h3>
-                            <p>Choose a player to sit out, call up a replacement or try a trade. Changes stay in this tab.</p></div>
+                            <p>Pick a player on the ice or search all 32 teams to edit a lineup.</p></div>
                             <button id="ll-undo" type="button" disabled>Undo last move</button>
+                        </div>
+                        <div class="ll-finder" id="ll-finder" hidden>
+                            <label for="ll-find" id="ll-find-label">Find a player</label>
+                            <div class="ll-search-field">
+                                <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg>
+                                <input id="ll-find" type="search" autocomplete="off" spellcheck="false" placeholder="Player, team or abbreviation" aria-controls="ll-results" maxlength="80">
+                                <button id="ll-cancel" type="button" hidden>Cancel</button>
+                            </div>
+                            <div class="ll-message" id="ll-count" role="status"></div>
+                            <div class="ll-results" id="ll-results" hidden></div>
                         </div>
                         <div id="ll-running" class="ll-running" aria-live="polite"></div>
                         <div id="ll-summary" class="ll-summary" role="status">Loading lineups…</div>
@@ -162,20 +172,35 @@
                             </div>
                             <p class="ll-note" id="ll-out-note"></p>
                             <div class="ll-tab" role="group" aria-label="Choose a lineup change">
-                                <button type="button" data-mode="call" aria-pressed="true">Call up</button>
+                                <button type="button" data-mode="call" aria-pressed="true">Replace</button>
                                 <button type="button" data-mode="trade" aria-pressed="false">Trade</button>
                                 <button type="button" data-mode="custom" aria-pressed="false">Custom</button>
                             </div>
                             <div id="ll-call">
-                                <p>Select a replacement. Confirm availability before using a suggestion on air.</p>
+                                <label for="ll-replace-search" id="ll-replace-label">Search this team</label>
+                                <input type="search" id="ll-replace-search" autocomplete="off" spellcheck="false" maxlength="80" aria-controls="ll-replace-results" placeholder="Teammate, return or call-up">
+                                <div class="ll-message" id="ll-replace-note" role="status"></div>
+                                <div class="ll-results" id="ll-replace-results" hidden></div>
+                                <div id="ll-suggestions">
+                                <h4 id="ll-return-title">Outside the projected lineup</h4>
+                                <div id="ll-returns" class="ll-results"></div>
+                                <h4>Suggested call-ups</h4>
                                 <div id="ll-reserves"></div>
+                                <p class="ll-note">Check player availability before using a scenario on air.</p>
+                                </div>
                             </div>
                             <div id="ll-trade" hidden>
+                                <label for="ll-trade-search">Find a trade partner by player</label>
+                                <input type="search" id="ll-trade-search" placeholder="Player name or team" autocomplete="off" spellcheck="false" maxlength="80" aria-controls="ll-trade-results">
+                                <div class="ll-message" id="ll-trade-note" role="status"></div>
+                                <div id="ll-trade-results" class="ll-results" hidden></div>
+                                <div id="ll-trade-controls">
                                 <label>Trade partner<select id="ll-partner"></select></label>
                                 <label>Player coming back<select id="ll-incoming"></select></label>
                                 <p id="ll-preview"></p>
                                 <button type="button" id="ll-exchange">Swap players</button>
                                 <p class="ll-note">The trade changes both lineups. It assumes a one-for-one exchange within a position group and ignores salary caps and contract rules.</p>
+                                </div>
                             </div>
                             <div id="ll-custom" hidden>
                                 <label>Replacement name<input type="text" maxlength="55" id="ll-name" placeholder="Player name"></label>
@@ -303,8 +328,8 @@
     <script src="js/includeHeader.js?v=20261214e"></script>
     <script src="js/hockeyPredictor.js?v=20261214k"></script>
     <script src="js/hockeyArchives.js?v=20261214j"></script>
-    <script src="js/hockeyLineupModel.js?v=20261214j"></script>
-    <script src="js/hockeyLineup.js?v=20261214j"></script>
+    <script src="js/hockeyLineupModel.js?v=20261214k"></script>
+    <script src="js/hockeyLineup.js?v=20261214k"></script>
     <script src="js/hockeyLab.js?v=20261214j"></script>
 
 </body>

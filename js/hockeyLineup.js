@@ -26,6 +26,8 @@ function hpEditedShifts() {
 function hpDrawBoards() {
     const model = hpState.board;
     hp('hp-board').hidden = !hpLeague().activeModel;
+    hp('ll-finder').hidden = !hpLeague().activeModel || !model;
+    hpResetFinder();
     if (!hpLeague().activeModel || !model) return;
     const clubs = hpSelectedTeams();
     const shifts = hpShifts();
@@ -50,8 +52,8 @@ function hpDrawBoards() {
                 const pieces=skaters.slice(j,j+n);
                 const number = position==='goalie'?'G':1+j/n;
                 rows+='<div class="ll-row ll-n'+n+'"><span class="ll-index">'+number+'</span>'+pieces.map(p => {
-                    const badge = p.kind==='promotion' ? 'Call-up' : p.kind==='trade' ? 'From '+p.sourceTeam :
-                        p.kind==='custom' ? 'Custom' : p.kind==='replacement' ? 'Out' : position==='goalie' ? (p.starter?'Starter':'Backup') : '';
+                    const badge = p.kind==='promotion' ? (p.searchOnly?'Return':'Call-up') : p.kind==='trade' ? 'From '+p.sourceTeam :
+                        p.kind==='custom' ? 'Custom' : p.kind==='replacement' ? 'Out · '+p.original.name : position==='goalie' ? (p.starter?'Starter':'Backup') : '';
                     const who = hpEscape(p.name);
                     const attr = hpEscape([key,p.name,hpSlotName[position],hpPersonal(p)+' Elo',badge,'Edit player'].filter(Boolean).join(', '));
                     return '<button type="button" class="ll-player'+(p.changed?' ll-changed':'')+'" data-club="'+key+'" data-slot="'+p.i+'" aria-label="'+attr+'" aria-haspopup="dialog">'+
@@ -78,7 +80,7 @@ function hpBoardOdds(a,b,p,before) {
 
 function hpBoardMove(ok) {
     if (!ok) {
-        hp('ll-error').textContent=hpState.board.lastError() || 'Pick a different player.';
+        hp(hp('ll-dialog').open?'ll-error':'ll-count').textContent=hpState.board.lastError() || 'Pick a different player.';
         return;
     }
     const dlg=hp('ll-dialog');
@@ -87,6 +89,182 @@ function hpBoardMove(ok) {
     hpBoardPick=null;
     hpInvalidate();
     if (focus) hp('ll-cards').querySelector('[data-club="'+focus.code+'"][data-slot="'+focus.i+'"]')?.focus?.({preventScroll:true});
+}
+
+// Build the directory lazily, only while the user is searching this scenario.
+let hpDirectory, hpInsert, hpFindRows = [];
+const hpDirectoryRows = () => hpDirectory ??= hpLineupDirectory(hpState.board,hpLeague().teams);
+const hpOnIce = p => p.kind !== 'reserve' && p.kind !== 'out';
+function hpResetFinder() {
+    hpDirectory = hpInsert = null;
+    hpFindRows = [];
+    hp('ll-find').value = '';
+    hp('ll-find').placeholder = 'Player, team or abbreviation';
+    hp('ll-find-label').textContent = 'Find a player';
+    hp('ll-count').textContent = '';
+    hp('ll-results').hidden = hp('ll-cancel').hidden = true;
+    hp('ll-results').innerHTML = '';
+}
+
+function hpLineupChoice(p, index, action, detail, side='') {
+    const sub = detail || (p.kind === 'out' ? 'Out in this scenario' : p.kind === 'reserve' ? p.source :
+        p.kind === 'trade' ? 'From '+p.sourceTeam : 'In lineup');
+    return '<button type="button" class="ll-choice" data-pick="'+index+'" data-side="'+side+'">'+
+        '<span><strong>'+hpEscape(p.name)+'</strong><small>'+hpEscape([p.code,hpSlotName[p.position],
+            hpPersonal(p)+' Elo',sub].filter(Boolean).join(' · '))+'</small></span>'+
+        '<span class="ll-do">'+hpEscape(action)+'</span></button>';
+}
+
+function hpFillResults(id,html) {
+    const list=hp(id);
+    list.innerHTML=html;
+    list.hidden=!html;
+    list.scrollTop=0;
+}
+
+function hpFindPlayers() {
+    const query=hp('ll-find').value.trim();
+    const note=hp('ll-count');
+    const teams=hpSelectedTeams();
+    const codes=teams.map(t=>t.abbrev);
+    hp('ll-cancel').hidden=!hpInsert;
+    if (hpInsert) {
+        // Keep empty slots selectable even though the directory hides placeholders.
+        const candidates=hpState.board.cells(hpInsert.code).map((p,i)=>({...p,i,code:hpInsert.code,teamName:hpInsert.teamName}))
+            .filter(p=>p.position===hpInsert.position);
+        hpFindRows=query ? hpSearchLineup(candidates,query) : candidates.sort((a,b)=>
+            Number(b.kind==='replacement')-Number(a.kind==='replacement'));
+        note.textContent=hpFindRows.length ? hpInsert.code+' · '+hpPersonal(hpInsert)+' Elo · '+(hpInsert.source||'Out in this scenario') :
+            'No matching '+hpSlotName[hpInsert.position].toLowerCase()+' on this team.';
+        hpFillResults('ll-results',hpFindRows.map((p,j)=>hpLineupChoice(p,j,
+            p.kind==='replacement'?'Fill slot':'Replace',p.kind==='replacement'?'For '+p.original.name:'In lineup')).join(''));
+        return;
+    }
+    hpFindRows=query ? hpSearchLineup(hpDirectoryRows(),query) : [];
+    note.textContent=!query?'':!hpFindRows.length?'No player found. Try a last name or team code.':
+        hpFindRows.length+' match'+(hpFindRows.length===1?'':'es')+(codes[0]===codes[1]?' · Pick two different teams first.':'');
+    if(codes[0]===codes[1]) { hpFillResults('ll-results',''); return; }
+    hpFillResults('ll-results',hpFindRows.map((p,j)=>{
+        const action=hpOnIce(p)?'Edit':'Put in';
+        if(codes.includes(p.code)) return hpLineupChoice(p,j,action);
+        return '<div class="ll-away">'+hpLineupChoice(p,j,'Load '+p.code)+'<div hidden class="ll-sides">'+
+            hpSides.map((side,k)=>'<button type="button" data-pick="'+j+'" data-side="'+side+'">Replace '+codes[k]+' with '+p.code+'</button>').join('')+'</div></div>';
+    }).join(''));
+}
+
+function hpFindPick(index,button) {
+    const p=hpFindRows[index];
+    if(!p) return;
+    if(hpInsert) {
+        hpBoardPick={code:p.code,i:p.i};
+        hpBoardMove(hpState.board.replace(p.code,p.i,hpInsert));
+        return;
+    }
+    if(!hpSelectedTeams().some(team=>team.abbrev===p.code)) {
+        const side=button.dataset.side;
+        if(!hpSides.includes(side)) {
+            const options=button.nextElementSibling;
+            options.hidden=!options.hidden;
+            button.setAttribute('aria-expanded',String(!options.hidden));
+            if(!options.hidden) options.querySelector('button').focus();
+            return;
+        }
+        hp('hp-team-'+side).value=p.teamName;
+        hpFillPlayers(side);
+        hpInvalidate(true);
+    }
+    hpResetFinder();
+    if(hpOnIce(p)) {
+        hp('ll-find').focus();
+        hpEditPlayer(p.code,p.i);
+    } else {
+        hpInsert=p;
+        hp('ll-find-label').textContent='Who comes out for '+p.name+'?';
+        hp('ll-find').placeholder='Search '+p.teamName+' '+(p.position==='defense'?'defense':hpSlotName[p.position].toLowerCase()+'s');
+        hpFindPlayers();
+        hp('ll-find').focus();
+    }
+}
+
+function hpReplacementList() {
+    const {code,i}=hpBoardPick;
+    const player=hpState.board.cells(code)[i];
+    const term=hp('ll-replace-search').value.trim();
+    const options=hpDirectoryRows().filter(p=>p.code===code && p.position===player.position &&
+        (!hpOnIce(p) || (p.i!==i && player.kind!=='replacement')));
+    hp('ll-suggestions').hidden=!!term;
+    // The original occupant already has a dedicated Restore button.
+    const matches=term ? hpSearchLineup(options,term) : options.filter(p=>
+        (p.kind==='out' && p.i!==i)||(p.kind==='reserve' && p.searchOnly));
+    hpBoardPick.options=matches;
+    hp('ll-return-title').hidden=!matches.length || !!term;
+    hp('ll-replace-note').textContent=!term?'':!matches.length?'No eligible match. Use Trade for another team.':
+        matches.some(hpOnIce)?'Swap moves two teammates between slots. Both stay in the lineup.':'Select a player to put in this slot.';
+    const choices=matches.map((p,j)=>hpLineupChoice(p,j,hpOnIce(p)?'Swap slots':'Put in')).join('');
+    hpFillResults('ll-replace-results',term?choices:'');
+    hpFillResults('ll-returns',term?'':choices);
+}
+
+function hpReplacePick(j) {
+    const {code,i,options}=hpBoardPick;
+    const p=options[j];
+    if(p) hpBoardMove(hpOnIce(p)?hpState.board.swap(code,i,p.i):hpState.board.replace(code,i,p));
+}
+
+function hpTradeSearch() {
+    const {code,i}=hpBoardPick;
+    const pos=hpState.board.cells(code)[i].position;
+    const term=hp('ll-trade-search').value.trim();
+    hp('ll-trade-controls').hidden=!!term;
+    const matches=term ? hpSearchLineup(hpDirectoryRows().filter(p=>p.code!==code && hpOnIce(p) && pos===p.position),term) : [];
+    hpBoardPick.trades=matches;
+    hp('ll-trade-note').textContent=!term?'':matches.length?'Choose a player to preview the trade.':
+        'No eligible match. Use Replace for a teammate. Trades require the same position group.';
+    hpFillResults('ll-trade-results',matches.map((p,j)=>hpLineupChoice(p,j,'Preview',p.teamName)).join(''));
+}
+
+function hpPreviewPick(j) {
+    const p=hpBoardPick.trades[j];
+    if(!p) return;
+    hp('ll-trade-search').value='';
+    hpTradeSearch();
+    hp('ll-partner').value=p.code;
+    hpTradeList();
+    hp('ll-incoming').value=p.i;
+    hpTradePreview();
+    hp('ll-exchange').focus();
+}
+
+// Native result buttons support Tab, Space and Enter. Arrow keys let users
+// continue from the search box without moving through the surrounding controls.
+function hpBindFinder(inputId,listId,render,pick) {
+    const input=hp(inputId), list=hp(listId);
+    input.addEventListener('input',render);
+    input.addEventListener('keydown',event=>{
+        if(event.isComposing) return;
+        if(event.key==='Escape' && (input.value || (inputId==='ll-find' && hpInsert))) {
+            event.preventDefault();
+            if (inputId==='ll-find') hpResetFinder();
+            else { input.value=''; render(); }
+        } else if((event.key==='ArrowDown'||event.key==='Enter') && !list.hidden) {
+            event.preventDefault();
+            const first=list.querySelector('[data-pick]');
+            if(event.key==='Enter' && !hpInsert && inputId!=='ll-replace-search') first?.click();
+            else first?.focus();
+        }
+    });
+    list.addEventListener('click',event=>{
+        const b=event.target.closest('[data-pick]');
+        if(b) pick(Number(b.dataset.pick),b);
+    });
+    list.addEventListener('keydown',event=>{
+        if(!['ArrowUp','ArrowDown','Escape'].includes(event.key))return;
+        event.preventDefault();
+        const buttons=[...list.querySelectorAll('[data-pick]')].filter(b=>!b.closest('[hidden]'));
+        const j=buttons.indexOf(event.target)+(event.key==='ArrowDown'?1:-1);
+        if(event.key==='Escape'||j<0) input.focus();
+        else buttons[Math.min(j,buttons.length-1)]?.focus();
+    });
 }
 
 function hpTradePreview() {
@@ -123,7 +301,11 @@ function hpEditPlayer(code,i) {
     hp('ll-restore').hidden=!p.changed || hpLeague().teams.some(t=>model.cells(t.abbrev).some(q=>q.name===p.original.name));
     hp('ll-restore').textContent='Restore '+p.original.name;
     hp('ll-start').hidden=p.position!=='goalie'||p.starter||p.kind==='replacement';
-    hp('ll-out-note').textContent=p.kind==='replacement'?'This slot is open. Bring in a player below.':'Taking a player out fills the slot at 1,000 Elo. You can choose a specific replacement below instead.';
+    hp('ll-out-note').textContent=p.kind==='replacement'?'This slot is open. Pick a teammate below.':'Choose a teammate below or take this player out for a 1,000 Elo replacement.';
+    hp('ll-replace-label').textContent='Search '+code+' · '+hpSlotName[p.position];
+    hp('ll-replace-search').value=hp('ll-trade-search').value='';
+    hpReplacementList();
+    hpTradeSearch();
     hp('ll-reserves').innerHTML=suggestions.map((q,j)=>'<button type="button" data-reserve="'+j+'"><span>'+
         (j===0?'Suggested · ':'')+hpEscape(q.name)+' · '+hpPersonal(q)+' Elo</span><small>'+hpEscape([q.source,q.note].filter(Boolean).join(' · '))+'</small></button>').join('') ||
         '<p>No verified candidates in this position. Use a custom player, or take the player out at the replacement estimate.</p>';
@@ -139,6 +321,14 @@ function hpEditPlayer(code,i) {
 }
 
 function hpBindBoard() {
+    hpBindFinder('ll-find','ll-results',hpFindPlayers,hpFindPick);
+    hpBindFinder('ll-replace-search','ll-replace-results',hpReplacementList,hpReplacePick);
+    hpBindFinder('ll-trade-search','ll-trade-results',hpTradeSearch,hpPreviewPick);
+    hp('ll-returns').addEventListener('click',event=>{
+        const b=event.target.closest('[data-pick]');
+        if(b)hpReplacePick(Number(b.dataset.pick));
+    });
+    hp('ll-cancel').addEventListener('click',()=>{hpResetFinder();hp('ll-find').focus();});
     hp('ll-cards').addEventListener('click',e=>{
         const b=e.target.closest('[data-slot]');
         if (b) hpEditPlayer(b.dataset.club,Number(b.dataset.slot));
