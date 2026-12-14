@@ -1,23 +1,24 @@
+/* Appearance-aware surfaces and readable type. */
 :root {
-    --mm-ink: #17191c;
-    --mm-muted: #626a72;
-    --mm-line: #d9dde1;
-    --mm-line-strong: #b9c0c6;
-    --mm-paper: #ffffff;
-    --mm-ground: #f3f5f4;
-    --mm-green: #11775f;
-    --mm-green-soft: #e7f3ef;
-    --mm-red: #c14953;
-    --mm-red-soft: #f8eaec;
-    --mm-blue: #2864a8;
-    --mm-blue-soft: #e8f0f8;
-    --mm-gold: #c58a16;
-    --mm-gold-soft: #f8f0dd;
+    --mm-ink: var(--ink);
+    --mm-muted: var(--muted);
+    --mm-line: var(--line);
+    --mm-line-strong: var(--line-strong);
+    --mm-paper: var(--paper);
+    --mm-ground: var(--canvas);
+    --mm-green: var(--success);
+    --mm-green-soft: var(--success-soft);
+    --mm-red: var(--danger);
+    --mm-red-soft: var(--danger-soft);
+    --mm-blue: var(--link);
+    --mm-blue-soft: var(--blue-soft);
+    --mm-gold: var(--gold);
+    --mm-gold-soft: var(--warning-soft);
 }
 
 body {
     background-color: var(--mm-ground);
-    background-image: linear-gradient(#e7eae8 1px, transparent 1px), linear-gradient(90deg, #e7eae8 1px, transparent 1px);
+    background-image: linear-gradient(var(--grid-ink) 1px, transparent 1px), linear-gradient(90deg, var(--grid-ink) 1px, transparent 1px);
     background-size: 36px 36px;
     color: var(--mm-ink);
 }
@@ -56,7 +57,7 @@ body {
 .mm-chart-kicker {
     margin: 0 0 6px;
     color: var(--mm-green);
-    font-size: 0.7rem;
+    font-size: 0.875rem;
     font-weight: 850;
     letter-spacing: 0;
     text-transform: uppercase;
@@ -90,7 +91,7 @@ body {
 
 .mm-snapshot-meta div {
     padding: 16px;
-    background: #f9faf9;
+    background: var(--surface);
 }
 
 .mm-snapshot-meta dt,
@@ -100,14 +101,14 @@ body {
 
 .mm-snapshot-meta dt {
     color: var(--mm-muted);
-    font-size: 0.64rem;
+    font-size: 0.875rem;
     font-weight: 800;
     text-transform: uppercase;
 }
 
 .mm-snapshot-meta dd {
     margin-top: 5px;
-    font-size: 0.85rem;
+    font-size: 0.9375rem;
     font-weight: 820;
 }
 
@@ -119,9 +120,9 @@ body {
     align-items: center;
     border: 1px solid #dfc995;
     border-left: 4px solid var(--mm-gold);
-    background: #fffaf0;
-    color: #59491f;
-    font-size: 0.76rem;
+    background: var(--warning-soft);
+    color: var(--warning);
+    font-size: 0.875rem;
 }
 
 .mm-disclaimer strong {
@@ -139,7 +140,7 @@ body {
     gap: 4px;
     overflow-x: auto;
     border: 1px solid var(--mm-line);
-    background: rgba(255, 255, 255, 0.96);
+    background: var(--paper);
     box-shadow: 0 8px 24px rgba(25, 31, 28, 0.08);
 }
 
@@ -153,14 +154,14 @@ body {
     background: transparent;
     color: var(--mm-muted);
     font: inherit;
-    font-size: 0.76rem;
+    font-size: 0.875rem;
     font-weight: 800;
     cursor: pointer;
 }
 
 .mm-tabs button:hover,
 .mm-tabs button[aria-selected="true"] {
-    background: var(--mm-ink);
+    background: var(--hero);
     color: #fff;
 }
 
@@ -196,7 +197,7 @@ body {
 .mm-panel-heading > p {
     margin: 0;
     color: var(--mm-muted);
-    font-size: 0.75rem;
+    font-size: 0.875rem;
     font-weight: 700;
 }
 
@@ -229,7 +230,7 @@ body {
 .mm-bracket-summary span,
 .mm-champion-probability span {
     color: var(--mm-muted);
-    font-size: 0.64rem;
+    font-size: 0.875rem;
     font-weight: 800;
     text-transform: uppercase;
 }
@@ -242,7 +243,7 @@ body {
 
 .mm-metric-strip small {
     color: var(--mm-muted);
-    font-size: 0.64rem;
+    font-size: 0.875rem;
 }
 
 .mm-champion-spotlight {
@@ -264,7 +265,7 @@ body {
 
 .mm-champion-spotlight > div > span {
     color: var(--mm-muted);
-    font-size: 0.74rem;
+    font-size: 0.875rem;
 }
 
 .mm-champion-probability {
@@ -285,7 +286,7 @@ body {
 
 .mm-champion-probability small {
     color: var(--mm-muted);
-    font-size: 0.68rem;
+    font-size: 0.875rem;
 }
 
 .mm-champion-path {
@@ -307,13 +308,13 @@ body {
 
 .mm-champion-path span {
     color: var(--mm-muted);
-    font-size: 0.6rem;
+    font-size: 0.875rem;
     text-transform: uppercase;
 }
 
 .mm-champion-path strong {
     margin-top: 2px;
-    font-size: 0.9rem;
+    font-size: 0.9375rem;
 }
 
 .mm-champion-spotlight button,
@@ -326,14 +327,14 @@ body {
     background: var(--mm-paper);
     color: var(--mm-ink);
     font: inherit;
-    font-size: 0.73rem;
+    font-size: 0.875rem;
     font-weight: 800;
     cursor: pointer;
 }
 
 .mm-champion-spotlight button {
     border-color: var(--mm-ink);
-    background: var(--mm-ink);
+    background: var(--hero);
     color: white;
 }
 
@@ -377,7 +378,7 @@ body {
 
 .mm-chart-frame > header > span {
     color: var(--mm-muted);
-    font-size: 0.68rem;
+    font-size: 0.875rem;
     font-weight: 750;
 }
 
@@ -400,7 +401,7 @@ body {
     background: var(--mm-paper);
     color: var(--mm-muted);
     font: inherit;
-    font-size: 0.72rem;
+    font-size: 0.875rem;
     font-weight: 900;
     cursor: pointer;
 }
@@ -423,7 +424,7 @@ body {
     display: grid;
     gap: 5px;
     color: var(--mm-muted);
-    font-size: 0.64rem;
+    font-size: 0.875rem;
     font-weight: 800;
     text-transform: uppercase;
 }
@@ -437,10 +438,10 @@ body {
     padding: 7px 9px;
     border: 1px solid var(--mm-line-strong);
     border-radius: 4px;
-    background: #fff;
+    background: var(--paper);
     color: var(--mm-ink);
     font: inherit;
-    font-size: 0.76rem;
+    font-size: 0.875rem;
 }
 
 .mm-toolbar input:focus,
@@ -462,7 +463,7 @@ body {
 .mm-table {
     width: 100%;
     border-collapse: collapse;
-    font-size: 0.75rem;
+    font-size: 0.875rem;
 }
 
 .mm-table th,
@@ -474,9 +475,9 @@ body {
 }
 
 .mm-table th {
-    background: #f5f7f6;
+    background: var(--surface);
     color: var(--mm-muted);
-    font-size: 0.63rem;
+    font-size: 0.875rem;
     text-transform: uppercase;
 }
 
@@ -486,7 +487,7 @@ body {
 }
 
 .mm-table tbody tr:hover {
-    background: #f7faf8;
+    background: var(--surface);
 }
 
 .mm-team-button,
@@ -519,8 +520,8 @@ body {
     justify-content: center;
     border: 1px solid var(--mm-line);
     border-radius: 4px;
-    background: #f7f8f7;
-    font-size: 0.66rem;
+    background: var(--surface);
+    font-size: 0.875rem;
     font-weight: 850;
 }
 
@@ -558,7 +559,7 @@ body {
     overflow-y: auto;
     border: 1px solid var(--mm-line-strong);
     border-radius: 5px;
-    background: #fff;
+    background: var(--paper);
     box-shadow: 0 16px 38px rgba(20, 26, 23, 0.18);
 }
 
@@ -570,7 +571,7 @@ body {
     gap: 3px 10px;
     border: 0;
     border-bottom: 1px solid var(--mm-line);
-    background: #fff;
+    background: var(--paper);
     color: var(--mm-ink);
     font: inherit;
     text-align: left;
@@ -585,14 +586,14 @@ body {
 
 .mm-team-results strong {
     overflow: hidden;
-    font-size: 0.78rem;
+    font-size: 0.875rem;
     text-overflow: ellipsis;
     white-space: nowrap;
 }
 
 .mm-team-results em {
     color: var(--mm-green);
-    font-size: 0.72rem;
+    font-size: 0.875rem;
     font-style: normal;
     font-weight: 850;
 }
@@ -600,13 +601,13 @@ body {
 .mm-team-results span {
     grid-column: 1 / -1;
     color: var(--mm-muted);
-    font-size: 0.67rem;
+    font-size: 0.875rem;
 }
 
 .mm-search-empty {
     padding: 14px;
     color: var(--mm-muted);
-    font-size: 0.74rem;
+    font-size: 0.875rem;
 }
 
 .mm-icon-button {
@@ -638,7 +639,7 @@ body {
     border-radius: 4px;
     background: var(--mm-green-soft);
     color: var(--mm-green);
-    font-size: 0.66rem;
+    font-size: 0.875rem;
     font-weight: 850;
 }
 
@@ -647,7 +648,7 @@ body {
     display: flex;
     justify-content: space-between;
     gap: 18px;
-    font-size: 0.82rem;
+    font-size: 0.9375rem;
 }
 
 .mm-probability-labels strong:last-child {
@@ -661,7 +662,7 @@ body {
     overflow: hidden;
     border: 1px solid #22282a;
     border-radius: 5px;
-    background: #edf0ef;
+    background: var(--well);
 }
 
 .mm-probability-track > div {
@@ -673,12 +674,12 @@ body {
 
 #matchup-bar-one {
     justify-content: flex-start;
-    background: var(--mm-green);
+    background: #00694b;
 }
 
 #matchup-bar-two {
     justify-content: flex-end;
-    background: var(--mm-red);
+    background: #ad2446;
 }
 
 .mm-probability-track span {
@@ -706,7 +707,7 @@ body {
     align-items: center;
     border: 1px solid var(--mm-line);
     border-left: 4px solid var(--mm-green);
-    background: #f7faf8;
+    background: var(--surface);
 }
 
 .mm-fair-odds > div:last-child {
@@ -715,7 +716,7 @@ body {
 
 .mm-fair-odds span {
     overflow: hidden;
-    font-size: 0.76rem;
+    font-size: 0.875rem;
     font-weight: 820;
     text-overflow: ellipsis;
     white-space: nowrap;
@@ -728,20 +729,20 @@ body {
 .mm-fair-odds small {
     grid-column: 1 / -1;
     color: var(--mm-muted);
-    font-size: 0.66rem;
+    font-size: 0.875rem;
 }
 
 .mm-probability-range {
     padding: 10px 12px;
     border: 1px solid var(--mm-line);
-    background: #fafbfa;
+    background: var(--surface);
 }
 
 .mm-probability-range > div:first-child {
     display: flex;
     justify-content: space-between;
     gap: 10px;
-    font-size: 0.7rem;
+    font-size: 0.875rem;
 }
 
 .mm-range-track {
@@ -749,7 +750,7 @@ body {
     height: 8px;
     margin: 11px 0 5px;
     border-radius: 4px;
-    background: #e5e8e6;
+    background: var(--well);
 }
 
 .mm-range-track span,
@@ -772,13 +773,13 @@ body {
     width: 3px;
     height: 14px;
     top: -3px;
-    background: var(--mm-ink);
+    background: var(--hero);
 }
 
 .mm-probability-range small,
 .mm-projection-note {
     color: var(--mm-muted);
-    font-size: 0.66rem;
+    font-size: 0.875rem;
 }
 
 .mm-projection-note {
@@ -831,14 +832,14 @@ body {
 
 .mm-team-card dt {
     color: var(--mm-muted);
-    font-size: 0.58rem;
+    font-size: 0.875rem;
     font-weight: 800;
     text-transform: uppercase;
 }
 
 .mm-team-card dd {
     margin-top: 3px;
-    font-size: 0.84rem;
+    font-size: 0.9375rem;
     font-weight: 850;
 }
 
@@ -868,11 +869,11 @@ body {
     display: flex;
     gap: 3px;
     border: 1px solid var(--mm-line);
-    background: #f4f6f5;
+    background: var(--surface);
 }
 
 .mm-segmented button[aria-pressed="true"] {
-    background: var(--mm-green);
+    background: #00694b;
     color: white;
 }
 
@@ -890,7 +891,7 @@ body {
 }
 
 .mm-bracket-summary article:last-child { border-right: 0; }
-.mm-bracket-summary strong { display: block; margin-top: 3px; font-size: 0.88rem; }
+.mm-bracket-summary strong { display: block; margin-top: 3px; font-size: 0.9375rem; }
 
 .mm-bracket-board {
     margin-bottom: 18px;
@@ -900,7 +901,7 @@ body {
     gap: 12px;
     overflow-x: auto;
     border: 1px solid var(--mm-line);
-    background: #ecefed;
+    background: var(--well);
 }
 
 .mm-first-four {
@@ -914,7 +915,7 @@ body {
 
 .mm-first-four .mm-subsection-heading > span {
     color: var(--mm-muted);
-    font-size: 0.66rem;
+    font-size: 0.875rem;
 }
 
 .mm-first-four-games {
@@ -934,7 +935,7 @@ body {
 .mm-bracket-round > h3 {
     margin: 0 0 2px;
     color: var(--mm-muted);
-    font-size: 0.68rem;
+    font-size: 0.875rem;
     text-transform: uppercase;
 }
 
@@ -942,7 +943,7 @@ body {
     padding: 9px;
     border: 1px solid var(--mm-line);
     border-left: 3px solid var(--mm-blue);
-    background: white;
+    background: var(--paper);
 }
 
 .mm-bracket-game > div {
@@ -951,7 +952,7 @@ body {
     grid-template-columns: 24px minmax(0, 1fr) auto;
     gap: 6px;
     align-items: center;
-    font-size: 0.7rem;
+    font-size: 0.875rem;
 }
 
 .mm-bracket-game > div + div {
@@ -967,7 +968,7 @@ body {
     content: "PICK";
     margin-left: 5px;
     color: var(--mm-green);
-    font-size: 0.52rem;
+    font-size: 0.875rem;
 }
 
 .mm-game-meta {
@@ -975,7 +976,7 @@ body {
     padding-top: 5px;
     border-top: 1px solid var(--mm-line);
     color: var(--mm-muted);
-    font-size: 0.6rem;
+    font-size: 0.875rem;
 }
 
 .mm-national-bracket {
@@ -1005,7 +1006,7 @@ body {
 
 .mm-simulation-winner span {
     color: var(--mm-muted);
-    font-size: 0.64rem;
+    font-size: 0.875rem;
     font-weight: 800;
     text-transform: uppercase;
 }
@@ -1023,7 +1024,7 @@ body {
 .mm-simulation-winner p {
     margin-top: 3px;
     color: var(--mm-muted);
-    font-size: 0.7rem;
+    font-size: 0.875rem;
 }
 
 .mm-simulation-winner > strong {
@@ -1052,14 +1053,14 @@ body {
 .mm-region-favorites strong {
     margin: 2px 0;
     overflow: hidden;
-    font-size: 0.72rem;
+    font-size: 0.875rem;
     text-overflow: ellipsis;
     white-space: nowrap;
 }
 
 .mm-region-favorites small {
     color: var(--mm-muted);
-    font-size: 0.62rem;
+    font-size: 0.875rem;
 }
 
 .mm-pagination {
@@ -1069,7 +1070,7 @@ body {
     gap: 14px;
     align-items: center;
     color: var(--mm-muted);
-    font-size: 0.72rem;
+    font-size: 0.875rem;
     font-weight: 750;
 }
 
@@ -1088,9 +1089,9 @@ body {
 }
 
 .mm-model-flow article:last-child { border-right: 0; }
-.mm-model-flow span { color: var(--mm-green); font-size: 0.7rem; font-weight: 900; }
+.mm-model-flow span { color: var(--mm-green); font-size: 0.875rem; font-weight: 900; }
 .mm-model-flow h3 { margin: 8px 0 5px; font-size: 0.95rem; }
-.mm-model-flow p { margin: 0; color: var(--mm-muted); font-size: 0.72rem; line-height: 1.55; }
+.mm-model-flow p { margin: 0; color: var(--mm-muted); font-size: 0.875rem; line-height: 1.55; }
 
 .mm-model-metrics {
     margin-bottom: 16px;
@@ -1122,8 +1123,8 @@ body {
 }
 
 .mm-formula-grid h3 { margin: 0 0 9px; font-size: 1rem; }
-.mm-formula-grid code { display: block; padding: 10px 12px; overflow-x: auto; border-left: 3px solid var(--mm-green); background: #f1f5f3; font-size: 0.76rem; }
-.mm-formula-grid article > p:last-child { margin: 10px 0 0; color: var(--mm-muted); font-size: 0.72rem; line-height: 1.55; }
+.mm-formula-grid code { display: block; padding: 10px 12px; overflow-x: auto; border-left: 3px solid var(--mm-green); background: var(--surface); font-size: 0.875rem; }
+.mm-formula-grid article > p:last-child { margin: 10px 0 0; color: var(--mm-muted); font-size: 0.875rem; line-height: 1.55; }
 
 .mm-assumptions {
     margin-top: 18px;
@@ -1145,7 +1146,7 @@ body {
 .mm-assumptions article p {
     margin: 4px 0 0;
     color: var(--mm-muted);
-    font-size: 0.7rem;
+    font-size: 0.875rem;
     line-height: 1.5;
 }
 
@@ -1154,7 +1155,7 @@ body {
     padding: 26px;
     border: 1px solid var(--mm-line-strong);
     border-top: 5px solid var(--mm-green);
-    background: white;
+    background: var(--paper);
     color: var(--mm-ink);
     box-shadow: 0 24px 70px rgba(10, 15, 13, 0.3);
 }
@@ -1162,11 +1163,11 @@ body {
 .mm-info-dialog::backdrop { background: rgba(15, 18, 17, 0.58); }
 .mm-info-dialog > button { position: absolute; top: 14px; right: 14px; }
 .mm-info-dialog h2 { margin: 0 0 8px; font-size: 1.35rem; }
-.mm-info-dialog > p:not(.mm-eyebrow) { color: var(--mm-muted); font-size: 0.78rem; line-height: 1.55; }
+.mm-info-dialog > p:not(.mm-eyebrow) { color: var(--mm-muted); font-size: 0.875rem; line-height: 1.55; }
 .mm-info-dialog dl { margin: 18px 0 0; display: grid; gap: 12px; }
 .mm-info-dialog dl div { padding-left: 12px; border-left: 3px solid var(--mm-line-strong); }
-.mm-info-dialog dt { color: var(--mm-muted); font-size: 0.62rem; font-weight: 850; text-transform: uppercase; }
-.mm-info-dialog dd { margin: 3px 0 0; font-size: 0.76rem; line-height: 1.5; }
+.mm-info-dialog dt { color: var(--mm-muted); font-size: 0.875rem; font-weight: 850; text-transform: uppercase; }
+.mm-info-dialog dd { margin: 3px 0 0; font-size: 0.875rem; line-height: 1.5; }
 
 @media (max-width: 1050px) {
     .mm-metric-strip { grid-template-columns: repeat(3, 1fr); }
@@ -1255,8 +1256,10 @@ body {
     .mm-metric-strip article:first-child { border-top: 0; }
     .mm-chart-frame,
     .mm-projection { padding: 15px; }
-    .mm-probability-labels { font-size: 0.7rem; }
-    .mm-probability-track span { padding: 0 8px; font-size: 0.82rem; }
+    .mm-probability-labels { font-size: 0.875rem; }
+    .mm-probability-track span { padding: 0 8px; font-size: 0.9375rem; }
     .mm-region-favorites { grid-template-columns: 1fr; }
     .mm-first-four-games { grid-template-columns: 1fr; }
 }
+
+.mm-dashboard :is(input,select) { font-size: 1rem; border-color: var(--field); }

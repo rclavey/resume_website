@@ -12,11 +12,29 @@ const mmState = {
     playerPage: 1
 };
 
-const mmColors = {
-    ink: '#17191c', muted: '#626a72', line: 'rgba(98,106,114,.18)', green: '#147d64',
-    greenSoft: 'rgba(20,125,100,.18)', red: '#c14953', redSoft: 'rgba(193,73,83,.18)',
-    blue: '#2864a8', blueSoft: 'rgba(40,100,168,.18)', gold: '#c58a16', gray: '#a3abb1'
-};
+// Chart.js draws directly into canvases, so CSS alone cannot update labels.
+const mmColors = {};
+function updateChartAppearance() {
+    const dark = document.documentElement.dataset.theme === 'dark';
+    Object.assign(mmColors, dark ? {
+        ink: '#eff5ff', muted: '#cfdef1', line: '#3e536c', green: '#62dec2',
+        greenSoft: '#62dec233', red: '#ff9db1', redSoft: '#ff9db133',
+        blue: '#8fc5ff', blueSoft: '#8fc5ff33', gold: '#ffd180', gray: '#9faec3'
+    } : {
+        ink: '#122139', muted: '#40536b', line: '#d7e3ef', green: '#076855',
+        greenSoft: '#07685529', red: '#ab2543', redSoft: '#ab254329',
+        blue: '#1058ab', blueSoft: '#1058ab30', gold: '#87590a', gray: '#75869c'
+    });
+    if (window.Chart) {
+        Chart.defaults.color = mmColors.muted;
+        Chart.defaults.font.size = 14;
+    }
+    if (mmState.data) renderView(mmState.currentView);
+}
+updateChartAppearance();
+new MutationObserver(updateChartAppearance).observe(document.documentElement, {
+    attributes: true, attributeFilter: ['data-theme']
+});
 
 const STAGE_LABELS = {
     roundOf32: 'Round of 32',
@@ -75,7 +93,7 @@ function chartOptions({ horizontal = false, percentage = false, zeroBaseline = f
         animation: { duration: mmReduceMotion ? 0 : 280 },
         interaction: { mode: 'nearest', intersect: false },
         plugins: {
-            legend: { display: legend, labels: { color: mmColors.muted, boxWidth: 12, font: { size: 11, weight: 700 } } },
+            legend: { display: legend, labels: { color: mmColors.muted, boxWidth: 12, font: { size: 14, weight: 600 } } },
             tooltip: { backgroundColor: mmColors.ink, padding: 11, titleFont: { weight: 800 } }
         },
         scales: {
@@ -85,12 +103,12 @@ function chartOptions({ horizontal = false, percentage = false, zeroBaseline = f
                 max: percentage ? 100 : undefined,
                 grid: { color: mmColors.line },
                 ticks: { color: mmColors.muted, callback: percentage ? value => `${value}%` : undefined },
-                title: { display: Boolean(horizontal ? xTitle : yTitle), text: horizontal ? xTitle : yTitle, color: mmColors.muted, font: { size: 11, weight: 700 } }
+                title: { display: Boolean(horizontal ? xTitle : yTitle), text: horizontal ? xTitle : yTitle, color: mmColors.muted, font: { size: 14, weight: 600 } }
             },
             [categoryAxis]: {
                 grid: { display: false },
                 ticks: { color: mmColors.muted },
-                title: { display: Boolean(horizontal ? yTitle : xTitle), text: horizontal ? yTitle : xTitle, color: mmColors.muted, font: { size: 11, weight: 700 } }
+                title: { display: Boolean(horizontal ? yTitle : xTitle), text: horizontal ? yTitle : xTitle, color: mmColors.muted, font: { size: 14, weight: 600 } }
             }
         }
     };

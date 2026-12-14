@@ -2,7 +2,7 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url><loc>https://rclavey.github.io/resume_website/</loc></url>
   <url><loc>https://rclavey.github.io/resume_website/projects.html</loc></url>
-  <url><loc>https://rclavey.github.io/resume_website/apps.html</loc></url>
+  <url><loc>https://rclavey.github.io/resume_website/ios_apps.html</loc></url>
   <url><loc>https://rclavey.github.io/resume_website/links.html</loc></url>
   <url><loc>https://rclavey.github.io/resume_website/resumes.html</loc></url>
   <url><loc>https://rclavey.github.io/resume_website/gallery.html</loc></url>
@@ -23,4 +23,5 @@
   <url><loc>https://rclavey.github.io/resume_website/connect_four_ai.html</loc></url>
   <url><loc>https://rclavey.github.io/resume_website/play_connect_four.html</loc></url>
   <url><loc>https://rclavey.github.io/resume_website/sergeant_path.html</loc></url>
+  <url><loc>https://rclavey.github.io/resume_website/cup_history.html</loc></url>
 </urlset>

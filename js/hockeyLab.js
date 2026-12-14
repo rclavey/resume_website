@@ -292,8 +292,10 @@ function hpBindLab() {
         hpApplyPlayer(side);
         if (hpState.view === 'matchup') hpHistory();
     });
-    hp('hp-measure').addEventListener('change', () => { hp('hp-period').value = 'all'; hpHistory(); });
+    hp('hp-measure').addEventListener('change', hpHistory);
     hp('hp-period').addEventListener('change', hpHistory);
+    hp('hp-line')?.addEventListener('change', hpHistory);
+    hp('hp-compress')?.addEventListener('change', hpHistory);
     hp('hp-chart-jump').addEventListener('click', e => { e.preventDefault(); hpNavigate('history'); });
     if (typeof ResizeObserver !== 'undefined') new ResizeObserver(() => {
         if (hpState.view === 'matchup' && !hp('hp-plot').hidden && hp('hp-chart').clientWidth !== hpState.plotWidth) hpHistory();
@@ -335,95 +337,226 @@ async function hpHistory() {
     }
     const data = lineup ? hpState.rosters.teams : hpState.teamHistory;
     const rows = teams.map(t => data[t.abbrev] || []);
-    const season = date => Number(date.slice(0, 4)) - Number(Number(date.slice(5, 7)) < 8);
-    const years = [...new Set(rows.flat().map(g => season(g[0])))].sort((a, b) => b - a);
+    const years = [...new Set(rows.flat().map(g => hpSeasonYear(g[0])))].sort((a, b) => b - a);
     const select = hp('hp-period');
-    const selected = years.includes(Number(select.value)) ? select.value : 'all';
-    select.innerHTML = '<option value="all">All seasons</option>' + years.map(y =>
+    const selected = select.value === 'all' || years.includes(Number(select.value)) ? select.value : 'recent';
+    select.innerHTML = '<option value="recent">Last 3 seasons</option><option value="all">All seasons</option>' + years.map(y =>
         `<option value="${y}">${y}–${(y + 1) % 100}</option>`).join('');
     select.value = selected;
-    const groups = rows.map(games => games.filter(g => selected === 'all' || season(g[0]) === Number(selected)));
-    const through = rows.flat().map(g => g[0]).sort().at(-1);
+    const periods = selected === 'all' ? years : selected === 'recent' ? years.slice(0, 3) : [Number(selected)];
+    const groups = rows.map(games => games.filter(g => periods.includes(hpSeasonYear(g[0]))));
+    const through = groups.flat().map(g => g[0]).sort().at(-1);
     if (groups.some(g => !g.length)) {
         plot.hidden = true;
         note.textContent = 'A selected team has no games in this period. Choose another season or all seasons.';
         return;
     }
     note.textContent = lineup
-        ? `Through ${hpDate(through)}. Each point uses the skaters who played that night and the goalie with the most minutes, all rated before the result. Position weights combine their ratings. This describes past lineups. No player changes are applied to history.`
+        ? `Through ${hpDate(through)}. Each game uses the pregame ratings of that night’s skaters and most-used goalie. Today’s lineup changes leave history intact.`
         : `Through ${hpDate(through)}. Team Elo immediately before each regular-season game. Each result enters the next date's ratings. Player estimates are excluded.`;
+    if (hp('hp-line')?.value === 'trend') {
+        note.textContent += ' Lines average up to ten games, starting fresh after each long break. Move along the chart for individual game ratings.';
+    }
     plot.hidden = false;
-    hpDrawHistory(teams, groups);
+    hpDrawHistory(teams, groups, data);
 }
 
-function hpDrawHistory(teams, groups) {
-    const chart = hp('hp-chart'), slider = hp('hp-cursor');
-    const all = groups.flat();
-    const dates = [...new Set(all.map(g => g[0]))].sort();
-    const stamps = dates.map(day => Date.parse(day));
-    const values = all.map(g => g[1]);
-    const min = Math.floor(Math.min(...values) / 25) * 25;
-    const step = Math.max(5, Math.ceil((Math.max(...values) - min) / 20) * 5);
-    const max = min + step * 4;
-    const width = hpState.plotWidth = chart.clientWidth || 800;
-    const height = width < 500 ? 232 : 300;
-    const left = 42, right = width - 14, top = 14, bottom = height - 28;
-    const from = stamps[0], span = Math.max(1, stamps.at(-1) - from);
-    const x = date => left + (right - left) * (Date.parse(date) - from) / span;
-    const y = rating => top + (bottom - top) * (max - rating) / (max - min);
-    const colors = ['#1362e8', '#c53549'];
-    const grid = [];
-    for (let i = 0; i <= 4; i++) {
-        const tick = min + step * i;
-        grid.push(`<path d="M${left},${y(tick)} H${right}" stroke="#d8e3f0"/><text x="${left-7}" y="${y(tick)+4}" text-anchor="end">${tick}</text>`);
-    }
-    const dateLabel = new Intl.DateTimeFormat('en-US', {month:'short',year:'2-digit',timeZone:'UTC'});
-    const ticks = Math.max(2, Math.floor(width / 106));
-    for (let i = 0; i < ticks; i++) {
-        const t = i / (ticks-1);
-        const alignment = i === 0 ? 'start' : i === ticks-1 ? 'end' : 'middle';
-        grid.push(`<text x="${left + t * (right-left)}" y="${height-6}" text-anchor="${alignment}">${dateLabel.format(new Date(from+t*span))}</text>`);
-    }
-    const paths = groups.map((games, index) => {
-        const d = games.map(([day, value], n) => {
-            const gap = !n || Date.parse(day) - Date.parse(games[n-1][0]) > 60 * 86400000;
-            return (gap ? 'M' : 'L') + x(day).toFixed(1) + ',' + y(value).toFixed(1);
-        }).join('');
-        return `<path d="${d}" stroke="${colors[index]}" fill="none" stroke-width="2" stroke-linejoin="round" ${index ? 'stroke-dasharray="6 2"' : ''}/>`;
+const hpHistoryGap = 60 * 86400000;
+
+// Use only the selected game's value and earlier games in that stretch.
+// Reset at long breaks so a new season starts with its own players.
+function hpHistoryPoints(games, windowSize) {
+    let start = 0, sum = 0, previousTime;
+    return games.map(([day, rating, count, opponent], i) => {
+        const time = Date.parse(day);
+        const gap = !i || time - previousTime > hpHistoryGap;
+        if (gap) {
+            start = i;
+            sum = 0;
+        }
+        previousTime = time;
+        sum += rating;
+        if (i - start >= windowSize) sum -= games[start++][1];
+        return { day, time, gap, rating, count, opponent, games: i - start + 1, value: sum / (i - start + 1) };
+    });
+}
+
+// Monotone cubic Hermite interpolation. A harmonic mean keeps slopes on
+// each side within the neighboring intervals. Turns get a flat tangent.
+// Never interpolate over offseason gaps or extrapolate records.
+function hpHistoryPath(points) {
+    const slopes = points.map((p, i) => {
+        const q = points[i + 1];
+        return !q || q.gap || q.x === p.x ? null : (q.y - p.y) / (q.x - p.x);
+    });
+    const tangents = slopes.map((b, i) => {
+        const a = slopes[i - 1];
+        if (a == null || b == null) return a ?? b ?? 0;
+        return a * b > 0 ? 2 * a * b / (a + b) : 0;
+    });
+    const pair = (x, y) => x.toFixed(2) + ',' + y.toFixed(2);
+    return points.map((q, i) => {
+        if (q.gap || !i) return 'M' + pair(q.x, q.y);
+        const p = points[i - 1], h = (q.x - p.x) / 3;
+        return 'C' + pair(p.x + h, p.y + h * tangents[i - 1]) + ' ' +
+            pair(q.x - h, q.y - h * tangents[i]) + ' ' + pair(q.x, q.y);
     }).join('');
-    const title = hpEscape(teams.map(t => t.name).join(' vs. ') + ' Elo. Use the date slider for values.');
-    chart.innerHTML = `<svg viewBox="0 0 ${width} ${height}" role="img" aria-label="${title}">${grid.join('')}${paths}<g id="hp-tracker"></g></svg>`;
-    slider.max = dates.length - 1;
-    slider.value = slider.max;
-    function inspect() {
-        const day = dates[Number(slider.value)];
-        const dots = [`<path d="M${x(day)},${top} V${bottom}" stroke="#567089" stroke-dasharray="3 3"/>`];
-        const readings = groups.map(games => {
-            const game = games.findLast(g => g[0] <= day);
-            return game && Date.parse(day) - Date.parse(game[0]) <= 30 * 86400000 ? game : null;
+}
+
+const hpSeasonYear = day => Number(day.slice(0, 4)) - Number(Number(day.slice(5, 7)) < 8);
+const hpArchiveBreaks = new WeakMap();
+
+// Use the league's full regular-season calendar for both lines. A team
+// starting late or missing games must never create its own offseason.
+function hpSeasonBreaks(archive) {
+    if (!hpArchiveBreaks.has(archive)) {
+        const seasons = new Map();
+        for (const games of Object.values(archive)) {
+            for (const [day] of games) {
+                const year = hpSeasonYear(day);
+                const dates = seasons.get(year);
+                if (!dates) seasons.set(year, { first: day, last: day });
+                else if (day < dates.first) dates.first = day;
+                else if (day > dates.last) dates.last = day;
+            }
+        }
+        const calendar = [...seasons.values()].sort((a, b) => a.first.localeCompare(b.first));
+        hpArchiveBreaks.set(archive, calendar.slice(1).map((next, i) => ({
+            start: Date.parse(calendar[i].last), end: Date.parse(next.first)
+        })));
+    }
+    return hpArchiveBreaks.get(archive);
+}
+
+// Only the horizontal distance changes. The date slider and both readouts
+// always refer to the same original game dates, even inside a shortened axis.
+function hpDateScale(stamps, archive, left, right, compress) {
+    const from = stamps[0], to = stamps.at(-1);
+    const breaks = hpSeasonBreaks(archive).filter(g => g.start >= from && g.end <= to);
+    const compressed = compress && breaks.length > 0;
+    const active = to - from - breaks.reduce((total, g) => total + g.end - g.start, 0);
+    const width = right - left;
+    // Leave a slim divider per break. Limit their combined share on small screens.
+    const divider = compressed ? Math.min(12, width * .16 / breaks.length) : 0;
+    const duration = active * divider / (width - divider * breaks.length);
+    const gaps = breaks.map(({start, end}) => ({
+        start, end, removed: compressed ? Math.max(0, end - start - duration) : 0
+    }));
+    const span = to - from - gaps.reduce((total, g) => total + g.removed, 0);
+    function x(time) {
+        let elapsed = time - from;
+        for (const g of gaps) {
+            if (time <= g.start) break;
+            elapsed -= g.removed * Math.min(1, (time - g.start) / (g.end - g.start));
+        }
+        return left + width * (span ? elapsed / span : .5);
+    }
+    const pixels = stamps.map(x);
+    function nearest(pixel) {
+        const i = pixels.findIndex(v => v >= pixel);
+        if (i < 0) return pixels.length - 1;
+        return i > 0 && pixel - pixels[i - 1] < pixels[i] - pixel ? i - 1 : i;
+    }
+    return { x, gaps, compressed, nearest };
+}
+
+function hpDrawHistory(teams, groups, archive) {
+    const chart = hp('hp-chart'), slider = hp('hp-cursor');
+    const average = hp('hp-line')?.value === 'trend';
+    const series = groups.map(games => hpHistoryPoints(games, average ? 10 : 1));
+    const all = series.flat();
+    const dates = [...new Set(all.map(p => p.day))].sort();
+    const stamps = dates.map(day => Date.parse(day));
+    const values = all.map(p => p.value);
+    const low = Math.min(...values), high = Math.max(...values);
+    const step = [5, 10, 20, 25, 40, 50, 75, 100, 125, 150, 200].find(n =>
+        Math.ceil(high / n) - Math.floor(low / n) <= 5) || 250;
+    const min = Math.floor(low / step) * step;
+    const max = Math.max(min + step * 2, Math.ceil(high / step) * step);
+    const width = hpState.plotWidth = chart.clientWidth || 800;
+    const height = width < 500 ? 246 : 300;
+    const left = 52, right = Math.max(left + 1, width - 15), top = 16, bottom = height - 38;
+    const from = stamps[0], span = stamps.at(-1) - from;
+    const { x, gaps, compressed, nearest } = hpDateScale(stamps, archive, left, right, hp('hp-compress')?.checked);
+    const controls = hp('hp-offseason-controls');
+    if (controls) controls.hidden = !gaps.length;
+    const y = n => top + (bottom - top) * (max - n) / (max - min);
+    const grid = gaps.map(g => `<rect class="hp-offseason" x="${x(g.start)}" y="${top}" width="${x(g.end) - x(g.start)}" height="${bottom - top}"/>`);
+    for (let tick = min; tick <= max; tick += step) {
+        grid.push(`<path d="M${left},${y(tick)} H${right}" class="hp-rule"/><text x="${left-10}" y="${y(tick)+5}" text-anchor="end">${hpFormat(tick)}</text>`);
+    }
+    const shortRange = span < 93 * 86400000;
+    const label = new Intl.DateTimeFormat('en-US', {
+        timeZone: 'UTC', month: 'short', ...(shortRange ? {day:'numeric'} : {year:'2-digit'})
+    });
+    const capacity = Math.floor((right - left) / 105) + 1;
+    // Leave at least a calendar month between month labels.
+    const ticks = !span ? 1 : Math.max(2, Math.min(9, capacity,
+        shortRange ? dates.length : Math.floor(span / (31 * 86400000)) + 1));
+    for (let i = 0; i < ticks; i++) {
+        const ratio = ticks === 1 ? 0 : i / (ticks - 1);
+        const t = compressed ? stamps[nearest(left + ratio * (right - left))] : from + ratio * span;
+        const alignment = ticks === 1 ? 'middle' : i === 0 ? 'start' : i === ticks - 1 ? 'end' : 'middle';
+        grid.push(`<text x="${x(t)}" y="${height-8}" text-anchor="${alignment}">${label.format(t)}</text>`);
+    }
+
+    function mark(p, i) {
+        const style = `class="hp-marker hp-series-${i}"`;
+        return i
+            ? `<rect ${style} x="${p.x-4.4}" y="${p.y-4.4}" width="8.8" height="8.8" rx="1" transform="rotate(45 ${p.x} ${p.y})"/>`
+            : `<circle ${style} cx="${p.x}" cy="${p.y}" r="5"/>`;
+    }
+    const paths = series.map((games, index) => {
+        const singles = [];
+        games.forEach((p, i) => {
+            p.x = x(p.time);
+            p.y = y(p.value);
+            if (p.gap && (!games[i+1] || games[i+1].gap)) singles.push(mark(p, index));
         });
-        hp('hp-readout').innerHTML = readings.map((game, i) => {
+        return `<path class="hp-curve hp-series-${index}" d="${hpHistoryPath(games)}"/>${singles.join('')}`;
+    }).join('');
+    const style = average ? '10-game average' : 'individual games';
+    const spacing = compressed ? ' Breaks between regular seasons are compressed.' : gaps.length ? ' Gray bands mark breaks between regular seasons.' : '';
+    const title = hpEscape(teams.map(t => t.name).join(' vs. ') + ' Elo, ' + style + '.' + spacing + ' Use the date slider for values.');
+    chart.innerHTML = `<svg viewBox="0 0 ${width} ${height}" role="img" aria-label="${title}">${grid.join('')}${paths}<g id="hp-tracker"></g></svg>`;
+
+    // Keep the selected date while changing the display or resizing.
+    const key = [hp('hp-period').value, hp('hp-measure').value, ...teams.map(t => t.abbrev)].join('|');
+    const previous = hpState.plotKey === key ? dates.indexOf(hpState.plotDay) : -1;
+    hpState.plotKey = key;
+    slider.max = dates.length - 1;
+    slider.value = previous === -1 ? slider.max : previous;
+    function inspect() {
+        const index = Number(slider.value), day = dates[index], stamp = stamps[index];
+        hpState.plotDay = day;
+        const dots = [`<path d="M${x(stamp)},${top} V${bottom}" class="hp-guide" stroke-dasharray="3 4"/>`];
+        const readings = series.map(games => {
+            const p = games.findLast(g => g.time <= stamp);
+            return p && stamp - p.time <= 30 * 86400000 ? p : null;
+        });
+        const spoken = [];
+        hp('hp-readout').innerHTML = readings.map((p, i) => {
             const team = hpEscape(teams[i].name);
-            if (game) dots.push(`<circle cx="${x(game[0])}" cy="${y(game[1])}" r="4.5" fill="${colors[i]}" stroke="#fff" stroke-width="1.5"/>`);
-            return `<div><strong>${team} · ${game ? hpFormat(game[1], 1) : 'No game'}</strong>
-                <span>${game ? hpDate(game[0]) + ' vs. ' + hpEscape(game[3]) + (game[2] ? ' · ' + game[2] + ' rated' : '') : 'No recent observation'}</span></div>`;
+            const value = p ? hpFormat(p.value, 1) : 'No game';
+            const date = p ? hpDate(p.day) + ' vs. ' + hpEscape(p.opponent) + (p.count ? ' · ' + p.count + ' rated' : '') : 'No recent observation';
+            const detail = p && average ? `<span>${p.games}-game average · Game Elo ${hpFormat(p.rating, 1)}</span>` : '';
+            if (p) dots.push(mark(p, i));
+            spoken.push(`${teams[i].name} ${value}`);
+            return `<div><strong>${team} · ${value}</strong>${detail}<span>${date}</span></div>`;
         }).join('');
         hp('hp-tracker').innerHTML = dots.join('');
         let gap = '';
         if (readings.every(Boolean)) {
-            const diff = readings[0][1] - readings[1][1];
+            const diff = readings[0].value - readings[1].value;
             gap = Math.abs(diff) < .05 ? ' · Level' : ` · ${teams[diff > 0 ? 0 : 1].abbrev} leads by ${hpFormat(Math.abs(diff), 1)} Elo`;
         }
         const label = 'Latest games through ' + hpDate(day) + gap;
         hp('hp-reading').textContent = label;
-        slider.setAttribute('aria-valuetext', label);
+        slider.setAttribute('aria-valuetext', [label, style, ...spoken].join('. '));
     }
     function point(event) {
         const tx = event.clientX - chart.getBoundingClientRect().left;
-        const time = from + span * (tx - left) / (right - left);
-        let index = stamps.findIndex(stamp => stamp >= time);
-        if (index < 0) index = stamps.length - 1;
-        if (index > 0 && time - stamps[index-1] < stamps[index] - time) index--;
+        const index = nearest(tx);
         if (slider.value !== String(index)) {
             slider.value = index;
             inspect();

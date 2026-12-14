@@ -19,19 +19,47 @@ const dashboardState = {
     modelMatchups: []
 };
 
-const dashboardColors = {
-    ink: '#0b2142',
-    muted: '#52647e',
-    line: '#dfe5eb',
-    teal: '#1362e8',
-    coral: '#103d8b',
-    violet: '#bf2947',
-    gold: '#b77813',
-    tealSoft: 'rgba(19, 98, 232, 0.18)',
-    coralSoft: 'rgba(16, 61, 139, 0.18)',
-    violetSoft: 'rgba(191, 41, 71, 0.18)',
-    goldSoft: 'rgba(183, 120, 19, 0.18)'
+const dashboardPalettes = {
+    light: {
+        ink: '#102744', muted: '#384b62', line: '#c6d4e5', grid: '#dce4ee', paper: '#ffffff',
+        teal: '#1656c7', coral: '#0c3371', violet: '#b3274b', gold: '#ac6505',
+        tealSoft: 'rgba(22,86,199,.14)', violetSoft: 'rgba(179,39,75,.14)'
+    },
+    dark: {
+        ink: '#f4f8ff', muted: '#d4e1f1', line: '#566982', grid: '#38495d', paper: '#132036',
+        teal: '#80baff', coral: '#56dfcb', violet: '#ff98ab', gold: '#fac467',
+        tealSoft: 'rgba(128,186,255,.18)', violetSoft: 'rgba(255,152,171,.15)'
+    }
 };
+let dashboardColors = dashboardPalettes.light;
+
+// Canvas cannot respond to CSS variables after drawing. Rebuild only the
+// visible view on a theme change. Inactive views refresh on their next visit.
+function bindChartTheme() {
+    const media = window.matchMedia?.('(prefers-color-scheme: dark)');
+    const root = document.documentElement;
+    function readTheme() {
+        const theme = root?.dataset?.theme;
+        return dashboardPalettes[theme] || (media?.matches ? dashboardPalettes.dark : dashboardPalettes.light);
+    }
+    function refresh() {
+        const palette = readTheme();
+        if (dashboardColors === palette) return;
+        dashboardColors = palette;
+        Chart.defaults.color = palette.muted;
+        Chart.defaults.borderColor = palette.grid;
+        dashboardState.renderedViews.clear();
+        renderView(dashboardState.currentView);
+    }
+    dashboardColors = readTheme();
+    Chart.defaults.color = dashboardColors.muted;
+    Chart.defaults.borderColor = dashboardColors.grid;
+    Chart.defaults.font.size = 14;
+    media?.addEventListener?.('change', refresh);
+    if (root && typeof MutationObserver !== 'undefined') {
+        new MutationObserver(refresh).observe(root, { attributes: true, attributeFilter: ['data-theme'] });
+    }
+}
 
 const modelCatalog = [
     { key: 'ensemble_score', title: 'Calibrated model', type: 'Published forecast', primary: true,
@@ -145,39 +173,55 @@ function recordText(fighter) {
     return `${fighter.wins}-${fighter.losses}${fighter.draws ? `-${fighter.draws}` : ''}`;
 }
 
+// Keep the full label for tooltips. Shorten just the axis on a narrow canvas.
+function fighterAxisLabel(value) {
+    const label = this.getLabelForValue(value);
+    const width = Math.max(84, this.chart.width * .49);
+    const short = text => {
+        if (this.ctx.measureText(text).width <= width) return text;
+        let n = text.length;
+        while (n > 1 && this.ctx.measureText(text.slice(0, n) + '…').width > width) n--;
+        return text.slice(0, n) + '…';
+    };
+    if (label.includes(' vs ') && this.ctx.measureText(label).width > width) {
+        const [name, opponent] = label.split(' vs ');
+        return [short(name), short('vs ' + opponent)];
+    }
+    return short(label);
+}
+
 function chartOptions(overrides = {}) {
+    const { legend, tooltip } = overrides.plugins || {};
     return {
         responsive: true,
         maintainAspectRatio: false,
         animation: false,
         interaction: { intersect: false, mode: 'nearest' },
+        ...overrides,
         plugins: {
+            ...overrides.plugins,
             legend: {
+                ...legend,
                 labels: {
-                    color: dashboardColors.muted,
+                    color: dashboardColors.ink,
                     usePointStyle: true,
-                    boxWidth: 8,
-                    font: { size: 11, weight: 600 }
+                    boxWidth: 10,
+                    padding: 16,
+                    font: { size: 14, weight: 600 },
+                    ...legend?.labels
                 }
             },
             tooltip: {
                 backgroundColor: dashboardColors.ink,
-                titleFont: { weight: 800 },
-                padding: 10,
-                cornerRadius: 5
+                titleColor: dashboardColors.paper,
+                bodyColor: dashboardColors.paper,
+                titleFont: { size: 14, weight: 700 },
+                bodyFont: { size: 14 },
+                padding: 12,
+                cornerRadius: 7,
+                ...tooltip
             }
-        },
-        scales: {
-            x: {
-                grid: { color: 'rgba(102, 113, 125, 0.12)' },
-                ticks: { color: dashboardColors.muted, font: { size: 10 } }
-            },
-            y: {
-                grid: { color: 'rgba(102, 113, 125, 0.12)' },
-                ticks: { color: dashboardColors.muted, font: { size: 10 } }
-            }
-        },
-        ...overrides
+        }
     };
 }
 
@@ -433,8 +477,8 @@ function renderOverviewCharts() {
             indexAxis: 'y',
             plugins: { legend: { display: false } },
             scales: {
-                x: { min: 0, beginAtZero: true, grid: { color: 'rgba(102,113,125,.12)' }, ticks: { color: dashboardColors.muted } },
-                y: { grid: { display: false }, ticks: { color: dashboardColors.ink, font: { size: 10, weight: 650 } } }
+                x: { min: 0, beginAtZero: true, grid: { color: dashboardColors.grid }, ticks: { color: dashboardColors.muted } },
+                y: { grid: { display: false }, ticks: { color: dashboardColors.ink, font: { size: 13, weight: 600 }, callback: fighterAxisLabel, autoSkip: false } }
             }
         })
     });
@@ -451,7 +495,7 @@ function renderOverviewCharts() {
                 borderRadius: 3
             }]
         },
-        options: chartOptions({ plugins: { legend: { display: false } }, scales: { y: { min: 0, beginAtZero: true, grid: { color: 'rgba(102,113,125,.12)' }, ticks: { color: dashboardColors.muted } } } })
+        options: chartOptions({ plugins: { legend: { display: false } }, scales: { y: { min: 0, beginAtZero: true, grid: { color: dashboardColors.grid }, ticks: { color: dashboardColors.muted } } } })
     });
 
     const experienceBuckets = [
@@ -468,7 +512,7 @@ function renderOverviewCharts() {
             datasets: [{
                 data: experienceBuckets.map(bucket => fighters.filter(bucket[1]).length),
                 backgroundColor: [dashboardColors.coral, dashboardColors.gold, dashboardColors.teal, dashboardColors.violet, dashboardColors.ink],
-                borderColor: '#ffffff',
+                borderColor: dashboardColors.paper,
                 borderWidth: 3
             }]
         },
@@ -640,8 +684,8 @@ function renderLeaderboardCharts(rows) {
             indexAxis: 'y',
             plugins: { legend: { display: false } },
             scales: {
-                x: { min: 0, beginAtZero: true, grid: { color: 'rgba(102,113,125,.12)' }, ticks: { color: dashboardColors.muted } },
-                y: { grid: { display: false }, ticks: { color: dashboardColors.ink, font: { size: 9 } } }
+                x: { min: 0, beginAtZero: true, grid: { color: dashboardColors.grid }, ticks: { color: dashboardColors.muted } },
+                y: { grid: { display: false }, ticks: { color: dashboardColors.ink, font: { size: 13, weight: 550 }, callback: fighterAxisLabel, autoSkip: false } }
             }
         })
     });
@@ -653,7 +697,7 @@ function renderLeaderboardCharts(rows) {
             labels: distribution.labels,
             datasets: [{ label: 'Fighters', data: distribution.counts, backgroundColor: dashboardColors.violet, borderRadius: 3 }]
         },
-        options: chartOptions({ plugins: { legend: { display: false } }, scales: { y: { min: 0, beginAtZero: true, grid: { color: 'rgba(102,113,125,.12)' }, ticks: { color: dashboardColors.muted } } } })
+        options: chartOptions({ plugins: { legend: { display: false } }, scales: { y: { min: 0, beginAtZero: true, grid: { color: dashboardColors.grid }, ticks: { color: dashboardColors.muted } } } })
     });
 }
 
@@ -916,37 +960,83 @@ function radarValues(fighter) {
     return [ratingScore, fighter.winPct, fighter.finishPct, experience, recentForm, activity];
 }
 
+// Use calendar boundaries on the time axis. The precise day is available
+// on each point, including very short spans and single-date careers.
+function careerTicks(scale) {
+    const first = new Date(scale.min);
+    const last = new Date(scale.max);
+    const years = last.getUTCFullYear() - first.getUTCFullYear();
+    const start = first.getUTCFullYear() * 12 + first.getUTCMonth();
+    const months = years * 12 + last.getUTCMonth() - first.getUTCMonth();
+    const unit = months >= 36 ? 12 : 1;
+    const capacity = Math.max(2, Math.min(10, Math.floor(scale.width / (unit === 12 ? 72 : 104))));
+    const step = Math.max(1, Math.ceil(months / (unit * capacity))) * unit;
+    const ticks = [];
+    for (let i = Math.ceil(start / unit) * unit; i <= start + months; i += step) {
+        const value = Date.UTC(Math.floor(i / 12), i % 12, 1);
+        if (value >= scale.min && value <= scale.max) ticks.push({ value });
+    }
+    scale.ticks = ticks.length >= 2 ? ticks : [{ value: scale.min }, { value: scale.max }];
+}
+
 function renderMatchupCharts(fighterOne, fighterTwo, modelResult, selectedScore) {
-    // One point per recorded date. Horizontal distance represents elapsed time.
-    // Hold the previous rating until the new result, including multi-bout dates.
+    // The curve only joins observed end-of-day values. Monotone interpolation
+    // prevents a decorative bend from creating a new high or low between bouts.
     const historyData = fighter => [...new Map(fighter.history)]
         .map(([day, rating]) => ({ x: Date.parse(day), y: rating }))
         .sort((a, b) => a.x - b.x);
+    const series = [fighterOne, fighterTwo].map(historyData);
+    const times = series.flat().map(p => p.x);
+    const start = Math.min(...times), end = Math.max(...times);
+    const years = (end - start) / (365.25 * 86400000);
     const dateLabel = x => formatDate(new Date(x).toISOString().slice(0, 10));
+    const axisLabel = new Intl.DateTimeFormat('en-US', {
+        timeZone: 'UTC', year: years >= 3 ? 'numeric' : '2-digit',
+        month: years < 3 ? 'short' : undefined, day: years < .2 ? 'numeric' : undefined
+    });
     createChart('matchup-history', 'matchup-history-chart', {
         type: 'line',
         data: {
             datasets: [fighterOne, fighterTwo].map((fighter, i) => ({
                 label: fighter.name,
-                data: historyData(fighter),
+                data: series[i],
                 borderColor: i ? dashboardColors.violet : dashboardColors.teal,
-                backgroundColor: i ? dashboardColors.violetSoft : dashboardColors.tealSoft,
-                pointRadius: 2.5,
-                pointHoverRadius: 5,
-                borderWidth: 2.5,
-                stepped: 'before'
+                backgroundColor: i ? dashboardColors.violet : dashboardColors.teal,
+                pointStyle: i ? 'rectRot' : 'circle',
+                pointRadius: ctx => ctx.chart.width < 470 ? 2 : 3.2,
+                pointBorderWidth: 1.2,
+                pointBorderColor: dashboardColors.paper,
+                pointHoverRadius: 6,
+                pointHoverBorderWidth: 2,
+                pointHoverBorderColor: dashboardColors.paper,
+                pointHitRadius: 8,
+                borderWidth: 3,
+                borderCapStyle: 'round',
+                borderJoinStyle: 'round',
+                cubicInterpolationMode: 'monotone'
             }))
         },
         options: chartOptions({
+            layout: { padding: { right: 8, top: 3 } },
             plugins: { tooltip: { callbacks: {
                 title: rows => dateLabel(rows[0].parsed.x),
                 label: row => `${row.dataset.label} · ${formatNumber(row.parsed.y, 1)} Elo`
             }}},
             scales: {
-                x: { type: 'linear', bounds: 'data', grid: { display: false },
-                    ticks: { color: dashboardColors.muted, maxTicksLimit: 5, maxRotation: 0,
-                        callback: x => dateLabel(x) } },
-                y: { grid: { color: 'rgba(102,113,125,.12)' }, ticks: { color: dashboardColors.muted } }
+                x: {
+                    type: 'linear', bounds: 'data', grid: { display: false },
+                    ...(start === end ? {
+                        min: start - 86400000, max: start + 86400000,
+                        afterBuildTicks: scale => { scale.ticks = [{ value: start }]; }
+                    } : { afterBuildTicks: careerTicks }),
+                    ticks: { color: dashboardColors.muted, maxRotation: 0, padding: 9,
+                        callback: value => axisLabel.format(value) }
+                },
+                y: {
+                    grace: '8%', border: { display: false },
+                    grid: { color: dashboardColors.grid, drawTicks: false },
+                    ticks: { color: dashboardColors.muted, maxTicksLimit: 6, padding: 10 }
+                }
             }
         })
     });
@@ -978,9 +1068,9 @@ function renderMatchupCharts(fighterOne, fighterTwo, modelResult, selectedScore)
                     min: 0,
                     max: 100,
                     ticks: { display: false },
-                    grid: { color: 'rgba(102,113,125,.18)' },
-                    angleLines: { color: 'rgba(102,113,125,.18)' },
-                    pointLabels: { color: dashboardColors.muted, font: { size: 10, weight: 650 } }
+                    grid: { color: dashboardColors.grid },
+                    angleLines: { color: dashboardColors.grid },
+                    pointLabels: { color: dashboardColors.muted, font: { size: 13, weight: 600 } }
                 }
             }
         })
@@ -1008,7 +1098,7 @@ function renderMatchupCharts(fighterOne, fighterTwo, modelResult, selectedScore)
             plugins: { legend: { display: false }, tooltip: { callbacks: { label: context => formatPercent(context.raw, 1) } } },
             scales: {
                 x: { min: 0, max: 100, ticks: { color: dashboardColors.muted, callback: value => `${value}%` } },
-                y: { grid: { display: false }, ticks: { color: dashboardColors.ink, font: { size: 9 } } }
+                y: { grid: { display: false }, ticks: { color: dashboardColors.ink, font: { size: 13, weight: 550 }, callback: fighterAxisLabel, autoSkip: false } }
             }
         })
     });
@@ -1279,7 +1369,7 @@ function renderCardEdgeChart(rows) {
             },
             scales: {
                 x: { min: 50, max: 100, ticks: { color: dashboardColors.muted, callback: value => `${value}%` } },
-                y: { grid: { display: false }, ticks: { color: dashboardColors.ink, font: { size: 9 } } }
+                y: { grid: { display: false }, ticks: { color: dashboardColors.ink, font: { size: 13, weight: 550 }, callback: fighterAxisLabel, autoSkip: false } }
             }
         })
     });
@@ -1361,7 +1451,7 @@ function renderFightDetail(fight, row = null) {
             },
             scales: {
                 x: { min: 0, max: 100, ticks: { color: dashboardColors.muted, callback: value => `${value}%` } },
-                y: { grid: { display: false }, ticks: { color: dashboardColors.ink, font: { size: 9 } } }
+                y: { grid: { display: false }, ticks: { color: dashboardColors.ink, font: { size: 13, weight: 550 }, callback: fighterAxisLabel, autoSkip: false } }
             }
         })
     });
@@ -1491,7 +1581,7 @@ function renderModelScoreLab() {
             plugins: { legend: { display: false }, tooltip: { callbacks: { label: context => formatPercent(context.raw, 1) } } },
             scales: {
                 x: { min: 0, max: 100, ticks: { color: dashboardColors.muted, callback: value => `${value}%` } },
-                y: { grid: { display: false }, ticks: { color: dashboardColors.ink, font: { size: 9 } } }
+                y: { grid: { display: false }, ticks: { color: dashboardColors.ink, font: { size: 13, weight: 550 }, callback: fighterAxisLabel, autoSkip: false } }
             }
         })
     });
@@ -1770,7 +1860,7 @@ async function initializeDashboard() {
         element('model-focus-filter').innerHTML = '<option value="all">All models</option>' + options;
 
         Chart.defaults.font.family = 'ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif';
-        Chart.defaults.color = dashboardColors.muted;
+        bindChartTheme();
 
         populateOrganizationControls();
         renderOverview();

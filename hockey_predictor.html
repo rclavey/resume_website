@@ -5,8 +5,9 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Hockey Predictor | Lavey Lab</title>
     <meta name="description" content="NHL statistical forecasts with dated official inputs, transparent chronological evaluation, upcoming games and reproducible playoff simulations. Historical multi-league research is labeled separately.">
-    <link rel="stylesheet" href="css/styles.css?v=20261214">
-    <link rel="stylesheet" href="css/hockey-predictor.css?v=20261214">
+    <link rel="stylesheet" href="css/styles.css?v=20261214e">
+    <link rel="stylesheet" href="css/hockey-predictor.css?v=20261214f">
+    <link rel="icon" type="image/png" href="images/lavey-lab.png">
 </head>
 <body>
     <header></header>
@@ -162,10 +163,15 @@
             <article id="history" class="hp-card hp-history">
                 <header><div><p class="hp-kicker">Game by game</p><h3>Elo through time</h3></div>
                     <label>Measure<select id="hp-measure"><option value="roster">Collective lineup Elo</option><option value="team">Team results Elo</option></select></label>
-                    <label>Period<select id="hp-period"><option value="all">All seasons</option></select></label>
+                    <label>Period<select id="hp-period"><option value="recent">Last 3 seasons</option><option value="all">All seasons</option></select></label>
+                    <label>Line<select id="hp-line"><option value="trend">10-game average</option><option value="games">Every game</option></select></label>
                 </header>
                 <p id="hp-history-note" role="status"></p>
                 <div id="hp-plot" hidden>
+                    <div class="hp-offseason-controls" id="hp-offseason-controls" hidden>
+                        <span id="hp-offseason-key">Between regular seasons</span>
+                        <label><input id="hp-compress" type="checkbox" aria-controls="hp-chart" aria-describedby="hp-offseason-key">Compress offseason</label>
+                    </div>
                     <div id="hp-readout"></div>
                     <div id="hp-chart"></div>
                     <label>Inspect games by date<input id="hp-cursor" type="range" min="0" max="1" value="1"></label>
@@ -178,6 +184,7 @@
             <header class="hp-section-heading hp-simulation-heading">
                 <div><p class="hp-kicker">Regular season through championship</p><h2 id="hp-simulation-heading">2026–27 Monte Carlo Projection</h2></div>
             </header>
+            <p><a href="cup_history.html">See who the model picked in 108 past NHL seasons →</a></p>
             <div id="hp-season-controls"></div>
             <div class="hp-run-control" id="hp-run-control">
                 <p id="hp-run-note"></p>
@@ -223,6 +230,7 @@
                 <div><p class="hp-kicker">Transparent evaluation</p><h2 id="hp-model-heading">Model Quality &amp; Coverage</h2></div>
                 <p>Rolling, pre-game backtests</p>
             </header>
+            <p><a href="cup_history.html">Explore Stanley Cup backtests by season →</a></p>
             <section class="hp-model-explainer" id="hp-method-explainer">
                 <article><span>Combined Elo</span><strong>Transfer-aware</strong><p>One identity and rating follows a player or club between organizations, enabling meaningful cross-league comparisons.</p></article>
                 <article><span>League-only Elo</span><strong>Competition-isolated</strong><p>Ratings reset within each organization, reducing cross-league assumptions and creating a clean league-specific baseline.</p></article>
@@ -244,8 +252,8 @@
         </section>
     </main>
     <footer><p>&copy; 2026 Richard Lavey. All rights reserved.</p></footer>
-    <script src="js/includeHeader.js?v=20261214"></script>
+    <script src="js/includeHeader.js?v=20261214e"></script>
     <script src="js/hockeyPredictor.js?v=20261214"></script>
-    <script src="js/hockeyLab.js?v=20261214"></script>
+    <script src="js/hockeyLab.js?v=20261214f"></script>
 </body>
 </html>

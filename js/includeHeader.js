@@ -1,5 +1,37 @@
+// The effective scheme is also read by the chart renderers.
+const siteAppearance = (() => {
+    const key = 'lavey.site.theme';
+    const system = window.matchMedia?.('(prefers-color-scheme: dark)');
+    let choice = 'system';
+    const valid = value => ['light', 'dark'].includes(value) ? value : 'system';
+    try { choice = valid(localStorage.getItem(key)); } catch { /* Private windows may block storage. */ }
+    function apply() {
+        if (!document.documentElement?.dataset) return;
+        document.documentElement.dataset.theme = choice === 'system' ? (system?.matches ? 'dark' : 'light') : choice;
+        const select = document.getElementById('site-theme');
+        if (select) select.value = choice;
+    }
+    apply();
+    system?.addEventListener?.('change', () => { if (choice === 'system') apply(); });
+    window.addEventListener?.('storage', event => {
+        if (event.key === key || event.key === null) { choice = valid(event.newValue); apply(); }
+    });
+    window.addEventListener?.('pageshow', apply);
+    return function connect() {
+        const select = document.getElementById('site-theme');
+        if (!select || select.dataset.ready) return;
+        select.dataset.ready = 'true';
+        apply();
+        select.addEventListener('change', () => {
+            choice = valid(select.value);
+            apply();
+            try { localStorage.setItem(key, choice); } catch { /* The in-page setting still works. */ }
+        });
+    };
+})();
+
 function includeHeader() {
-    fetch('header.html?v=20261214', { cache: 'no-cache' })
+    fetch('header.html?v=20261214b', { cache: 'no-cache' })
         .then(response => {
             if (!response.ok) {
                 throw new Error(`Header request failed: ${response.status}`);
@@ -8,6 +40,7 @@ function includeHeader() {
         })
         .then(data => {
             document.querySelector('header').innerHTML = data;
+            siteAppearance();
             initializeNavigation();
             initializeAccessibility();
         })
@@ -21,9 +54,14 @@ function initializeNavigation() {
     const toggle = document.querySelector('.nav-toggle');
 
     const lab = document.querySelector('.lab-nav');
+    // Product pages keep their original URLs and privacy anchors.
+    const appDetail = document.getElementById('privacy-policy');
     document.querySelectorAll('.nav-menu a[href]').forEach(link => {
         const linkPage = link.getAttribute('href').split('/').pop();
-        if (linkPage === currentPage && (currentPage !== 'lavey_lab.html' || lab?.contains(link))) {
+        if (linkPage === 'ios_apps.html' && (appDetail || currentPage === 'apps.html')) {
+            link.classList.add('active');
+            link.setAttribute('aria-current', appDetail ? 'location' : 'page');
+        } else if (linkPage === currentPage && (currentPage !== 'lavey_lab.html' || lab?.contains(link))) {
             if (lab?.contains(link)) lab.classList.add('in-lab');
             link.classList.add('active');
             link.setAttribute('aria-current', 'page');

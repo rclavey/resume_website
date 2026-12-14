@@ -1,3 +1,4 @@
+/* Appearance-aware surfaces and readable type. */
 .gallery-main {
     width: 100%;
     max-width: none;
@@ -45,7 +46,7 @@
 .gallery-intro > div > p {
     margin: 0 0 10px !important;
     color: #62d6c8;
-    font-size: 0.72rem;
+    font-size: 0.875rem;
     font-weight: 850;
     text-transform: uppercase;
 }
@@ -90,7 +91,7 @@
 #gallery-count {
     padding-bottom: 5px;
     color: var(--muted);
-    font-size: 0.75rem;
+    font-size: 0.875rem;
     font-weight: 800;
 }
 
@@ -106,7 +107,7 @@
     gap: 3px;
     border: 1px solid var(--line);
     border-radius: var(--radius);
-    background: rgba(255, 255, 255, 0.94);
+    background: var(--paper);
     box-shadow: 0 12px 32px rgba(17, 19, 21, 0.09);
     overflow-x: auto;
     scrollbar-width: none;
@@ -126,19 +127,19 @@
     color: var(--muted);
     background: transparent;
     font: inherit;
-    font-size: 0.7rem;
+    font-size: 0.875rem;
     font-weight: 800;
     cursor: pointer;
 }
 
 .gallery-filter:hover {
     color: var(--ink);
-    background: #eef3f2;
+    background: var(--surface);
 }
 
 .gallery-filter.is-active {
     color: #ffffff;
-    background: var(--ink);
+    background: var(--hero);
 }
 
 .gallery-grid {
@@ -217,7 +218,7 @@
 
 .gallery-item-meta span {
     color: rgba(255, 255, 255, 0.72);
-    font-size: 0.62rem;
+    font-size: 0.875rem;
     font-weight: 850;
     text-transform: uppercase;
 }
@@ -239,7 +240,7 @@
     border-radius: 50%;
     color: #ffffff;
     background: rgba(17, 19, 21, 0.55);
-    font-size: 0.8rem;
+    font-size: 0.9375rem;
     backdrop-filter: blur(8px);
 }
 
@@ -296,7 +297,7 @@
 
 .gallery-lightbox-caption span {
     color: rgba(255, 255, 255, 0.58);
-    font-size: 0.68rem;
+    font-size: 0.875rem;
     font-weight: 800;
     text-transform: uppercase;
 }
@@ -446,7 +447,7 @@ body.gallery-viewer-open {
     }
 
     .gallery-item-meta strong {
-        font-size: 0.78rem;
+        font-size: 0.875rem;
     }
 
     .gallery-lightbox-shell {

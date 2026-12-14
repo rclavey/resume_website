@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>Stanley Cup backtests | Lavey Lab</title>
+    <meta name="description" content="See who Elo would have picked in every NHL season, from the first league championship to the 2026 Stanley Cup. Compare favorites, champions and chance.">
+    <link rel="canonical" href="https://rclavey.github.io/resume_website/cup_history.html">
+    <link rel="stylesheet" href="css/styles.css?v=20261214e">
+    <link rel="stylesheet" href="css/cup-history.css?v=20261214e">
+    <script defer src="js/includeHeader.js?v=20261214e"></script>
+    <script defer src="js/cupHistory.js?v=20261214e"></script>
+    <link rel="icon" type="image/png" href="images/lavey-lab.png">
+</head>
+<body>
+<header></header>
+<main class="cup" id="main-content" tabindex="-1">
+    <section class="cup-head">
+        <p><a href="lavey_lab.html">Lavey Lab</a> &nbsp;/&nbsp; <a href="hockey_predictor.html">NHL predictor</a></p>
+        <h1>Could Elo pick the Cup winner?</h1>
+        <p>Replay 108 NHL seasons. Choose when to make the pick, then see which favorites actually won.</p>
+    </section>
+    <p id="cup-loading" role="status">Loading season results…</p>
+    <section id="cup-body" hidden aria-label="Stanley Cup history">
+        <div class="cup-tools">
+            <label>How to make the pick
+                <select id="cup-method">
+                    <option value="mid">Highest Elo at 40% of the season</option>
+                    <option value="end">Highest Elo entering the playoffs</option>
+                    <option value="bracket">Playoff bracket favorite</option>
+                    <option value="roll">Simulate from 40% of the season</option>
+                </select>
+            </label>
+            <label>Seasons
+                <select id="cup-era">
+                    <option value="Cup">All NHL-only Cups · 1927 to 2026</option>
+                    <option value="original">Original Six · 1943 to 1967</option>
+                    <option value="expansion">Expansion · 1968 to 1979</option>
+                    <option value="merger">Since the merger · 1980 to 2026</option>
+                    <option value="modern">Shootout era · 2006 to 2026</option>
+                    <option value="ten">Last ten · 2017 to 2026</option>
+                    <option value="NHL">Early NHL titles · 1918 to 1926</option>
+                </select>
+            </label>
+            <button type="button" id="cup-export">Download CSV</button>
+        </div>
+        <section class="cup-board" aria-label="Results">
+            <h2 id="cup-heading">Stanley Cup results</h2>
+            <div class="cup-stats" aria-live="polite" aria-atomic="true">
+                <div>Correct picks<strong id="cup-score"></strong></div>
+                <div>Hit rate<strong id="cup-rate"></strong></div>
+                <div>Expected by chance<strong id="cup-chance"></strong></div>
+            </div>
+            <p id="cup-summary"></p>
+            <div class="cup-legend"><strong>Season by season</strong><span>✓ Correct</span><span>× Miss</span><span id="cup-tied" hidden>≈ Shared lead</span></div>
+            <div id="cup-grid" aria-label="Choose a championship year to see the pick"></div>
+            <p id="cup-detail" aria-live="polite"></p>
+        </section>
+        <section class="cup-table-area">
+            <div class="cup-wrap">
+                <h2>Every pick in this sample</h2>
+                <label>Show <select id="cup-filter"><option value="all">All results</option><option value="wins">Correct picks</option><option value="losses">Misses</option></select></label>
+            </div>
+            <p id="cup-note"></p>
+            <div class="cup-scroll" role="region" tabindex="0" aria-label="Historical picks and champions">
+                <table>
+                    <thead><tr><th scope="col">Year</th><th scope="col">Favorite</th><th scope="col" id="cup-value">Elo</th><th scope="col">Champion</th><th scope="col" id="cup-rank">Champion rank</th><th scope="col">Result</th></tr></thead>
+                    <tbody id="cup-table"></tbody>
+                </table>
+            </div>
+        </section>
+    </section>
+    <section class="cup-notes">
+        <h2>How to read the results</h2>
+        <p>The year is the spring the championship was decided. Pick a highlighted year to see the cutoff date and how the winner ranked at that point.</p>
+        <details open><summary>Why the era changes the answer</summary>
+            <p>In the six-team league, a blind pick before the season ended had a 1 in 6 chance. Today it is 1 in 32. For each season, the chance baseline gives every eligible team the same shot and adds those probabilities across seasons.</p>
+            <p>In 1918 to 1926 the NHL winner could face another league for the Cup. Those nine tests use the NHL title. The Cup went unawarded in 1919. Ottawa took both halves in 1920, so there was no NHL playoff to predict. The entire 2004–05 season was canceled.</p>
+        </details>
+        <details><summary>Ratings, playoff formats and limits</summary>
+            <p>Each team starts at 1,000. A game changes its rating by 18 times the gap between the result and the predicted win chance. A tie counts as half a win. Home ice adds 32 points unless the venue is marked neutral. Each offseason removes 20% of the gap from 1,000. Ratings update only after each game day.</p>
+            <p>The early pick uses all clubs through the first day at or above 40% of games played. The playoff pick uses qualifiers with ratings frozen before postseason play. The bracket accounts for opponents, series lengths and seeding. Historical home ice, some neutral venues, aggregate-goal series and special formats require estimates.</p>
+            <p>The rolling simulation starts with the shootout era. It plays 5,000 remaining schedules per season, updating Elo after each simulated day. Actual pairings and dates stand in for the schedule available at the time. The shortened 2020 season and its restart rules are shown separately. These are retrospective tests of fixed rules. The samples overlap.</p>
+        </details>
+        <details><summary>Data and sources</summary>
+            <p>The archive covers 65,242 regular-season entries. Two forfeits in the first season do not change Elo. Some early dates and venue labels differ across archives. The historical rebuild starts in 1917, so it can differ slightly from ratings on the live predictor.</p>
+            <p><a href="https://www.nhl.com/news/topic/nhl-awards/nhl-stanley-cup-champions-winners-complete-list-287705398">NHL champions</a> · <a href="https://github.com/zachzc3/nhl-cross-era-sim/tree/706f46b8a723844de63fe243b1c77ff4c0c02e37">Game archive</a> · <a href="https://github.com/cran/NHLData">Independent NHLData results</a> · <a href="data/nhl-era-replay.json">Annual results</a> · <a href="data/nhl-rolling-history.json">Simulation results</a></p>
+        </details>
+    </section>
+</main>
+<footer><p>© 2026 Richard Lavey</p></footer>
+</body>
+</html>
