@@ -3,38 +3,39 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>UFC Fight Analysis | Richard Lavey</title>
+    <title>UFC Fight Predictor | Lavey Lab</title>
+    <link rel="canonical" href="https://rclavey.github.io/resume_website/elo_project.html">
     <meta name="description" content="UFC fighter histories, upcoming fight forecasts, Elo comparisons, and a chronological evaluation of a statistical prediction model, with source coverage and forecast eligibility explained.">
-    <link rel="stylesheet" href="css/styles.css?v=20260817-ada2">
-    <link rel="stylesheet" href="css/ufc-dashboard.css?v=20260817-ada2">
+    <link rel="stylesheet" href="css/styles.css?v=20261214">
+    <link rel="stylesheet" href="css/ufc-dashboard.css?v=20261214">
 </head>
 <body>
     <header></header>
     <main id="main-content" class="ufc-dashboard" tabindex="-1">
         <section class="ufc-masthead" aria-labelledby="ufc-title">
             <div>
-                <p class="dashboard-eyebrow">UFC · chronological validation</p>
-                <h1 id="ufc-title">UFC Fight Analysis</h1>
-                <p class="dashboard-intro">Compare fighters, inspect upcoming UFC matchups, and audit a chronological prediction model. Detailed forecasts use recorded pre-fight statistics; archived cross-promotion rankings remain exploratory.</p>
+                <p class="dashboard-eyebrow"><a href="lavey_lab.html">Lavey Lab</a> &nbsp;/&nbsp; Mixed martial arts</p>
+                <h1 id="ufc-title">UFC Fight Predictor</h1>
+                <p class="dashboard-intro">Compare two fighters, check a fight card or see how often the model picked the winner in past UFC bouts.</p>
             </div>
             <dl class="snapshot-meta">
                 <div>
-                    <dt>Data generated</dt>
+                    <dt>Snapshot built</dt>
                     <dd id="snapshot-generated">Loading</dd>
                 </div>
                 <div>
-                    <dt>Latest recorded fight</dt>
+                    <dt>Last UFC result</dt>
                     <dd id="snapshot-latest">Loading</dd>
                 </div>
             </dl>
         </section>
 
         <aside class="analytics-disclaimer" role="note">
-            <strong>Data and evaluation</strong>
+            <strong id="snapshot-status">Data coverage</strong>
             <span id="model-data-status">Loading the model version and source coverage.</span>
         </aside>
 
-        <section class="promotion-command" aria-label="Promotion controls">
+        <section class="promotion-command" aria-label="Promotion controls" hidden>
             <label>
                 <span>Promotion</span>
                 <select id="organization-select" aria-label="Select an MMA promotion"></select>
@@ -56,63 +57,54 @@
 
         <div id="dashboard-loading" class="dashboard-loading" role="status" aria-live="polite">Loading UFC analytics...</div>
 
-        <section id="overview-panel" class="dashboard-panel" role="tabpanel" data-dashboard-panel="overview">
+        <section id="overview-panel" class="dashboard-panel" role="tabpanel" data-dashboard-panel="overview" hidden>
             <div class="panel-heading">
                 <div>
-                    <p class="dashboard-eyebrow">Rating landscape</p>
-                    <h2>Snapshot Overview</h2>
+                    <p class="dashboard-eyebrow">The numbers behind the picks</p>
+                    <h2>UFC overview</h2>
                 </div>
             </div>
 
             <div class="metric-strip" aria-label="Dataset summary">
                 <article>
-                    <span>Rated fighters</span>
-                    <strong id="metric-fighters">-</strong>
-                    <small>Association within this dataset</small>
+                    <span>Rated fighters</span><strong id="metric-fighters">-</strong>
+                    <small>All recorded UFC appearances</small>
                 </article>
                 <article>
-                    <span>Recorded UFC bouts</span>
-                    <strong id="metric-established">-</strong>
-                    <small>Completed bouts in the source history</small>
+                    <span>Completed bouts</span><strong id="metric-established">-</strong>
+                    <small>Across the UFC archive</small>
                 </article>
                 <article>
-                    <span>Promotions</span>
-                    <strong id="metric-cards">-</strong>
-                    <small>Active UFC analysis scope</small>
+                    <span>Backtest accuracy</span><strong id="metric-accuracy">-</strong>
+                    <small id="metric-sample">On later bouts with a forecast</small>
                 </article>
                 <article>
-                    <span>Upcoming predictions</span>
-                    <strong id="metric-predictions">-</strong>
-                    <small>Across generated fight cards</small>
-                </article>
-                <article>
-                    <span>Fighter history profiles</span>
-                    <strong id="metric-insufficient">-</strong>
-                    <small>Forecast eligibility is checked per matchup</small>
+                    <span>Upcoming picks</span><strong id="metric-predictions">-</strong>
+                    <small id="metric-cards">From the published schedule</small>
                 </article>
             </div>
 
-            <section class="ensemble-overview" aria-label="Ensemble model overview">
-                <div><span>Forecast availability</span><strong>Best available model</strong><small>Eligible detailed model or Elo; unresolved matchups withheld</small></div>
-                <div><span>Detailed stats</span><strong>Calibrated model</strong><small>42 historical inputs; selected logistic model with Elo and tree comparisons</small></div>
-                <button type="button" data-dashboard-view="models">Explore model</button>
+            <section class="ensemble-overview" aria-label="Explore UFC predictions">
+                <div><span>Head to head</span><strong>How would two fighters match up?</strong><small>Compare win chances, recent form and Elo over time.</small></div>
+                <button type="button" data-dashboard-view="matchup">Compare fighters →</button>
+                <button type="button" data-dashboard-view="cards">See fight cards →</button>
             </section>
 
             <div class="overview-chart-grid">
                 <article class="chart-frame chart-frame-wide">
                     <header>
                         <div>
-                            <p class="chart-kicker">Leaderboard</p>
-                            <h3>Highest Current Ratings</h3>
+                            <p class="chart-kicker">UFC appearance within 730 days of the last result, including retirees</p>
+                            <h3>Highest Elo among recent fighters</h3>
                         </div>
                     </header>
-                    <div class="chart-canvas chart-canvas-tall"><canvas id="top-ratings-chart" aria-label="Top current MMA Elo ratings"></canvas></div>
+                    <div class="chart-canvas chart-canvas-tall"><canvas id="top-ratings-chart" aria-label="Top Elo ratings among UFC fighters who appeared in the past 730 days"></canvas></div>
                 </article>
                 <article class="chart-frame">
                     <header>
                         <div>
                             <p class="chart-kicker">Distribution</p>
-                            <h3>Current Elo Range</h3>
+                            <h3>Latest Elo across all careers</h3>
                         </div>
                     </header>
                     <div class="chart-canvas"><canvas id="rating-distribution-chart" aria-label="Distribution of MMA Elo ratings"></canvas></div>
@@ -121,7 +113,7 @@
                     <header>
                         <div>
                             <p class="chart-kicker">Experience</p>
-                            <h3>Fighter Sample Depth</h3>
+                            <h3>Bouts per fighter</h3>
                         </div>
                     </header>
                     <div class="chart-canvas"><canvas id="experience-chart" aria-label="Fighters grouped by recorded UFC bout count"></canvas></div>
@@ -132,7 +124,7 @@
         <section id="leaderboard-panel" class="dashboard-panel" role="tabpanel" data-dashboard-panel="leaderboard" hidden>
             <div class="panel-heading">
                 <div>
-                    <p class="dashboard-eyebrow">All fighters</p>
+                    <p class="dashboard-eyebrow">Activity measured from the latest recorded result</p>
                     <h2>Fighter Leaderboard</h2>
                 </div>
                 <p id="leaderboard-count" class="panel-count">- fighters</p>
@@ -144,7 +136,7 @@
                     <input id="fighter-search" type="search" placeholder="Search by name" autocomplete="off">
                 </label>
                 <label>
-                    <span>Weight class</span>
+                    <span>Last recorded division</span>
                     <select id="weight-class-filter"><option value="all">All divisions</option></select>
                 </label>
                 <label>
@@ -152,7 +144,7 @@
                     <select id="activity-filter">
                         <option value="all">All history</option>
                         <option value="1">Within 1 year</option>
-                        <option value="2">Within 2 years</option>
+                        <option value="2" selected>Last 730 days</option>
                         <option value="5">Within 5 years</option>
                     </select>
                 </label>
@@ -177,7 +169,7 @@
                     <select id="leaderboard-sort">
                         <option value="rating-desc">Rating: high to low</option>
                         <option value="rating-asc">Rating: low to high</option>
-                        <option value="fights-desc">Most MMA fights</option>
+                        <option value="fights-desc">Most recorded UFC bouts</option>
                         <option value="win-desc">Highest win rate</option>
                         <option value="trend-desc">Strongest recent trend</option>
                         <option value="recent-desc">Most recent fight</option>
@@ -244,14 +236,14 @@
         <section id="matchup-panel" class="dashboard-panel" role="tabpanel" data-dashboard-panel="matchup" hidden>
             <div class="panel-heading">
                 <div>
-                    <p class="dashboard-eyebrow">Hypothetical matchup</p>
+                    <p class="dashboard-eyebrow">UFC ratings and forecasts</p>
                     <h2>Matchup Lab</h2>
                 </div>
             </div>
 
             <div id="matchup-controls" class="matchup-controls">
                 <div class="matchup-side">
-                    <label><span>Fighter A promotion</span><select id="matchup-organization-one"></select></label>
+                    <label hidden><span>Fighter A promotion</span><select id="matchup-organization-one"></select></label>
                     <div class="fighter-search-picker">
                         <label for="matchup-fighter-one"><span>Fighter A</span></label>
                         <input id="matchup-fighter-one" type="search" role="combobox" aria-autocomplete="list" aria-controls="fighter-results-one" aria-expanded="false" autocomplete="off" placeholder="Search selected promotion">
@@ -260,7 +252,7 @@
                 </div>
                 <button id="swap-matchup" class="icon-button swap-button" type="button" title="Swap fighters" aria-label="Swap fighters">&#8644;</button>
                 <div class="matchup-side">
-                    <label><span>Fighter B promotion</span><select id="matchup-organization-two"></select></label>
+                    <label hidden><span>Fighter B promotion</span><select id="matchup-organization-two"></select></label>
                     <div class="fighter-search-picker">
                         <label for="matchup-fighter-two"><span>Fighter B</span></label>
                         <input id="matchup-fighter-two" type="search" role="combobox" aria-autocomplete="list" aria-controls="fighter-results-two" aria-expanded="false" autocomplete="off" placeholder="Search selected promotion">
@@ -272,7 +264,7 @@
 
             <div class="matchup-model-toolbar">
                 <label>
-                    <span>Projection score</span>
+                    <span>Model</span>
                     <select id="matchup-score-model">
                         <option value="best_available_score">Best available</option>
                         <option value="ensemble_score">Calibrated selected model</option>
@@ -281,14 +273,14 @@
                         <option value="gradient_boost_score">Gradient boost</option>
                     </select>
                 </label>
-                <div><span>Active scenario</span><strong id="matchup-scenario">Calculating</strong></div>
+                <div><span>Inputs</span><strong id="matchup-scenario">Calculating</strong></div>
                 <div><span>Available scores</span><strong id="matchup-score-count">-</strong></div>
             </div>
 
             <section class="matchup-projection" aria-labelledby="projection-heading">
                 <header>
                     <div>
-                        <p id="projection-kicker" class="chart-kicker">Ensemble projection</p>
+                        <p id="projection-kicker" class="chart-kicker">Model projection</p>
                         <h3 id="projection-heading">Projected win probability</h3>
                     </div>
                     <span id="matchup-reliability" class="reliability-badge">-</span>
@@ -297,15 +289,21 @@
                     <strong id="probability-name-one">Fighter A</strong>
                     <strong id="probability-name-two">Fighter B</strong>
                 </div>
-                <div class="probability-track" aria-label="Projected win probability">
-                    <div id="probability-bar-one" class="probability-one"><span id="probability-one">50%</span></div>
-                    <div id="probability-bar-two" class="probability-two"><span id="probability-two">50%</span></div>
+                <div class="probability-figures">
+                    <span id="probability-one"></span><span id="probability-two"></span>
                 </div>
-                <div class="fair-odds-strip" aria-label="Fair matchup betting odds">
-                    <div><span id="ufc-odds-name-one">Fighter A</span><strong id="ufc-odds-one">-</strong><small>Fair odds without sportsbook margin</small></div>
-                    <div><span id="ufc-odds-name-two">Fighter B</span><strong id="ufc-odds-two">-</strong><small>Fair odds without sportsbook margin</small></div>
+                <div class="probability-track" aria-hidden="true">
+                    <div id="probability-bar-one" class="probability-one"></div>
+                    <div id="probability-bar-two" class="probability-two"></div>
                 </div>
-                <div id="matchup-probability-ranges" class="probability-ranges" aria-label="Projected probability uncertainty and fair odds"></div>
+                <details id="matchup-prices">
+                    <summary>View fair odds</summary>
+                    <div class="fair-odds-strip" aria-label="Fair matchup betting odds">
+                        <div><span id="ufc-odds-name-one">Fighter A</span><strong id="ufc-odds-one">-</strong><small>Fair odds without sportsbook margin</small></div>
+                        <div><span id="ufc-odds-name-two">Fighter B</span><strong id="ufc-odds-two">-</strong><small>Fair odds without sportsbook margin</small></div>
+                    </div>
+                </details>
+                <div id="matchup-unavailable" class="model-unavailable" role="status" hidden></div>
                 <div class="projection-meta">
                     <span id="matchup-elo-gap">0 Elo difference</span>
                     <span id="matchup-confidence">Select a matchup to view model availability.</span>
@@ -338,12 +336,14 @@
         <section id="cards-panel" class="dashboard-panel" role="tabpanel" data-dashboard-panel="cards" hidden>
             <div class="panel-heading card-panel-heading">
                 <div>
-                    <p class="dashboard-eyebrow">Custom upcoming slate</p>
-                    <h2>Upcoming Fight Explorer</h2>
+                    <p class="dashboard-eyebrow">Published UFC schedule</p>
+                    <h2>Fight cards</h2>
                 </div>
                 <p id="fight-results-count" class="panel-count" aria-live="polite">- fights</p>
             </div>
 
+            <p class="ufc-empty" id="fight-empty" hidden>No scheduled fights are included in this snapshot. Try a <a href="#matchup">hypothetical matchup</a> or browse the <a href="#leaderboard">fighter rankings</a>.</p>
+            <p class="ufc-schedule-note">Fight cards can change. Listings with no start time leave the upcoming view at midnight Eastern on the event date. Use “All published cards” to see the full snapshot.</p>
             <form id="fight-card-filters" class="fight-card-toolbar">
                 <label>
                     <span>Organizer</span>
@@ -356,8 +356,8 @@
                 <label>
                     <span>Timing</span>
                     <select id="fight-timing-filter">
-                        <option value="upcoming">Upcoming only</option>
-                        <option value="all">All generated cards</option>
+                        <option value="upcoming">Not yet started</option>
+                        <option value="all">All published cards, including past dates</option>
                     </select>
                 </label>
                 <label>
@@ -424,6 +424,7 @@
                     <p class="chart-kicker">Selected fight</p>
                     <h3 id="fight-detail-title">Select a ranked fight</h3>
                     <div id="fight-detail-probabilities"></div>
+                    <button class="compare-card-fight" id="compare-card-fight" type="button">Compare these fighters →</button>
                     <dl id="fight-detail-stats" class="fight-detail-stats"></dl>
                     <div class="chart-canvas chart-canvas-compact"><canvas id="fight-signals-chart" aria-label="Selected fight model signals"></canvas></div>
                     <p>Model comparison scores share inputs and are correlated; they are not independent votes.</p>
@@ -463,8 +464,8 @@
             <div class="model-pipeline" aria-label="Prediction pipeline">
                 <article><span>01</span><strong>Unify fight history</strong><p>Deduplicate results from multiple sources and preserve fighter identity across source records.</p></article>
                 <article><span>02</span><strong>Update UFC Elo</strong><p>Update UFC ratings after completed results using fixed K = 32 and a 1,000 starting rating. Results on the same date update after all pre-fight features are saved.</p></article>
-                <article><span>03</span><strong>Check model eligibility</strong><p>Require three complete prior bouts for each fighter. Missing recent telemetry keeps the detailed model unavailable; no unknown result becomes a loss.</p></article>
-                <article><span>04</span><strong>Predict the matchup</strong><p>Compare regularized logistic and shallow trees, select a blend on validation data, calibrate separately, and evaluate the frozen model on later bouts.</p></article>
+                <article><span>03</span><strong>Check model eligibility</strong><p>Require three complete prior bouts for each fighter. If the most recent fight lacks stats, the detailed model sits out. An unknown result never counts as a loss.</p></article>
+                <article><span>04</span><strong>Predict the matchup</strong><p>Compare logistic regression and shallow trees, select the mix and calibrate the probabilities on separate samples. Test the frozen version on later bouts.</p></article>
             </div>
 
             <section class="scenario-section" aria-labelledby="scenario-heading">
@@ -472,10 +473,10 @@
                 <div id="scenario-cards" class="scenario-cards"></div>
             </section>
 
-            <section class="model-score-lab" aria-labelledby="score-lab-heading">
+            <section class="model-score-lab" hidden aria-labelledby="score-lab-heading">
                 <div class="model-score-controls">
                     <div><p class="dashboard-eyebrow">Generated output</p><h3 id="score-lab-heading">Score Breakdown</h3></div>
-                    <label><span>Generated matchup</span><select id="model-matchup-select"></select></label>
+                    <label><span>Scheduled matchup</span><select id="model-matchup-select"></select></label>
                 </div>
                 <div class="model-score-layout">
                     <article class="chart-frame">
@@ -501,7 +502,7 @@
             <div class="panel-heading">
                 <div>
                     <p class="dashboard-eyebrow">Model notes</p>
-                    <h2>Methodology & Calibration</h2>
+                    <h2>How the model works</h2>
                 </div>
             </div>
 
@@ -516,7 +517,7 @@
                 </article>
                 <article>
                     <h3>Fair implied odds</h3>
-                    <p>Fair odds are a mathematical conversion of model probability, without a sportsbook margin. A single-fight confidence interval is not claimed. Calibration intervals below describe observed holdout groups, not certainty about an individual fight. Model comparisons share inputs and are correlated; agreement is not independent evidence.</p>
+                    <p>Fair odds are a mathematical conversion of model probability, without a sportsbook margin. A single-fight confidence interval is not claimed. Model comparisons share inputs and are correlated; agreement is not independent evidence.</p>
                 </article>
                 <article>
                     <h3>Fight-card model</h3>
@@ -528,7 +529,8 @@
                 </article>
                 <article>
                     <h3>Sources and archived work</h3>
-                    <p>The evaluated model uses the pinned <a href="https://github.com/rclavey/ufc" target="_blank" rel="noopener noreferrer">UFCStats archive</a> and separately attributed <a href="https://www.espn.com/mma/" target="_blank" rel="noopener noreferrer">ESPN</a> completed-bout supplements. Source hashes, field coverage, model weights, split dates and software versions are recorded in the downloadable evaluation. <a href="data/ufc-dashboard-archive.json">Download the original broad MMA snapshot from November 2, 2026</a>; it is excluded from the active forecasting model.</p>
+                    <p id="archive-recovery" hidden></p>
+                    <p>The evaluated model uses the pinned <a href="https://github.com/rclavey/ufc" target="_blank" rel="noopener noreferrer">UFCStats archive</a> and <a href="data/ufc-espn-supplement.json">supplemental results and schedules</a>. For UFC 335, the supplement pairs official outcomes with ESPN fixture IDs and Cage Nightly statistics. See <a href="#models">Model Explorer</a> for the dates, historical results and the scope of each comparison.</p>
                 </article>
             </div>
 
@@ -557,12 +559,12 @@
 
             <div class="methodology-analytics">
                 <article class="chart-frame">
-                    <header><div><p class="chart-kicker">Historical calibration</p><h3>Held-Out Probability Calibration</h3></div></header>
+                    <header><div><p class="chart-kicker" id="study-chart-kicker">Historical calibration</p><h3 id="study-chart-title">Held-Out Probability Calibration</h3></div></header>
                     <div class="chart-canvas"><canvas id="elo-calibration-chart" aria-label="Held-out forecast probability and observed fighter win rate"></canvas></div>
                 </article>
                 <div class="data-table-wrap calibration-table-wrap">
-                    <table class="analytics-table" aria-label="Held-out calibration table">
-                        <thead><tr><th scope="col">Forecast bin</th><th scope="col">Fights</th><th scope="col">Win rate</th><th scope="col">Observed-rate 95% interval</th></tr></thead>
+                    <table class="analytics-table" id="study-table" aria-label="Held-out calibration table">
+                        <thead id="study-head"><tr><th scope="col">Forecast bin</th><th scope="col">Fights</th><th scope="col">Win rate</th><th scope="col">Observed-rate 95% interval</th></tr></thead>
                         <tbody id="elo-calibration-body"></tbody>
                     </table>
                 </div>
@@ -570,14 +572,14 @@
 
             <aside class="analytics-disclaimer methodology-disclaimer" role="note">
                 <strong>Not betting advice</strong>
-                <span>2025-onward results were excluded from model selection and calibration. Injuries, weight cuts, late replacements and judging uncertainty can change outcomes. No verified market-odds comparison or betting-profit claim is available.</span>
+                <span>The historical test kept 2025 and later results out of model selection and calibration. The forward model may use these fights after the test. Injuries, weight cuts, late replacements and judging uncertainty can change outcomes. No verified market-odds comparison or betting-profit claim is available.</span>
             </aside>
         </section>
     </main>
     <footer><p>&copy; 2024 Richard Lavey</p></footer>
-    <script src="js/includeHeader.js?v=20260817-ada3"></script>
+    <script src="js/includeHeader.js?v=20261214"></script>
     <script src="js/vendor/chart.umd.min.js?v=4.5.1"></script>
-    <script src="js/ufcModel.js?v=20261130-audit1"></script>
-    <script src="js/ufcDashboard.js?v=20261130-audit2"></script>
+    <script src="js/ufcModel.js?v=20261214"></script>
+    <script src="js/ufcDashboard.js?v=20261214c"></script>
 </body>
 </html>

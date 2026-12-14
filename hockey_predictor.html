@@ -3,19 +3,19 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Hockey Predictor | Richard Lavey</title>
+    <title>Hockey Predictor | Lavey Lab</title>
     <meta name="description" content="NHL statistical forecasts with dated official inputs, transparent chronological evaluation, upcoming games and reproducible playoff simulations. Historical multi-league research is labeled separately.">
-    <link rel="stylesheet" href="css/styles.css?v=20260817-ada2">
-    <link rel="stylesheet" href="css/hockey-predictor.css?v=20260817-ada3">
+    <link rel="stylesheet" href="css/styles.css?v=20261214">
+    <link rel="stylesheet" href="css/hockey-predictor.css?v=20261214">
 </head>
 <body>
     <header></header>
     <main id="main-content" class="hp-app" tabindex="-1">
         <section class="hp-hero" aria-labelledby="hp-title">
             <div class="hp-hero-copy">
-                <p class="hp-kicker">NHL team benchmark · official schedule · research archives</p>
+                <p class="hp-kicker"><a href="lavey_lab.html">Lavey Lab</a> &nbsp; / &nbsp; Hockey</p>
                 <h1 id="hp-title">Hockey Predictor</h1>
-                <p>Explore a current NHL team-results benchmark, upcoming game probabilities and reproducible season simulations. Player Elo and other leagues remain dated research archives with their limits visible.</p>
+                <p>Compare two lineups, test an injury or follow the race for the Stanley Cup.</p>
             </div>
             <dl class="hp-meta">
                 <div><dt>Model snapshot</dt><dd id="hp-generated">Loading</dd></div>
@@ -26,7 +26,7 @@
 
         <aside class="hp-notice" role="note">
             <strong id="hp-status-title">Transparent model scope.</strong>
-            <span id="hp-freshness-note">NHL predictions use team results. Current player quality, injuries and starting goalies are not modeled. Data dates and evaluation results are shown below.</span>
+            <span id="hp-freshness-note">The published forecast uses team results. Player changes are optional what-if scenarios.</span>
         </aside>
 
         <section class="hp-context" aria-label="Predictor controls">
@@ -53,11 +53,11 @@
             <button type="button" role="tab" aria-selected="false" data-hp-view="model">Model Quality</button>
         </nav>
 
-        <div id="hp-loading" class="hp-loading" role="status" aria-live="polite">Loading all-league ratings and simulations…</div>
+        <div id="hp-loading" class="hp-loading" role="status" aria-live="polite">Loading ratings and simulations…</div>
 
         <section class="hp-panel" data-hp-panel="dashboard" role="tabpanel" aria-labelledby="hp-overview-heading" hidden>
             <header class="hp-section-heading">
-                <div><p class="hp-kicker">League command center</p><h2 id="hp-overview-heading">NHL forecast</h2></div>
+                <div><p class="hp-kicker">Team results</p><h2 id="hp-overview-heading">NHL forecast</h2></div>
                 <div id="hp-data-tier" class="hp-tier"></div>
             </header>
             <div class="hp-metrics">
@@ -73,7 +73,7 @@
                     <span id="hp-regular-winner-odds">—</span>
                 </article>
                 <article class="hp-winner">
-                    <p>Playoff champion favorite</p>
+                    <p>Championship favorite</p>
                     <strong id="hp-playoff-winner">—</strong>
                     <span id="hp-playoff-winner-odds">—</span>
                 </article>
@@ -83,6 +83,15 @@
                     <span id="hp-simulation-basis">—</span>
                 </article>
             </section>
+            <article class="hp-card hp-table-card" id="hp-upcoming-card">
+                <header><div><p class="hp-kicker">Schedule</p><h3>Upcoming NHL Games</h3></div><span id="hp-upcoming-period"></span></header>
+                <div class="hp-fixtures">
+                    <label>Team<select id="hp-upcoming-team"></select></label>
+                    <label>Period<select id="hp-upcoming-month"></select></label>
+                    <p>Home ice is included unless the venue is neutral. Later games use the same ratings as the dated snapshot. Test a missing player in any matchup.</p>
+                </div>
+                <div class="hp-table-wrap"><table><thead><tr><th>Start (Eastern)</th><th>Matchup</th><th>Home win</th><th>Favorite</th><th>Model chance</th><th>Scenario</th></tr></thead><tbody id="hp-upcoming-table"></tbody></table></div>
+            </article>
             <div class="hp-grid hp-overview-grid">
                 <article class="hp-card hp-span-7">
                     <header><div><p class="hp-kicker">Power index</p><h3>Team Elo Ratings</h3></div><span id="hp-rating-range">—</span></header>
@@ -97,30 +106,45 @@
                 <header><div><p class="hp-kicker">At a glance</p><h3>League Power Ranking</h3></div><button type="button" class="hp-text-button" data-hp-view="simulation">View full simulation →</button></header>
                 <div class="hp-table-wrap"><table><thead><tr><th>Rank</th><th>Team</th><th>Elo</th><th>Avg. points</th><th>Regular title</th><th>Playoff title</th></tr></thead><tbody id="hp-overview-table"></tbody></table></div>
             </article>
-            <article class="hp-card hp-table-card" id="hp-upcoming-card">
-                <header><div><p class="hp-kicker">Published before game time</p><h3>Upcoming NHL Games</h3></div><span id="hp-upcoming-period"></span></header>
-                <p>Team-results probabilities include home ice. Check the source date before using a forecast; lineup and goalie news can change the matchup.</p>
-                <div class="hp-table-wrap"><table><thead><tr><th>Start (Eastern)</th><th>Matchup</th><th>Home win</th><th>Favorite</th><th>Model chance</th></tr></thead><tbody id="hp-upcoming-table"></tbody></table></div>
-            </article>
+
         </section>
 
         <section class="hp-panel" data-hp-panel="matchup" role="tabpanel" aria-labelledby="hp-matchup-heading" hidden>
             <header class="hp-section-heading">
-                <div><p class="hp-kicker">Same league or cross-league</p><h2 id="hp-matchup-heading">Matchup Lab</h2></div>
-                <p>Choose each club independently</p>
+                <div><p class="hp-kicker">Single game</p><h2 id="hp-matchup-heading">Matchup Lab</h2></div>
+                <a class="hp-text-button" href="#history" id="hp-chart-jump">Compare Elo history ↓</a>
             </header>
-            <div class="hp-matchup-picker">
-                <article>
-                    <p class="hp-side-label">Team A</p>
-                    <label><span>League</span><select id="hp-league-a"></select></label>
-                    <label><span>Team</span><select id="hp-team-a"></select></label>
-                </article>
-                <button id="hp-swap" class="hp-swap" type="button" aria-label="Swap matchup teams" title="Swap teams">⇄</button>
-                <article>
-                    <p class="hp-side-label">Team B</p>
-                    <label><span>League</span><select id="hp-league-b"></select></label>
-                    <label><span>Team</span><select id="hp-team-b"></select></label>
-                </article>
+            <div id="hp-matchup-controls">
+                <div id="hp-scenario">
+                    <div class="hp-tools" id="hp-tools">
+                        <strong id="hp-horizon">What if a player misses this game?</strong>
+                        <button type="button" id="hp-mcdavid" disabled>Try McDavid out</button>
+                        <button type="button" id="hp-reset">Clear changes</button>
+                    </div>
+                    <div class="hp-matchup-picker">
+                    <article>
+                        <label>Team A<select id="hp-team-a"></select></label>
+                        <div class="hp-injury">
+                            <label>Player out<select id="hp-out-a"><option value="">No change</option></select></label>
+                            <label>Elo change<input type="number" id="hp-shift-a" min="-200" max="200" step="0.01" value="0"></label>
+                            <p id="hp-line-a"></p>
+                        </div>
+                    </article>
+                    <button id="hp-swap" class="hp-swap" type="button" aria-label="Swap matchup teams" title="Swap teams">⇄</button>
+                    <article>
+                        <label>Team B<select id="hp-team-b"></select></label>
+                        <div class="hp-injury">
+                            <label>Player out<select id="hp-out-b"><option value="">No change</option></select></label>
+                            <label>Elo change<input type="number" id="hp-shift-b" min="-200" max="200" step="0.01" value="0"></label>
+                            <p id="hp-line-b"></p>
+                        </div>
+                    </article>
+                    </div>
+                    <details id="hp-injury-method"><summary>How the player estimates work</summary>
+                        <p id="hp-impact-method"></p>
+                        <p>Enter your own Elo adjustment from −200 to +200. Negative values weaken the team. Use a combined change to represent several absences. A player substitution is an assumption, not a verified injury report or a measured causal effect.</p>
+                    </details>
+                </div>
             </div>
             <div class="hp-venue-control">
                 <label><span>Venue</span><select id="hp-venue"><option value="neutral">Neutral ice</option><option value="a">Team A home</option><option value="b">Team B home</option></select></label>
@@ -130,17 +154,38 @@
                 <div class="hp-matchup-names"><strong id="hp-name-a">Team A</strong><span>vs.</span><strong id="hp-name-b">Team B</strong></div>
                 <div class="hp-probability-track"><div id="hp-prob-a"><span>50%</span></div><div id="hp-prob-b"><span>50%</span></div></div>
                 <div class="hp-matchup-summary"><strong id="hp-matchup-pick">—</strong><span id="hp-matchup-probability">—</span></div>
+                <p id="hp-comparison" hidden></p>
                 <p id="hp-matchup-detail">Select two teams to calculate the matchup.</p>
             </section>
             <div id="hp-matchup-cards" class="hp-matchup-cards"></div>
+            <button id="hp-carry" class="hp-primary" type="button" data-hp-view="simulation">Use these changes for the rest of the season →</button>
+            <article id="history" class="hp-card hp-history">
+                <header><div><p class="hp-kicker">Game by game</p><h3>Elo through time</h3></div>
+                    <label>Measure<select id="hp-measure"><option value="roster">Collective lineup Elo</option><option value="team">Team results Elo</option></select></label>
+                    <label>Period<select id="hp-period"><option value="all">All seasons</option></select></label>
+                </header>
+                <p id="hp-history-note" role="status"></p>
+                <div id="hp-plot" hidden>
+                    <div id="hp-readout"></div>
+                    <div id="hp-chart"></div>
+                    <label>Inspect games by date<input id="hp-cursor" type="range" min="0" max="1" value="1"></label>
+                    <p id="hp-reading" aria-live="polite"></p>
+                </div>
+            </article>
         </section>
 
         <section class="hp-panel" data-hp-panel="simulation" role="tabpanel" aria-labelledby="hp-simulation-heading" hidden>
             <header class="hp-section-heading hp-simulation-heading">
                 <div><p class="hp-kicker">Regular season through championship</p><h2 id="hp-simulation-heading">2026–27 Monte Carlo Projection</h2></div>
-                <div class="hp-run-control"><label><span>Published runs</span><select id="hp-runs" disabled><option value="10000" selected>10,000</option></select></label><button id="hp-run-simulation" type="button" disabled>Deterministic published run</button></div>
             </header>
-            <p id="hp-simulation-status" class="hp-status" role="status" aria-live="polite">Showing the published 10,000-run model.</p>
+            <div id="hp-season-controls"></div>
+            <div class="hp-run-control" id="hp-run-control">
+                <p id="hp-run-note"></p>
+                <label>Season pairs<select id="hp-runs"><option value="2000">2,000</option><option value="10000">10,000</option><option value="20000" selected>20,000</option></select></label>
+                <button id="hp-run-simulation" type="button" disabled>Run season</button>
+            </div>
+            <section class="hp-card" id="hp-changes" hidden></section>
+            <p id="hp-simulation-status" class="hp-status" role="status" aria-live="polite">Loading published simulation…</p>
             <div class="hp-sim-winners">
                 <article><span>Projected regular-season winner</span><strong id="hp-sim-regular">—</strong><small id="hp-sim-regular-prob">—</small></article>
                 <article><span>Projected playoff champion</span><strong id="hp-sim-playoff">—</strong><small id="hp-sim-playoff-prob">—</small></article>
@@ -151,8 +196,8 @@
                 <article class="hp-card hp-span-5"><header><div><p class="hp-kicker">Postseason</p><h3>Championship Probability</h3></div></header><div id="hp-playoff-bars" class="hp-bars hp-tall-bars hp-probability-bars"></div></article>
             </div>
             <article class="hp-card hp-table-card">
-                <header><div><p class="hp-kicker">Every active club</p><h3>Full Simulation Table</h3></div><span id="hp-sim-table-label">10,000 runs</span></header>
-                <div class="hp-table-wrap"><table><thead><tr><th>Rank</th><th>Team</th><th>Elo</th><th>Avg. W</th><th>Avg. Pts</th><th>Make playoffs</th><th>Win regular season</th><th>Win playoffs</th></tr></thead><tbody id="hp-simulation-table"></tbody></table></div>
+                <header><div><p class="hp-kicker">Every active club</p><h3>Full Simulation Table</h3></div><span id="hp-sim-table-label">Published runs</span></header>
+                <div class="hp-table-wrap"><table><thead><tr><th>Rank</th><th>Team</th><th>Elo</th><th>Avg. W</th><th>Avg. Pts</th><th>Make playoffs</th><th>Win regular season</th><th>Reach Final</th><th>Win playoffs</th></tr></thead><tbody id="hp-simulation-table"></tbody></table></div>
             </article>
             <aside class="hp-methodology" id="hp-simulation-method"></aside>
         </section>
@@ -188,6 +233,7 @@
                 <article><span id="hp-league-label">League-only accuracy</span><strong id="hp-league-accuracy">—</strong><small id="hp-league-loss">—</small></article>
                 <article><span id="hp-recommendation-label">Recommended for this league</span><strong id="hp-recommended-model">—</strong><small id="hp-recommendation-detail">—</small></article>
             </div>
+            <article class="hp-card hp-table-card" id="hp-cup-check" hidden></article>
             <article class="hp-card hp-table-card" id="hp-evaluation-details"></article>
             <article class="hp-card hp-table-card">
                 <header><div><p class="hp-kicker">All organizations</p><h3>League Model Comparison</h3></div><span>Click a row to open</span></header>
@@ -198,7 +244,8 @@
         </section>
     </main>
     <footer><p>&copy; 2026 Richard Lavey. All rights reserved.</p></footer>
-    <script src="js/includeHeader.js?v=20260817-ada3"></script>
-    <script src="js/hockeyPredictor.js?v=20261130-audited2"></script>
+    <script src="js/includeHeader.js?v=20261214"></script>
+    <script src="js/hockeyPredictor.js?v=20261214"></script>
+    <script src="js/hockeyLab.js?v=20261214"></script>
 </body>
 </html>

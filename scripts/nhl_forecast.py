@@ -14,7 +14,8 @@ import os
 import subprocess
 from collections import Counter, defaultdict
 from concurrent.futures import ThreadPoolExecutor
-from datetime import datetime, timezone
+from datetime import date, datetime, timezone
+from zoneinfo import ZoneInfo
 from itertools import groupby
 from pathlib import Path
 from typing import Any
@@ -44,7 +45,7 @@ def fetch_json(url: str) -> dict[str, Any]:
     if cache.exists():
         saved = json.loads(cache.read_text())
         age = (datetime.now(timezone.utc) - datetime.fromisoformat(saved["fetchedAt"])).total_seconds()
-        if age < 900:
+        if 0 <= age < 900:
             FETCHED_RESOURCES[url] = saved["fetchedAt"]
             return saved["payload"]
     response = subprocess.run(
@@ -92,6 +93,7 @@ def download_source(path: Path, first_season: int = 2016) -> dict[str, Any]:
     } for row in standings}
     urls = [standings_url, team_url]
     current_games: dict[int, dict[str, Any]] = {}
+    club_copies = defaultdict(set)
     def club_schedule(abbrev: str) -> tuple[str, dict[str, Any]]:
         url = f"https://api-web.nhle.com/v1/club-schedule-season/{abbrev}/{season}"
         return url, fetch_json(url)
@@ -101,10 +103,14 @@ def download_source(path: Path, first_season: int = 2016) -> dict[str, Any]:
             for game in payload["games"]:
                 if game.get("gameType") == 2:
                     normalized = normalize_schedule_game(game)
+                    club_copies[game["id"]].add(url.split("/")[-2])
                     existing = current_games.get(game["id"])
                     if existing and existing != normalized:
                         raise ValueError(f"Conflicting club schedule copies for game {game['id']}")
                     current_games[game["id"]] = normalized
+    for identifier, g in current_games.items():
+        if club_copies[identifier] != {g["home"], g["away"]}:
+            raise ValueError(f"Missing or unrelated club copy for game {identifier}")
     def history(year: int) -> tuple[str, list[dict[str, Any]]]:
         season_id = year * 10000 + year + 1
         url = ("https://api.nhle.com/stats/rest/en/game?limit=-1&cayenneExp="
@@ -130,7 +136,7 @@ def download_source(path: Path, first_season: int = 2016) -> dict[str, Any]:
         for url, games in pool.map(history, range(first_season, current_year)):
             urls.append(url)
             past.extend(games)
-    source = {"fetchedAt": min(FETCHED_RESOURCES[url] for url in urls),
+    source = {"historyStartYear": first_season, "fetchedAt": min(FETCHED_RESOURCES[url] for url in urls),
               "assembledAt": datetime.now(timezone.utc).isoformat(timespec="seconds"),
               "standingsDate": max(team["date"] for team in teams.values()), "season": season,
               "teams": teams, "schedule": sorted(current_games.values(), key=lambda g: (g["date"], g["id"])),
@@ -138,7 +144,15 @@ def download_source(path: Path, first_season: int = 2016) -> dict[str, Any]:
               "resourceFetchedAt": {url: FETCHED_RESOURCES[url] for url in urls}}
     validate_source(source)
     path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text(json.dumps(source, separators=(",", ":")), encoding="utf-8")
+    if path.exists():
+        old = json.loads(path.read_text())
+        if old["season"] > season or (old["season"] == season and
+                any(g["completed"] and not current_games.get(g["id"], {}).get("completed")
+                    for g in old["schedule"])):
+            raise ValueError("Refusing to overwrite completed games with an older snapshot")
+    snapshot = path.with_name(path.name + ".tmp")
+    snapshot.write_text(json.dumps(source, separators=(",", ":")), encoding="utf-8")
+    snapshot.replace(path)
     return source
 
 
@@ -175,11 +189,76 @@ def validate_source(source: dict[str, Any]) -> None:
     if len({game["id"] for game in games}) != len(games):
         raise ValueError("Duplicate official game IDs")
     teams = source["teams"]
+    season = source["season"]
+    if len(teams) != 32 or {t["date"] for t in teams.values()} != {source["standingsDate"]}:
+        raise ValueError("Expected a consistent dated snapshot for all 32 teams")
+    if not source["history"] or not source["schedule"]:
+        raise ValueError("Missing regular-season history or schedule")
+    if any(g["id"] // 1000000 != g["season"] // 10000 or g["id"] // 10000 % 100 != 2 for g in games):
+        raise ValueError("Every game ID must match the indicated regular season")
+    if any(g["season"] >= season or not g["completed"] for g in source["history"]):
+        raise ValueError("History must contain only completed earlier seasons")
+    if max(g["date"] for g in source["history"]) >= min(g["date"] for g in source["schedule"]):
+        raise ValueError("History overlaps the current season")
+    history_counts = Counter(g["season"] for g in source["history"])
+    if min(history_counts) // 10000 != source.get("historyStartYear", 2016):
+        raise ValueError("Incomplete previous NHL seasons at start of history")
+    history_slots = set()
+    for g in games:
+        year, following = divmod(g["season"], 10000)
+        day = date.fromisoformat(g["date"])
+        if following != year + 1 or not date(year, 7, 1) <= day < date(following, 7, 1):
+            raise ValueError("Game date falls outside its NHL season")
+        if g["home"] == g["away"]:
+            raise ValueError("An NHL team cannot play itself")
+        for club in (g["home"], g["away"]):
+            invalid = (club not in teams or (club == "VGK" and year < 2017)
+                       or (club == "SEA" and year < 2021) or (club == "UTA" and year < 2024))
+            if invalid and not (club == "ARI" and year < 2024):
+                raise ValueError("Unknown NHL team in source")
+            slot = (day, club)
+            if slot in history_slots:
+                raise ValueError("Duplicate team on same schedule date")
+            history_slots.add(slot)
+    for year in range(min(history_counts) // 10000, season // 10000):
+        season_id = year * 10000 + year + 1
+        expected = {2016: 1230, 2017: 1271, 2018: 1271, 2019: 1082, 2020: 868}.get(
+            year, 1312 if year < 2026 else 1344)
+        if history_counts[season_id] != expected:
+            raise ValueError(f"Incomplete previous NHL season {season_id}")
+    assembled_at = datetime.fromisoformat(source["assembledAt"].replace("Z", "+00:00"))
+    if assembled_at.tzinfo is None or assembled_at > datetime.now(timezone.utc):
+        raise ValueError("Invalid source assembly timestamp")
+    fetched_at = datetime.fromisoformat(source["fetchedAt"].replace("Z", "+00:00"))
+    if fetched_at.tzinfo is None or fetched_at > assembled_at:
+        raise ValueError("Source fetch timestamp must not follow assembly")
+    eastern = ZoneInfo("America/New_York")
+    for g in source["schedule"]:
+        start = datetime.fromisoformat(g["startTimeUTC"].replace("Z", "+00:00"))
+        if start.tzinfo is None or (g["completed"] and start >= assembled_at):
+            raise ValueError("A completed game must start before the source is assembled")
+        if start.astimezone(eastern).date().isoformat() != g["date"]:
+            raise ValueError("Scheduled NHL start and Eastern game date differ")
+        if g["completed"] != (g["state"] in {"OFF", "FINAL"}):
+            raise ValueError("Game state and completion flag disagree")
+        if g["season"] != season:
+            raise ValueError("Invalid season on current schedule")
+        if not g["completed"] and (g["date"] < source["standingsDate"] or any(
+                g.get(field) is not None for field in ("homeScore", "awayScore", "outcome"))):
+            raise ValueError("Unplayed game predates standings or contains a result")
+    for g in games:
+        if not g["completed"]:
+            continue
+        hs, aws = g["homeScore"], g["awayScore"]
+        if (not all(type(v) is int and v >= 0 for v in (hs, aws)) or hs == aws or
+                g["outcome"] not in {"REG", "OT", "SO"} or
+                (g["outcome"] != "REG" and abs(hs - aws) != 1)):
+            raise ValueError(f"Invalid final score or period for game {g['id']}")
     counts = Counter(team for game in source["schedule"] for team in (game["home"], game["away"]))
     if set(counts) != set(teams) or len(set(counts.values())) != 1:
         raise ValueError("Incomplete or unbalanced official regular-season schedule")
-    if source["season"] == 20262027 and set(counts.values()) != {84}:
-        raise ValueError("The official 2026–27 NHL season requires 84 games per team")
+    if set(counts.values()) != ({84} if season >= 20262027 else {82}):
+        raise ValueError("Unexpected games per team for this season")
     # Reconcile every standings field used for qualification, not just points.
     observed = empty_table(teams)
     for game in source["schedule"]:
@@ -358,50 +437,104 @@ def series_win_probability(a: str, b: str, ratings: dict[str, float], ranking: l
     return won
 
 
-def simulate(source: dict[str, Any], ratings: dict[str, float], runs: int = 10000, seed: int = SEED) -> dict[str, Any]:
-    """Simulate ONLY unplayed games from reconciled official standings."""
-    current = source["teams"]
-    completed = [g for g in source["schedule"] if g["completed"]]
-    remaining = [g for g in source["schedule"] if not g["completed"]]
-    names = sorted(current)
-    rng = np.random.default_rng(seed)
-    # Empirical outcomes/margins from the previous complete season, fixed for this release.
-    previous = (source["season"] // 10000 - 1) * 10000 + source["season"] // 10000
+def outcome_pools(source: dict[str, Any]) -> list[list[list[Any]]]:
+    """Pair finish and score, using only pregame Elo and previous-season results."""
+    previous = source["season"] - 10001
     training = [g for g in source["history"] if g["season"] == previous]
     if not training:
         raise ValueError("Prior complete season required for outcome sampling")
-    outcome_pool = np.array([g["outcome"] for g in training])
-    reg_scores = np.array([(max(g["homeScore"], g["awayScore"]), min(g["homeScore"], g["awayScore"])) for g in training if g["outcome"] == "REG"])
-    extra_scores = np.array([min(g["homeScore"], g["awayScore"]) for g in training if g["outcome"] != "REG"])
+    _, rows = sequential_elo([g for g in source["history"] if g["season"] <= previous])
+    forecasts = {r["id"]: r["home_probability"] for r in rows if r["season"] == previous}
+    pools = [[], [], []]
+    for g in training:
+        home, away = g["homeScore"], g["awayScore"]
+        p = forecasts[g["id"]]
+        chance = p if home > away else 1 - p
+        pools[0 if chance < .45 else 1 if chance < .55 else 2].append(
+            [max(home, away), min(home, away), g["outcome"]])
+    # Small synthetic fixtures may have empty buckets. Never use the current season.
+    return [pool or sum(pools, []) for pool in pools]
+
+
+def regular_seasons(current, ratings, remaining, pools, runs, rng):
+    """Advance all paths in parallel, using the same dated updates as the replay.
+
+    Keep per-game scores for the head-to-head rule, but build the game dicts
+    only for paths with a full tie through five standings criteria.
+    """
+    keys = ("gp", "points", "wins", "rw", "row", "gf", "ga")
+    standings = {name: {k: np.full(runs, current[name][k], dtype=np.int32) for k in keys}
+                 for name in current}
+    elo = {name: np.full(runs, ratings[name], dtype=float) for name in current}
+    finish = {"REG": 0, "OT": 1, "SO": 2}
+    scores = np.array([(w, l, finish[o]) for pool in pools for w, l, o in pool], dtype=np.int16)
+    sizes = np.array([len(pool) for pool in pools])
+    offsets = sizes.cumsum() - sizes
+    outcomes = []
+    for _, day in groupby(remaining, key=lambda g: g["date"]):
+        updates = []
+        for g in day:
+            h, a = g["home"], g["away"]
+            p = probability(elo[h], elo[a], g.get("neutral", False))
+            win = rng.random(runs) < p
+            chance = np.where(win, p, 1 - p)
+            bucket = np.searchsorted([.45, .55], chance, side="right")
+            sample = scores[offsets[bucket] + (rng.random(runs) * sizes[bucket]).astype(int)]
+            high, low, end = sample.T
+            hs, aws = np.where(win, high, low), np.where(win, low, high)
+            outcomes.append((g, hs, aws, end))
+            for team, won, gf, ga in ((h, win, hs, aws), (a, ~win, aws, hs)):
+                t = standings[team]
+                t["gp"] += 1
+                t["points"] += np.where(won, 2, end != 0)
+                t["wins"] += won
+                t["rw"] += won & (end == 0)
+                t["row"] += won & (end != 2)
+                t["gf"] += gf
+                t["ga"] += ga
+            updates.append((h, a, PARAMS["k"] * (win - p)))
+        for h, a, delta in updates:
+            elo[h] += delta
+            elo[a] -= delta
+    for i in range(runs):
+        table = {name: {**current[name], **{k: int(values[i]) for k, values in row.items()}}
+                 for name, row in standings.items()}
+        ties = Counter(tuple(t[k] for k in keys[:5]) for t in table.values())
+        tied = {name for name, t in table.items() if ties[tuple(t[k] for k in keys[:5])] > 1}
+        games = [{**g, "homeScore": int(hs[i]), "awayScore": int(aws[i]),
+                  "outcome": ("REG", "OT", "SO")[end[i]]}
+                 for g, hs, aws, end in outcomes if g["home"] in tied and g["away"] in tied] if tied else []
+        yield table, {n: float(e[i]) for n, e in elo.items()}, games
+
+
+def simulate(source: dict[str, Any], ratings: dict[str, float], runs: int = 10000, seed: int = SEED,
+             *, pools=None) -> dict[str, Any]:
+    """Simulate only unplayed games from reconciled standings; never mutate inputs."""
+    if type(runs) is not int or runs < 1:
+        raise ValueError("Simulation count must be a positive integer")
+    current = source["teams"]
+    completed = [g for g in source["schedule"] if g["completed"]]
+    remaining = sorted((g for g in source["schedule"] if not g["completed"]),
+                       key=lambda g: (g["date"], g["id"]))
+    names = sorted(current)
+    if any(not math.isfinite(ratings[n]) for n in names):
+        raise ValueError("Missing or nonfinite team rating")
+    rng = np.random.default_rng(seed)
+    previous = source["season"] - 10001
+    training = [g for g in source["history"] if g["season"] == previous]
+    pools = pools or outcome_pools(source)
     totals = {name: Counter() for name in names}
     representative = []
-    series_cache = {}
-    for run in range(runs):
-        table = {name: dict(team) for name, team in current.items()}
-        simulated = []
-        for source_game in remaining:
-            g = dict(source_game)
-            home_wins = rng.random() < probability(ratings[g["home"]], ratings[g["away"]], g.get("neutral", False))
-            g["outcome"] = str(rng.choice(outcome_pool))
-            if g["outcome"] == "REG":
-                win_score, lose_score = reg_scores[rng.integers(len(reg_scores))]
-            else:
-                lose_score = extra_scores[rng.integers(len(extra_scores))]
-                win_score = lose_score + 1
-            g["homeScore"], g["awayScore"] = (int(win_score), int(lose_score)) if home_wins else (int(lose_score), int(win_score))
-            apply_game(table, g)
-            simulated.append(g)
-        ranking = rank_teams(names, table, completed + simulated)
+    paths = regular_seasons(current, ratings, remaining, pools, runs, rng)
+    for run, (table, playoff_ratings, tied_games) in enumerate(paths):
+        ranking = rank_teams(names, table, completed + tied_games if tied_games else completed)
         totals[ranking[0]]["regular"] += 1
         if run == 0:
             representative = [{"teamA": a, "teamB": b, "conference": conference}
                               for conference in ("Eastern", "Western") for a, b in seed_conference(conference, table, ranking)]
         def winner(a: str, b: str, host: str | None = None) -> str:
-            host = host or (a if ranking.index(a) < ranking.index(b) else b)
-            key = (a, b, host)
-            if key not in series_cache:
-                series_cache[key] = series_win_probability(a, b, ratings, ranking, host)
-            return a if rng.random() < series_cache[key] else b
+            p = series_win_probability(a, b, playoff_ratings, ranking, host)
+            return a if rng.random() < p else b
         finalists = []
         for conference in ("Eastern", "Western"):
             pairs = seed_conference(conference, table, ranking)
@@ -439,6 +572,10 @@ def simulate(source: dict[str, Any], ratings: dict[str, float], runs: int = 1000
              "cupFinalProbability": totals[n]["cupFinal"] / runs} for n in names]
     regular = max(rows, key=lambda r: r["regularSeasonWinProbability"])
     champion = max(rows, key=lambda r: r["playoffWinProbability"])
+    expected = {"regular": 1, "playoff": 16, "roundTwo": 8, "conferenceFinal": 4, "cupFinal": 2, "champion": 1}
+    for key, count in expected.items():
+        if sum(t[key] for t in totals.values()) != count * runs:
+            raise ValueError(f"Simulation did not conserve round totals: {key}")
     return {"runs": runs, "seed": seed, "games": len(remaining), "completedGames": len(completed),
             "gamesPerTeam": len(source["schedule"]) * 2 // 32, "playoffTeams": 16, "bestOf": 7,
             "regularSeasonWinner": regular["name"], "regularSeasonWinnerProbability": regular["regularSeasonWinProbability"],
@@ -446,10 +583,11 @@ def simulate(source: dict[str, Any], ratings: dict[str, float], runs: int = 1000
             "teams": sorted(rows, key=lambda r: -r["averagePoints"]), "firstRunBracket": representative,
             "overtimeRate": sum(g["outcome"] != "REG" for g in training) / len(training),
             "shootoutRate": sum(g["outcome"] == "SO" for g in training) / len(training),
-            "outcomeTrainingSeason": previous,
+            "outcomeTrainingSeason": previous, "version": "rolling-elo-v2",
+            "pooledWinnerProbabilityCuts": [.45, .55], "poolSizes": list(map(len, pools)),
             "assumptions": ["Current official standings plus unplayed official regular-season schedule.",
-                "Fixed team ratings for future simulations; injuries, lineups and starting goalies are not modeled.",
-                "REG/OT/SO frequencies and conditional score margins are sampled from the previous complete NHL season, independent of matchup. Score samples only resolve standings tie-breaks; they are not goal forecasts.",
+                "Each path updates team Elo after each simulated regular-season date. Ratings then freeze for the bracket. No automatic injury or goalie adjustment.",
+                "Sample paired scores and REG/OT/SO from the prior season by the simulated winner’s pregame probability (below 45%, 45 to below 55%, 55% or more). Sampled scores serve standings only.",
                 "Top three per division plus two wildcards per conference; fixed division bracket; four best-of-seven rounds.",
                 "Home ice follows bracket seeding in the first two rounds, then regular-season ranking in the conference finals and Cup Final; series order is 2-2-1-1-1. Reusing regular-season home advantage is an explicit approximation.",
                 "Ties use GP, RW, ROW, wins, head-to-head with odd-game removal, goal difference and goals for; exact unresolved ties use team abbreviation.",
@@ -461,7 +599,7 @@ def build(source: dict[str, Any], runs: int = 10000) -> tuple[dict[str, Any], li
     history = source["history"] + [g for g in source["schedule"] if g["completed"]]
     ratings, predictions = sequential_elo(history)
     current_season = source["season"]
-    holdout_season = (current_season // 10000 - 1) * 10000 + current_season // 10000
+    holdout_season = current_season - 10001
     holdout = [r for r in predictions if r["season"] == holdout_season]
     current_rows = [r for r in predictions if r["season"] == current_season]
     evaluation = {"protocol": "Fixed-parameter chronological benchmark. Predict every game using prior dates only, then update ratings after the entire date. No parameter search or selection used these results.",
@@ -481,7 +619,8 @@ def build(source: dict[str, Any], runs: int = 10000) -> tuple[dict[str, Any], li
         if evaluation["probabilityEdgeDemonstrated"] else
         "The latest complete-season check does not improve both log loss and Brier over the historical home baseline. Treat these forecasts as experimental model outputs with no demonstrated probability advantage."
     )
-    simulation = simulate(source, ratings, runs)
+    pools = outcome_pools(source)
+    simulation = simulate(source, ratings, runs, pools=pools)
     latest = max(g["date"] for g in history)
     teams = [{**t, "combined_elo": ratings[a], "league_elo": ratings[a], "date": latest,
               "roster_players": 0, "roster_matched": 0, "roster_source": "Team-results benchmark; player ratings not estimated"}
@@ -489,7 +628,7 @@ def build(source: dict[str, Any], runs: int = 10000) -> tuple[dict[str, Any], li
     upcoming = [{**g, "homeName": source["teams"][g["home"]]["name"],
                  "awayName": source["teams"][g["away"]]["name"],
                  "homeProbability": probability(ratings[g["home"]], ratings[g["away"]], g.get("neutral", False)),
-                 "ratingInputsThrough": latest, "publishedAt": source["fetchedAt"], "modelVersion": MODEL_VERSION}
+                 "ratingInputsThrough": latest, "sourceFetchedAt": source["fetchedAt"], "modelVersion": MODEL_VERSION}
                 for g in source["schedule"] if not g["completed"]]
     digest = hashlib.sha256(json.dumps(source, sort_keys=True, separators=(",", ":")).encode()).hexdigest()
     league = {"name": "National Hockey League", "country": "United States / Canada",
@@ -502,7 +641,7 @@ def build(source: dict[str, Any], runs: int = 10000) -> tuple[dict[str, Any], li
               "metrics": {"combined": evaluation["holdout"], "league": evaluation["holdout"],
                           "recommended": "benchmark", "accuracy_delta_combined": 0, "log_loss_delta_combined": 0},
               "evaluation": evaluation, "parameters": PARAMS, "teams": teams, "players": [],
-              "upcoming": upcoming, "simulations": {"combined": simulation, "league": simulation},
+              "upcoming": upcoming, "outcomePools": pools, "simulations": {"combined": simulation, "league": simulation},
               "limitations": ["Independent team-results benchmark, separate from archived player/transfer Elo.",
                               "No current player quality, goalie confirmations, injury or betting-market inputs.",
                               "Historical neutral-site flags are unavailable in the season-summary endpoint. Scheduled neutral games receive no home adjustment.",

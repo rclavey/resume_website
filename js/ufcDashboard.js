@@ -1,8 +1,8 @@
-const UFC_CACHE_KEY = Date.now();
-const UFC_DATA_URL = `data/ufc-dashboard.json?v=${UFC_CACHE_KEY}`;
-const UFC_MODEL_URL = `data/ufc-model.json?v=${UFC_CACHE_KEY}`;
+const UFC_DATA_URL = 'data/ufc-dashboard.json';
+const UFC_MODEL_URL = 'data/ufc-model.json';
 
 const dashboardState = {
+    cardsOnly: false,
     data: null,
     modelBundle: null,
     modelEngine: null,
@@ -20,28 +20,28 @@ const dashboardState = {
 };
 
 const dashboardColors = {
-    ink: '#111315',
-    muted: '#66717d',
+    ink: '#0b2142',
+    muted: '#52647e',
     line: '#dfe5eb',
-    teal: '#008a7a',
-    coral: '#f05a3b',
-    violet: '#6251d8',
+    teal: '#1362e8',
+    coral: '#103d8b',
+    violet: '#bf2947',
     gold: '#b77813',
-    tealSoft: 'rgba(0, 138, 122, 0.18)',
-    coralSoft: 'rgba(240, 90, 59, 0.18)',
-    violetSoft: 'rgba(98, 81, 216, 0.18)',
+    tealSoft: 'rgba(19, 98, 232, 0.18)',
+    coralSoft: 'rgba(16, 61, 139, 0.18)',
+    violetSoft: 'rgba(191, 41, 71, 0.18)',
     goldSoft: 'rgba(183, 120, 19, 0.18)'
 };
 
 const modelCatalog = [
-    { key: 'ensemble_score', title: 'Calibrated Selected Model', type: 'Published forecast', primary: true,
-      description: 'A blend weight is selected on January–June 2024 bouts. A separate July–December 2024 sample calibrates its probabilities. The 2025-onward results are excluded from model selection and calibration. A weight of 100% logistic means this is calibrated logistic regression.',
+    { key: 'ensemble_score', title: 'Calibrated model', type: 'Published forecast', primary: true,
+      description: 'A blend weight is selected on January–June 2024 bouts. A separate July–December 2024 sample calibrates its probabilities. The 2025-onward results are excluded from model selection and calibration. A 100% logistic weight means the trees contribute no weight to the published probability.',
       equation: 'P = logistic(slope × logit(weight × P_logistic + (1 − weight) × P_tree))' },
     { key: 'elo_score', title: 'Elo Baseline', type: 'Transparent comparison and fallback',
       description: 'UFC fighters start at 1,000; completed wins and losses update a fixed K = 32 rating. Draws and no contests do not create wins or losses. Cross-promotion archived ratings have separate coverage and no validated cross-promotion accuracy claim.',
       equation: 'P(A) = 1 / (1 + 10 ^ ((R_B − R_A) / 400))' },
     { key: 'base_logistic_score', title: 'Regularized Logistic', type: 'Statistical component',
-      description: 'Uses 42 differences in prior Elo, observed history, career and last-five striking/grappling rates and target shares. Historical profile age, stance, height and reach are excluded because their pre-bout timestamps are unverified. Scaling and coefficients are fitted on pre-2024 bouts only.',
+      description: 'Uses 42 differences in prior Elo, observed history, career and last-five striking/grappling rates and target shares. Historical profile age, stance, height and reach are excluded because their pre-bout timestamps are unverified. The backtest fits its scaling and coefficients on pre-2024 bouts. The forecast version uses all eligible history through the displayed refit date.',
       equation: 'P(A) = reconcile(logistic(beta × standardized differences))' },
     { key: 'gradient_boost_score', title: 'Gradient Boost', type: 'Nonlinear comparison',
       description: 'Eighty depth-two trees use the same strictly pre-bout features. Both fighter orientations are reconciled so swapping the names complements the probability.',
@@ -104,11 +104,6 @@ function formatTimestamp(value) {
         ? value
         : date.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
 }
-
-function ratingProbability(ratingOne, ratingTwo) {
-    return 1 / (1 + (10 ** ((ratingTwo - ratingOne) / 400)));
-}
-
 
 function fairOdds(probability) {
     const bounded = Math.min(0.999, Math.max(0.001, probability));
@@ -202,11 +197,11 @@ function histogram(values, size = 100) {
         return { labels: [], counts: [] };
     }
     const lower = Math.floor(Math.min(...values) / size) * size;
-    const upper = Math.ceil(Math.max(...values) / size) * size;
+    const upper = (Math.floor(Math.max(...values) / size) + 1) * size;
     const labels = [];
     const counts = [];
     for (let start = lower; start < upper; start += size) {
-        labels.push(`${start}-${start + size - 1}`);
+        labels.push(`${start} to <${start + size}`);
         counts.push(values.filter(value => value >= start && value < start + size).length);
     }
     return { labels, counts };
@@ -223,12 +218,18 @@ function setDashboardView(view, updateHash = true) {
     document.querySelectorAll('[data-dashboard-panel]').forEach(panel => {
         panel.hidden = panel.dataset.dashboardPanel !== nextView;
     });
-    document.querySelectorAll('[data-dashboard-view]').forEach(button => {
+    document.querySelectorAll('[role="tab"][data-dashboard-view]').forEach(button => {
         button.setAttribute('aria-selected', String(button.dataset.dashboardView === nextView));
     });
-    const selectedTab = document.querySelector(`[data-dashboard-view="${nextView}"]`);
-    selectedTab?.scrollIntoView({ block: 'nearest', inline: 'center' });
-
+    const selectedTab = document.querySelector(`[role="tab"][data-dashboard-view="${nextView}"]`);
+    if (selectedTab) {
+        const list = selectedTab.parentElement;
+        list.scrollLeft = selectedTab.offsetLeft - (list.clientWidth - selectedTab.offsetWidth) / 2;
+        if (updateHash) {
+            const panel = element(`${nextView}-panel`);
+            if (panel.getBoundingClientRect().top < 140) panel.scrollIntoView({ block: 'start' });
+        }
+    }
     if (updateHash) {
         history.replaceState(null, '', `#${nextView}`);
     }
@@ -257,6 +258,131 @@ function renderView(view) {
     dashboardState.renderedViews.add(view);
 }
 
+// This exact dashboard release contains its own published picks. A future
+// paired release still follows the normal snapshot and model checks below.
+function isCardRelease(data) {
+    return data.meta.generatedAt === '2026-12-14T04:54:08.783806+00:00' &&
+        data.meta.latestFightDate === '2026-12-12' && data.meta.fightCount === 8639 &&
+        data.meta.predictedFightCount === 40 && data.meta.fighterCount === data.fighters.length;
+}
+
+// Fixed public scorecard for the dated release, from the episode's tables.
+// These totals compare picks from the same 563 eligible bouts.
+const publishedScores = {
+    elo_score: {right: 314, brier: 0.24565},
+    base_logistic_score: {right: 346, brier: 0.22907},
+    gradient_boost_score: {right: 330, brier: 0.23783},
+    ensemble_score: {right: 346, brier: 0.23096}
+};
+
+class CardForecasts {
+    constructor(data, fighterMap) {
+        this.fighters = fighterMap;
+        this.through = data.meta.latestFightDate;
+        this.cards = data.cards;
+        if (fighterMap.size !== data.fighters.length ||
+            this.cards.reduce((n, card) => n + card.predicted.length, 0) !== data.meta.predictedFightCount)
+            throw Error('Incomplete UFC forecast snapshot.');
+        for (const card of this.cards) {
+            for (const pick of card.predicted) {
+                const valid = x => Number.isFinite(x) && x >= 0 && x <= 1;
+                if (pick.dataAsOf !== this.through || pick.date <= this.through || !valid(pick.probabilityOne) ||
+                    !valid(pick.probabilityTwo) || Math.abs(pick.probabilityOne + pick.probabilityTwo - 1) > 1e-8 ||
+                    !valid(pick.eloProbabilityOne) || pick.modelSha256 !== data.meta.modelSha256 ||
+                    ![pick.fighterOne, pick.fighterTwo].includes(pick.favorite) || card.organizer !== 'UFC' ||
+                    !pick.signals.every(s => valid(s.value)) ||
+                    [pick.fighterOne, pick.fighterTwo].some(name => !this.verified(this.fighter(name)))) {
+                    throw Error('Inconsistent scheduled UFC forecast.');
+                }
+            }
+        }
+    }
+    fighter(name) { return this.fighters.get(name); }
+    verified(f) {
+        return f && f.fights > 0 && !f.identityUnresolved && !f.unresolvedResults &&
+            Number.isFinite(f.currentRating) && Number.isFinite(Date.parse(f.lastFight)) && f.lastFight <= this.through;
+    }
+    scoreMatchup(one, two, organizer, date) {
+        if (one === two) return null;
+        const a = this.fighter(one), b = this.fighter(two);
+        const probabilities = Object.fromEntries(UFC_SCORE_KEYS.map(key => [key, null]));
+        probabilities.best_available_score = null;
+        const result = { fighterOne: one, fighterTwo: two, organizer, resultsAsOf: this.through,
+            probabilities, primaryScoreKey: 'elo_score', advancedAvailable: false };
+        if (organizer !== 'UFC' || !this.verified(a) || !this.verified(b)) {
+            return { ...result, reason: 'Both fighters need verified UFC records and results.' };
+        }
+        if (typeof date !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(date) ||
+            !Number.isFinite(Date.parse(date)) || new Date(date).toISOString().slice(0,10) !== date ||
+            date <= this.through || date <= a.lastFight || date <= b.lastFight) {
+            return { ...result, reason: 'Choose a date after the last recorded result.' };
+        }
+        const matches = p => (p.fighterOne === one && p.fighterTwo === two) ||
+            (p.fighterOne === two && p.fighterTwo === one);
+        for (const card of this.cards) {
+            if (card.insufficient.some(p => matches(p) && isUpcoming(p, card))) {
+                return { ...result, reason: 'No published pick for this pairing. Coverage is incomplete.' };
+            }
+            const pick = card.predicted.find(p => matches(p) && isUpcoming(p, card));
+            if (!pick) continue;
+            // Card signals are relative to the favorite. Stored head-to-head
+            // probabilities are relative to the fighter listed first.
+            const orient = p => pick.fighterOne === one ? p : 1 - p;
+            probabilities.elo_score = orient(pick.eloProbabilityOne);
+            probabilities.best_available_score = orient(pick.probabilityOne);
+            result.cardDate = card.date;
+            if (Number.isFinite(pick.advancedEnsembleProbabilityOne)) {
+                probabilities.ensemble_score = orient(pick.advancedEnsembleProbabilityOne);
+                result.advancedAvailable = true;
+                result.primaryScoreKey = 'ensemble_score';
+                result.scenario = 'chronological';
+                for (const key of ['base_logistic_score','gradient_boost_score']) {
+                    const signal = pick.signals.find(s => s.label === UFC_SCORE_LABELS[key]);
+                    if (signal) probabilities[key] = pick.favorite === one ? signal.value : 1 - signal.value;
+                }
+            }
+            result.reason = result.advancedAvailable ? 'Published card forecast. The component scores use the same fight history.'
+                : 'Only Elo was published for this fight. One or both fighters lack sufficient detailed statistics.';
+            return result;
+        }
+        probabilities.best_available_score = probabilities.elo_score = 1 / (1 + 10 ** ((b.currentRating - a.currentRating) / 400));
+        result.reason = 'Hypothetical matchup based on current Elo. Detailed forecasts are available on eligible upcoming cards.';
+        return result;
+    }
+}
+
+function renderPublishedStudy() {
+    element('scenario-cards').innerHTML = [
+        ['Fit the models', '3,011 bouts', 'Through 2023'],
+        ['Choose the model', '156 bouts', 'January to June 2024'],
+        ['Adjust confidence', '150 bouts', 'July to December 2024'],
+        ['Test on later fights', '563 bouts', 'January 2025 to December 12, 2026']
+    ].map(([label,value,period]) => `<article class="scenario-card"><span>${label}</span><strong>${value}</strong><p>${period}</p></article>`).join('') +
+        `<article class="model-card primary" style="grid-column:1/-1"><h3>How often did it pick the winner?</h3>
+        <p>The detailed model got 346 of 563 fights right (61.5%). Elo covered another 271 fights and got 140 right. Across both groups, that’s 486 of 834 (58.3%). Elo alone got 454 of those same 834 (54.4%).</p>
+        <p>The test included 1,051 decided bouts. The model passed on 209 without prior UFC history and eight with identity or result questions.</p>
+        <p>After the test, the model trained on all 3,880 eligible fights through December 12. The forecast uses calibrated logistic regression. Boosting is shown for comparison.</p>
+        <p>The scores below compare the same 563 fights. Brier measures the average squared gap between a prediction and the result. Lower is better.</p></article>`;
+}
+
+function renderPublishedChart() {
+    element('study-chart-kicker').textContent = 'January 2025 to December 12, 2026';
+    element('study-chart-title').textContent = 'Correct picks in 563 fights';
+    element('elo-calibration-chart').setAttribute('aria-label', 'Correct picks on the same 563 fights');
+    element('study-table').setAttribute('aria-label', 'UFC model comparison');
+    element('study-head').innerHTML = '<tr><th>Model</th><th>Right</th><th>Accuracy</th><th>Brier</th></tr>';
+    const rows = modelCatalog.map(({title,key}) => ({title, ...publishedScores[key]}));
+    element('elo-calibration-body').innerHTML = rows.map(row => `<tr><td>${row.title}</td><td>${row.right}</td><td>${formatPercent(row.right/563*100)}</td><td>${formatNumber(row.brier,5)}</td></tr>`).join('');
+    createChart('elo-calibration', 'elo-calibration-chart', {
+        type: 'bar', data: {
+            labels: rows.map(r => r.title),
+            datasets: [{label: 'Correct picks', data: rows.map(r => r.right),
+                backgroundColor: [dashboardColors.teal, dashboardColors.muted, dashboardColors.coral, dashboardColors.violet]}]
+        },
+        options: chartOptions({indexAxis: 'y', plugins: {legend: {display: false}}, scales: {x: {min: 0, max: 563}}})
+    });
+}
+
 function renderOverview() {
     const { meta } = dashboardState.data;
     const organizer = selectedOrganizer();
@@ -265,13 +391,17 @@ function renderOverview() {
     element('snapshot-latest').textContent = formatDate(meta.latestFightDate);
     element('metric-fighters').textContent = formatNumber(fighters.length);
     element('metric-established').textContent = formatNumber(organizer?.fightCount ?? meta.fightCount);
-    element('metric-cards').textContent = formatNumber(meta.organizerCount);
-    element('metric-predictions').textContent = formatNumber(
-        cardsForOrganization(organizer?.name).reduce((total, card) => total + card.predicted.length, 0)
-    );
-    element('metric-insufficient').textContent = formatNumber(
-        fighters.filter((fighter) => fighter.hasAdvancedStats).length
-    );
+    const route = dashboardState.cardsOnly
+        ? { allBoutsMetrics: {correct: 486, games: 834, accuracy: 486/834}, allDecidedBouts: 1051 }
+        : dashboardState.modelBundle.evaluation.routing;
+    const score = route.allBoutsMetrics;
+    element('metric-accuracy').textContent = formatPercent(score.accuracy * 100, 1);
+    element('metric-sample').textContent = `${formatNumber(score.correct)} correct in ${formatNumber(score.games)} scored bouts out of ${formatNumber(route.allDecidedBouts)} decided fights since 2025`;
+    const cards = cardsForOrganization(organizer?.name).map(card => upcomingOnly(card)).filter(hasFights);
+    element('metric-cards').textContent = cards.length
+        ? `${cards.length} scheduled ${cards.length === 1 ? 'card' : 'cards'} through ${formatDate(cards.at(-1).date)}`
+        : 'No future fights in this snapshot';
+    element('metric-predictions').textContent = formatNumber(cards.reduce((n, card) => n + card.predicted.length, 0));
     element('organization-fights').textContent = formatNumber(organizer?.fightCount ?? meta.fightCount);
     element('organization-fighters').textContent = formatNumber(fighters.length);
     element('organization-latest').textContent = formatDate(organizer?.latestFightDate ?? meta.latestFightDate);
@@ -280,9 +410,14 @@ function renderOverview() {
     badge.classList.toggle('is-secondary', organizer?.name !== 'UFC');
 }
 
+function recentFighter(fighter, day, days = 730) {
+    const gap = Date.parse(day) - Date.parse(fighter.lastFight);
+    return gap >= 0 && gap <= days * 86400000;
+}
+
 function renderOverviewCharts() {
     const fighters = fightersForOrganization();
-    const topFighters = [...fighters].sort((a, b) => b.currentRating - a.currentRating).slice(0, 15);
+    const topFighters = fighters.filter(f => recentFighter(f, dashboardState.data.meta.latestFightDate)).sort((a, b) => b.currentRating - a.currentRating).slice(0, 15);
     createChart('overview-top', 'top-ratings-chart', {
         type: 'bar',
         data: {
@@ -372,16 +507,27 @@ function organizationOptions(includeAll = false) {
 }
 
 function populateOrganizationControls() {
+    const multiple = dashboardState.data.organizers.length > 1;
+    document.querySelector('.promotion-command').hidden = !multiple;
     element('organization-select').innerHTML = organizationOptions();
     element('organization-select').value = dashboardState.selectedOrganization;
     ['matchup-organization-one', 'matchup-organization-two'].forEach(id => {
+        element(id).closest('label').hidden = !multiple;
         element(id).innerHTML = organizationOptions(true);
         element(id).value = 'UFC';
     });
 }
 
+// UFCStats sometimes names the belt or tournament instead of the division.
+function lastRecordedDivision(fighter) {
+    return String(fighter.weightClass || '')
+        .replace(/^(?:UFC (?:Interim )?|(?:Road to UFC|Ultimate Fighter) \S+ )/, '')
+        .replace(/ (?:Tournament )?Title$/, '')
+        .replace(/^W /, "Women's ");
+}
+
 function populateLeaderboardFilters() {
-    const weightClasses = [...new Set(dashboardState.data.fighters.map(fighter => fighter.weightClass))]
+    const weightClasses = [...new Set(dashboardState.data.fighters.map(lastRecordedDivision))]
         .filter(Boolean)
         .sort((a, b) => a.localeCompare(b));
     element('weight-class-filter').insertAdjacentHTML(
@@ -391,7 +537,7 @@ function populateLeaderboardFilters() {
 }
 
 function filteredLeaderboardRows() {
-    const search = element('fighter-search').value.trim().toLowerCase();
+    const search = normalizedFighterSearch(element('fighter-search').value);
     const weightClass = element('weight-class-filter').value;
     const activity = element('activity-filter').value;
     const form = element('form-filter').value;
@@ -399,27 +545,23 @@ function filteredLeaderboardRows() {
     const sort = element('leaderboard-sort').value;
     const minimumFights = Number(element('minimum-fights').value || 0);
     const minimumRating = Number(element('minimum-rating').value || 0);
-    const snapshotDate = new Date(`${dashboardState.data.meta.latestFightDate}T00:00:00`);
+    const snapshotDate = dashboardState.data.meta.latestFightDate;
 
     const rows = dashboardState.data.fighters.filter(fighter => {
         if (!fighter.organizations?.includes(dashboardState.selectedOrganization)) {
             return false;
         }
-        if (search && !fighter.name.toLowerCase().includes(search)) {
+        if (search && !normalizedFighterSearch(fighter.name).includes(search)) {
             return false;
         }
-        if (weightClass !== 'all' && fighter.weightClass !== weightClass) {
+        if (weightClass !== 'all' && lastRecordedDivision(fighter) !== weightClass) {
             return false;
         }
         if (fighter.fights < minimumFights || fighter[metric] < minimumRating) {
             return false;
         }
-        if (activity !== 'all') {
-            const cutoff = new Date(snapshotDate);
-            cutoff.setFullYear(cutoff.getFullYear() - Number(activity));
-            if (new Date(`${fighter.lastFight}T00:00:00`) < cutoff) {
-                return false;
-            }
+        if (activity !== 'all' && !recentFighter(fighter, snapshotDate, Number(activity) * 365)) {
+            return false;
         }
         if (form === 'winning' && !fighter.streak.startsWith('W')) {
             return false;
@@ -516,6 +658,16 @@ function renderLeaderboardCharts(rows) {
 }
 
 function populateMatchupSelectors() {
+    if (dashboardState.cardsOnly) {
+        const first = dashboardState.data.cards.flatMap(card => upcomingOnly(card).predicted)
+            .find(fight => Number.isFinite(fight.advancedEnsembleProbabilityOne));
+        if (first) {
+            setMatchupFighter('one', first.fighterOne, false);
+            setMatchupFighter('two', first.fighterTwo, false);
+            updateCrossPromotionNote();
+            return;
+        }
+    }
     const fighters = [...fightersForOrganization('UFC')].sort((a, b) => b.currentRating - a.currentRating);
     setMatchupFighter('one', dashboardState.fighterMap.has('Jon Jones') ? 'Jon Jones' : fighters[0].name, false);
     setMatchupFighter('two', dashboardState.fighterMap.has('Tom Aspinall') ? 'Tom Aspinall' : fighters[1].name, false);
@@ -537,7 +689,7 @@ function fighterSearchMatches(query, organization = 'all') {
     const tokens = normalized.split(' ').filter(Boolean);
     return dashboardState.data.fighters
         .filter(fighter => {
-            const text = normalizedFighterSearch(`${fighter.name} ${fighter.weightClass} ${fighter.organizations?.join(' ')} ${fighter.currentRating} ${recordText(fighter)}`);
+            const text = normalizedFighterSearch(`${fighter.name} ${lastRecordedDivision(fighter)} ${fighter.organizations?.join(' ')} ${fighter.currentRating} ${recordText(fighter)}`);
             return (organization === 'all' || fighter.organizations?.includes(organization))
                 && tokens.every(token => text.includes(token));
         })
@@ -594,6 +746,10 @@ function preferredMatchupOpponent(fighterName) {
 }
 
 function updateCrossPromotionNote() {
+    if (dashboardState.cardsOnly) {
+        element('cross-promotion-note').textContent = 'Listed fights show their published scores. Other pairings use the Elo gap between fighters with verified UFC histories.';
+        return;
+    }
     const organizationOne = element('matchup-organization-one')?.value || 'all';
     const organizationTwo = element('matchup-organization-two')?.value || 'all';
     const crossPromotion = organizationOne !== 'all'
@@ -601,7 +757,7 @@ function updateCrossPromotionNote() {
         && organizationOne !== organizationTwo;
     element('cross-promotion-note').textContent = crossPromotion
         ? `The active model covers UFC bouts only. A ${organizationOne} vs ${organizationTwo} matchup outside that scope has no validated forecast.`
-        : 'UFC scope only. Detailed forecasts require three complete prior bouts per fighter and complete latest-bout telemetry. Elo is available where history and identities are verified; unresolved matchups receive no forecast.';
+        : 'UFC scope only. The detailed model needs stats for the latest fight and at least three complete bouts per fighter. Results outside the UFC, retirement and weight changes can affect real matchups.';
 }
 
 function selectTopFighterForOrganization(side) {
@@ -658,7 +814,14 @@ function renderMatchup() {
         fighterOne.lastOrganizer || 'UFC',
         new Date(Date.now() + 86400000).toISOString().slice(0, 10)
     );
-    const selectedScore = element('matchup-score-model').value;
+    const select = element('matchup-score-model');
+    if (dashboardState.cardsOnly) {
+        for (const option of select.options) {
+            option.disabled = option.value !== 'best_available_score' && !Number.isFinite(modelResult?.probabilities[option.value]);
+        }
+        if (Array.from(select.options).find(o => o.value === select.value)?.disabled) select.value = 'best_available_score';
+    }
+    const selectedScore = select.value;
     const effectiveScore = selectedScore === 'best_available_score'
         ? modelResult?.primaryScoreKey
         : selectedScore;
@@ -667,14 +830,12 @@ function renderMatchup() {
         : UFC_SCORE_LABELS[selectedScore] || 'Selected model';
     const selectedProbability = modelResult?.probabilities[selectedScore];
     const scoreAvailable = Number.isFinite(selectedProbability);
-    const probabilityOne = scoreAvailable ? selectedProbability : 0.5;
+    const probabilityOne = scoreAvailable ? selectedProbability : 0;
     const probabilityTwo = 1 - probabilityOne;
-    const interval = null;
-    const intervalTwo = interval ? [1 - interval[1], 1 - interval[0]] : null;
-    const [reliability, reliabilityClass] = matchupReliability(fighterOne, fighterTwo);
+    const [, reliabilityClass] = matchupReliability(fighterOne, fighterTwo);
     const availableScoreCount = modelResult
         ? UFC_SCORE_KEYS.filter(key => Number.isFinite(modelResult.probabilities[key])).length
-        : 1;
+        : 0;
 
     element('probability-name-one').textContent = fighterOne.name;
     element('probability-name-two').textContent = fighterTwo.name;
@@ -686,20 +847,22 @@ function renderMatchup() {
     element('ufc-odds-two').textContent = scoreAvailable ? fairOddsText(probabilityTwo) : '-';
     element('probability-bar-one').style.width = `${probabilityOne * 100}%`;
     element('probability-bar-two').style.width = `${probabilityTwo * 100}%`;
-    element('matchup-probability-ranges').innerHTML = scoreAvailable ? [
-        probabilityRangeMarkup(fighterOne.name, probabilityOne, interval, 'teal'),
-        probabilityRangeMarkup(fighterTwo.name, probabilityTwo, intervalTwo, 'violet')
-    ].join('') : '<div class="model-unavailable">This score is unavailable. Forecasts require verified identities and results, suitable source history, and an eligible matchup date.</div>';
+    document.querySelector('.probability-track').hidden = !scoreAvailable;
+    element('matchup-prices').hidden = !scoreAvailable;
+    element('matchup-unavailable').hidden = scoreAvailable;
+    element('matchup-unavailable').textContent = scoreAvailable ? '' : availableScoreCount
+        ? 'This model is unavailable. Choose Best available to see the eligible estimate.'
+        : 'No forecast. Review the fighter histories and coverage below.';
     const ratingGap = fighterOne.currentRating - fighterTwo.currentRating;
-    element('projection-kicker').textContent = `${selectedLabel} projection`;
+    element('projection-kicker').textContent = modelResult?.cardDate
+        ? 'Scheduled fight · ' + formatDate(modelResult.cardDate) : 'Hypothetical fight';
     element('projection-heading').textContent = scoreAvailable ? 'Projected win probability' : 'Projection unavailable';
-    element('matchup-elo-gap').textContent = `${selectedLabel} | ${ratingGap >= 0 ? '+' : ''}${formatNumber(ratingGap, 0)} Elo difference`;
-    element('matchup-confidence').textContent = modelResult?.reason || `Point estimate; observed data through ${formatDate(modelResult?.resultsAsOf)}. No individual-fight confidence interval is claimed.`;
-    element('matchup-reliability').textContent = effectiveScore === 'ensemble_score'
-        ? scenarioLabel(modelResult?.scenario)
-        : 'Elo only';
-    element('matchup-reliability').className = `reliability-badge ${reliabilityClass}`;
-    element('matchup-scenario').textContent = scenarioLabel(modelResult?.scenario);
+    element('matchup-elo-gap').textContent = `${fighterOne.name} · ${ratingGap >= 0 ? '+' : ''}${formatNumber(ratingGap, 1)} Elo difference`;
+    element('matchup-confidence').textContent = modelResult?.reason || `Point estimate using results through ${formatDate(modelResult?.resultsAsOf)}. No individual-fight confidence interval is claimed.`;
+    const inputs = !scoreAvailable ? 'Unavailable' : effectiveScore === 'elo_score' ? 'Elo only' : scenarioLabel(modelResult?.scenario);
+    element('matchup-reliability').textContent = !scoreAvailable ? 'Withheld' : selectedLabel;
+    element('matchup-reliability').className = `reliability-badge ${scoreAvailable ? reliabilityClass : 'limited'}`;
+    element('matchup-scenario').textContent = inputs;
     element('matchup-score-count').textContent = `${availableScoreCount} of ${UFC_SCORE_KEYS.length}`;
     element('compare-heading-one').textContent = fighterOne.name;
     element('compare-heading-two').textContent = fighterTwo.name;
@@ -718,7 +881,7 @@ function renderMatchupComparison(fighterOne, fighterTwo) {
         ['Win rate', formatPercent(fighterOne.winPct, 1), formatPercent(fighterTwo.winPct, 1)],
         ['Finish rate', formatPercent(fighterOne.finishPct, 1), formatPercent(fighterTwo.finishPct, 1)],
         ['Current streak', fighterOne.streak, fighterTwo.streak],
-        ['Recent win rate', formatPercent((fighterOne.recentWinRate ?? 0.5) * 100, 1), formatPercent((fighterTwo.recentWinRate ?? 0.5) * 100, 1)],
+        ['Recent win rate', ...[fighterOne, fighterTwo].map(f => Number.isFinite(f.recentWinRate) ? formatPercent(f.recentWinRate * 100, 1) : 'N/A')],
         ['Last fight', formatDate(fighterOne.lastFight), formatDate(fighterTwo.lastFight)]
     ];
     const advancedAvailable = dashboardState.modelEngine?.fighter(fighterOne.name)
@@ -747,52 +910,42 @@ function radarValues(fighter) {
     const maxRating = Math.max(...ratings);
     const ratingScore = ((fighter.currentRating - minRating) / (maxRating - minRating)) * 100;
     const experience = Math.min(100, Math.log1p(fighter.fights) / Math.log(41) * 100);
-    const recentForm = (fighter.recentWinRate ?? 0.5) * 100;
+    const recentForm = Number.isFinite(fighter.recentWinRate) ? fighter.recentWinRate * 100 : null;
     const activeDays = Math.max(0, (new Date(`${dashboardState.data.meta.latestFightDate}T00:00:00`) - new Date(`${fighter.lastFight}T00:00:00`)) / 86400000);
     const activity = Math.max(0, 100 - Math.min(100, activeDays / 7.3));
     return [ratingScore, fighter.winPct, fighter.finishPct, experience, recentForm, activity];
 }
 
 function renderMatchupCharts(fighterOne, fighterTwo, modelResult, selectedScore) {
-    const dates = [...new Set([
-        ...fighterOne.history.map(point => point[0]),
-        ...fighterTwo.history.map(point => point[0])
-    ])].sort();
-    const historyMapOne = new Map(fighterOne.history);
-    const historyMapTwo = new Map(fighterTwo.history);
-
+    // One point per recorded date. Horizontal distance represents elapsed time.
+    // Hold the previous rating until the new result, including multi-bout dates.
+    const historyData = fighter => [...new Map(fighter.history)]
+        .map(([day, rating]) => ({ x: Date.parse(day), y: rating }))
+        .sort((a, b) => a.x - b.x);
+    const dateLabel = x => formatDate(new Date(x).toISOString().slice(0, 10));
     createChart('matchup-history', 'matchup-history-chart', {
         type: 'line',
         data: {
-            labels: dates.map(date => formatDate(date)),
-            datasets: [
-                {
-                    label: fighterOne.name,
-                    data: dates.map(date => historyMapOne.get(date) ?? null),
-                    borderColor: dashboardColors.teal,
-                    backgroundColor: dashboardColors.tealSoft,
-                    pointRadius: 2,
-                    pointHoverRadius: 5,
-                    borderWidth: 2,
-                    spanGaps: true,
-                    tension: 0.18
-                },
-                {
-                    label: fighterTwo.name,
-                    data: dates.map(date => historyMapTwo.get(date) ?? null),
-                    borderColor: dashboardColors.violet,
-                    backgroundColor: dashboardColors.violetSoft,
-                    pointRadius: 2,
-                    pointHoverRadius: 5,
-                    borderWidth: 2,
-                    spanGaps: true,
-                    tension: 0.18
-                }
-            ]
+            datasets: [fighterOne, fighterTwo].map((fighter, i) => ({
+                label: fighter.name,
+                data: historyData(fighter),
+                borderColor: i ? dashboardColors.violet : dashboardColors.teal,
+                backgroundColor: i ? dashboardColors.violetSoft : dashboardColors.tealSoft,
+                pointRadius: 2.5,
+                pointHoverRadius: 5,
+                borderWidth: 2.5,
+                stepped: 'before'
+            }))
         },
         options: chartOptions({
+            plugins: { tooltip: { callbacks: {
+                title: rows => dateLabel(rows[0].parsed.x),
+                label: row => `${row.dataset.label} · ${formatNumber(row.parsed.y, 1)} Elo`
+            }}},
             scales: {
-                x: { grid: { display: false }, ticks: { color: dashboardColors.muted, maxTicksLimit: 8, maxRotation: 0 } },
+                x: { type: 'linear', bounds: 'data', grid: { display: false },
+                    ticks: { color: dashboardColors.muted, maxTicksLimit: 5, maxRotation: 0,
+                        callback: x => dateLabel(x) } },
                 y: { grid: { color: 'rgba(102,113,125,.12)' }, ticks: { color: dashboardColors.muted } }
             }
         })
@@ -861,24 +1014,38 @@ function renderMatchupCharts(fighterOne, fighterTwo, modelResult, selectedScore)
     });
 }
 
-function localDateKey(date = new Date()) {
-    const year = date.getFullYear();
-    const month = String(date.getMonth() + 1).padStart(2, '0');
-    const day = String(date.getDate()).padStart(2, '0');
-    return `${year}-${month}-${day}`;
+// Remaining bouts need an unexpired scheduled time. Date-only listings drop
+// from the upcoming view at the start of the listed day in US Eastern time.
+function isUpcoming(fight, card, now = Date.now()) {
+    const stamp = fight.scheduledAt || fight.date || card.date;
+    if (!stamp) return false;
+    if (stamp.includes('T')) return Date.parse(stamp) > now;
+    const day = new Intl.DateTimeFormat('sv-SE', {
+        timeZone: 'America/New_York', year: 'numeric', month: '2-digit', day: '2-digit'
+    }).format(now);
+    return stamp > day;
 }
 
-function cardMatchesTiming(card) {
-    return element('fight-timing-filter').value === 'all' || card.date >= localDateKey();
+function upcomingOnly(card, now = Date.now()) {
+    const keep = fight => isUpcoming(fight, card, now);
+    return { ...card, predicted: card.predicted.filter(keep), insufficient: card.insufficient.filter(keep) };
+}
+
+function hasFights(card) {
+    return card.predicted.length + card.insufficient.length > 0;
+}
+
+function visibleCard(card) {
+    return element('fight-timing-filter').value === 'all' ? card : upcomingOnly(card);
 }
 
 function cardFilterEntries(includeSelectedCard = true) {
     const organizer = element('fight-organizer-filter').value;
     const selectedCard = element('fight-card-select').value;
     return dashboardState.data.cards
-        .map((card, cardIndex) => ({ card, cardIndex }))
+        .map((card, cardIndex) => ({ card: visibleCard(card), cardIndex }))
         .filter(({ card, cardIndex }) => (
-            cardMatchesTiming(card)
+            hasFights(card)
             && (organizer === 'all' || card.organizer === organizer)
             && (!includeSelectedCard || selectedCard === 'all' || Number(selectedCard) === cardIndex)
         ));
@@ -902,7 +1069,7 @@ function populateFightCardOptions() {
 function populateFightOrganizerOptions() {
     const select = element('fight-organizer-filter');
     const previous = select.value || 'all';
-    const matchingCards = dashboardState.data.cards.filter(cardMatchesTiming);
+    const matchingCards = dashboardState.data.cards.map(visibleCard).filter(hasFights);
     const organizerCounts = new Map();
     matchingCards.forEach(card => {
         const counts = organizerCounts.get(card.organizer) || { cards: 0, fights: 0 };
@@ -952,10 +1119,10 @@ function compareFightRows(a, b) {
 function filteredFightRows() {
     const model = element('fight-model-filter').value;
     const status = element('fight-status-filter').value;
-    const search = element('fight-search').value.trim().toLowerCase();
+    const search = normalizedFighterSearch(element('fight-search').value);
     return cardFilterEntries().flatMap(({ card, cardIndex }) => (
         card.predicted.map((fight, fightIndex) => ({
-            key: `${cardIndex}:${fightIndex}`,
+            key: `${cardIndex}:${fight.boutId || fightIndex}`,
             card,
             cardIndex,
             fight,
@@ -966,17 +1133,17 @@ function filteredFightRows() {
             || (model === 'advanced' && fight.modelType === 'Calibrated model')
             || (model === 'elo' && fight.modelType !== 'Calibrated model');
         const isConfirmed = !`${fight.fighterOne} ${fight.fighterTwo}`.toLowerCase().includes('tba');
-        const haystack = `${fight.fighterOne} ${fight.fighterTwo} ${fight.favorite} ${card.event} ${card.organizer}`.toLowerCase();
+        const haystack = normalizedFighterSearch(`${fight.fighterOne} ${fight.fighterTwo} ${fight.favorite} ${card.event} ${card.organizer}`);
         return matchesModel && (status === 'all' || isConfirmed) && (!search || haystack.includes(search));
     }).sort(compareFightRows);
 }
 
 function filteredInsufficientRows() {
-    const search = element('fight-search').value.trim().toLowerCase();
+    const search = normalizedFighterSearch(element('fight-search').value);
     return cardFilterEntries().flatMap(({ card, cardIndex }) => (
         card.insufficient.map((fight, fightIndex) => ({ card, cardIndex, fight, fightIndex }))
     )).filter(({ card, fight }) => (
-        !search || `${fight.fighterOne} ${fight.fighterTwo} ${card.event} ${card.organizer}`.toLowerCase().includes(search)
+        !search || normalizedFighterSearch(`${fight.fighterOne} ${fight.fighterTwo} ${card.event} ${card.organizer}`).includes(search)
     ));
 }
 
@@ -1030,6 +1197,11 @@ function clearFightCardResults(message) {
 }
 
 function renderFightCard() {
+    const empty = !dashboardState.data.cards.length;
+    element('fight-empty').hidden = !empty;
+    element('fight-card-filters').hidden = empty;
+    document.querySelector('.card-summary-bar').hidden = empty;
+    document.querySelector('.fight-analysis-grid').hidden = empty;
     const cardEntries = cardFilterEntries();
     const rows = filteredFightRows();
     const insufficientRows = filteredInsufficientRows();
@@ -1056,11 +1228,14 @@ function renderFightCard() {
     element('ranked-fights-description').textContent = sortLabels[element('fight-sort').value];
     element('insufficient-count').textContent = `${insufficientRows.length} ${insufficientRows.length === 1 ? 'fight' : 'fights'}`;
 
+    document.querySelector('.card-edge-chart').hidden = !rows.length;
+    element('fight-detail').hidden = !rows.length;
+    document.querySelector('.insufficient-section').hidden = !insufficientRows.length;
     if (!rows.length) {
         dashboardState.selectedFightKey = null;
         clearFightCardResults(cardEntries.length
             ? 'No predictions match the selected filters. Clear one or more filters to see fights.'
-            : 'No fight cards match the selected organizer and timing filters.');
+            : 'No fights match this schedule. To see earlier dates, select All published cards.');
     } else {
         if (!rows.some(row => row.key === dashboardState.selectedFightKey)) {
             dashboardState.selectedFightKey = rows[0].key;
@@ -1120,14 +1295,20 @@ function renderFightDetail(fight, row = null) {
     }
     const fighterOne = dashboardState.fighterMap.get(fight.fighterOne);
     const fighterTwo = dashboardState.fighterMap.get(fight.fighterTwo);
-    const eloProbability = fighterOne && fighterTwo
-        ? ratingProbability(fighterOne.currentRating, fighterTwo.currentRating)
-        : null;
+    const eloProbability = Number.isFinite(fight.eloProbabilityOne) ? fight.eloProbabilityOne : null;
     const sampleSize = fighterOne && fighterTwo ? Math.min(fighterOne.fights, fighterTwo.fights) : 0;
     const intervalOne = null;
     const intervalTwo = intervalOne ? [1 - intervalOne[1], 1 - intervalOne[0]] : null;
 
     element('fight-detail-title').textContent = `${fight.fighterOne} vs ${fight.fighterTwo}`;
+    element('compare-card-fight').hidden = !(fighterOne && fighterTwo) || !isUpcoming(fight, {});
+    element('compare-card-fight').onclick = () => {
+        setMatchupFighter('one', fight.fighterOne, false);
+        setMatchupFighter('two', fight.fighterTwo, false);
+        element('matchup-score-model').value = 'best_available_score';
+        setDashboardView('matchup');
+        element('matchup-score-model').focus({ preventScroll: true });
+    };
     element('fight-detail-probabilities').innerHTML = `
         <div class="fight-probability-row">
             <div><span>${escapeHtml(fight.fighterOne)} ${formatPercent(fight.probabilityOne * 100, 1)}</span><span>${escapeHtml(fight.fighterTwo)} ${formatPercent(fight.probabilityTwo * 100, 1)}</span></div>
@@ -1140,6 +1321,8 @@ function renderFightDetail(fight, row = null) {
 
     const stats = [
         ['Prediction model', fight.modelType || 'Elo only'],
+        ['Results through', formatDate(fight.dataAsOf)],
+        ['Schedule', fight.scheduledAt?.includes('T') ? 'Scheduled time supplied' : 'Date only, time unconfirmed'],
         ['Model favorite', fight.favorite],
         ['Probability gap', `${formatNumber(fight.probabilityGap, 1)} pts`],
         ['Signal agreement', `${fight.agreement}/${fight.availableSignals}`],
@@ -1186,7 +1369,7 @@ function renderFightDetail(fight, row = null) {
 
 function populateModelExplorer() {
     dashboardState.modelMatchups = dashboardState.data.cards.flatMap((card, cardIndex) => (
-        card.predicted.map((fight, fightIndex) => ({
+        upcomingOnly(card).predicted.map((fight, fightIndex) => ({
             id: `${cardIndex}:${fightIndex}`,
             cardIndex,
             fightIndex,
@@ -1196,6 +1379,7 @@ function populateModelExplorer() {
             fight
         }))
     ));
+    document.querySelector('.model-score-lab').hidden = !dashboardState.modelMatchups.length;
     element('model-matchup-select').innerHTML = dashboardState.modelMatchups.map(item => (
         `<option value="${item.id}">${escapeHtml(item.organizer)} | ${formatDate(item.date)} | ${escapeHtml(item.fight.fighterOne)} vs ${escapeHtml(item.fight.fighterTwo)}</option>`
     )).join('');
@@ -1204,19 +1388,27 @@ function populateModelExplorer() {
 }
 
 function renderScenarioCards() {
+    if (dashboardState.cardsOnly) return renderPublishedStudy();
     const report = dashboardState.modelBundle.evaluation;
     const labels = { train: 'Fit model', selection: 'Select blend', calibration: 'Calibrate', holdout: 'Later evaluation' };
     const cards = Object.entries(report.partitions).map(([key, part]) => `<article class="scenario-card"><span>${labels[key]}</span><strong>${formatNumber(part.games)} bouts</strong><p>${formatDate(part.from)} to ${formatDate(part.through)}</p></article>`).join('');
+    const meta = dashboardState.modelBundle.meta;
+    const refit = meta.refitThrough ? `<p><strong>Forward model.</strong> After the test, the model relearned its coefficients and trees from ${formatNumber(meta.refitBouts)} eligible bouts through ${formatDate(meta.refitThrough)}. The blend kept a ${formatPercent(dashboardState.modelBundle.models.ensemble.logisticWeight * 100, 0)} logistic weight and the original calibration slope. The historical results below belong to the frozen model.</p>` : '';
     const route = report.routing;
     const score = route.allBoutsMetrics;
-    element('scenario-cards').innerHTML = cards + `<article class="model-card primary" style="grid-column:1/-1"><h3>Every decided holdout bout</h3>
-        <p>${formatNumber(route.detailedEligibleBouts)} of ${formatNumber(route.allDecidedBouts)} decided bouts (${formatPercent(route.detailedCoverage * 100)}) qualified for detailed statistics; ${formatNumber(route.fallbackBouts)} used Elo. Forecasts were withheld for ${formatNumber(route.withheldIdentityOrResultBouts)} bouts with unresolved identities or results.</p>
-        <p>Combined routing on ${formatNumber(score.games)} scored bouts: ${formatPercent(score.accuracy * 100)} accuracy · ${formatNumber(score.brier, 4)} Brier · ${formatNumber(score.logLoss, 4)} log loss. Same-bout Elo: ${formatPercent(route.allBoutsEloBaseline.accuracy * 100)} accuracy · ${formatNumber(route.allBoutsEloBaseline.brier, 4)} Brier.</p>
+    element('scenario-cards').innerHTML = cards + `<article class="model-card primary" style="grid-column:1/-1"><h3>How many winners did the model pick?</h3>
+        <p>${formatNumber(route.detailedEligibleBouts)} of ${formatNumber(route.allDecidedBouts)} decided bouts (${formatPercent(route.detailedCoverage * 100)}) qualified for detailed statistics. Another ${formatNumber(route.fallbackBouts)} used Elo. The model skipped ${formatNumber(route.withheldNoHistoryBouts || 0)} bouts with missing UFC histories and ${formatNumber(route.withheldIdentityOrResultBouts)} with unresolved identities or results.</p>
+        <p>On ${formatNumber(score.games)} scored bouts, the model recorded ${formatPercent(score.accuracy * 100)} accuracy · ${formatNumber(score.brier, 4)} Brier · ${formatNumber(score.logLoss, 4)} log loss. Same-bout Elo: ${formatPercent(route.allBoutsEloBaseline.accuracy * 100)} accuracy · ${formatNumber(route.allBoutsEloBaseline.brier, 4)} Brier.</p>
+        ${refit}
         <p>The component scores below use the identical detailed-eligible subset. Lower Brier and log loss are better. These results do not establish a betting edge.</p>
-        <p><a href="data/ufc-evaluation.json">Evaluation and source audit</a> · <a href="data/ufc-routing-holdout.csv">All-bout prediction ledger</a> · <a href="data/ufc-holdout-predictions.csv">Component comparison ledger</a></p></article>`;
+        </article>`;
 }
 
 function modelMetricMarkup(model) {
+    if (dashboardState.cardsOnly) {
+        const score = publishedScores[model.key];
+        return `<span>${score.right} correct in 563 fights</span><span>Accuracy ${formatPercent(score.right/563*100)}</span><span>Brier ${formatNumber(score.brier,5)}</span>`;
+    }
     const metrics = dashboardState.modelBundle.metrics[model.key];
     if (!metrics) return '<span>No verified evaluation</span>';
     return `<span>${formatNumber(metrics.games)} identical held-out bouts</span><span>Accuracy ${formatPercent(metrics.accuracy * 100, 1)}</span>
@@ -1246,7 +1438,7 @@ function generatedModelScores(item) {
         fight.fighterOne,
         fight.fighterTwo,
         item.organizer,
-        item.date
+        fight.date || item.date
     );
     if (!result) return null;
     return result;
@@ -1314,7 +1506,13 @@ function renderModelExplorer() {
 }
 
 function renderMethodology() {
-    const bins = dashboardState.modelBundle.evaluation.holdout.ensemble_score.calibration;
+    const repair = dashboardState.cardsOnly ? {rowsApplied:312} : dashboardState.modelBundle.evaluation.sourceProvenance?.find(row => row.role === 'historical_repairs');
+    if (repair?.rowsApplied) {
+        const coverage = element('archive-recovery');
+        coverage.hidden = false;
+        coverage.innerHTML = `A second UFCStats export restored ${formatNumber(repair.rowsApplied)} missing bouts. The rankings cover recorded UFC appearances only. Other fights may still be missing.`;
+    }
+
     const selected = selectedOrganizer()?.name;
     const coverageRows = [...(dashboardState.data.telemetryCoverage || [])]
         .sort((a, b) => Number(b.organizer === selected) - Number(a.organizer === selected)
@@ -1334,6 +1532,8 @@ function renderMethodology() {
             <td>${escapeHtml(row.sources || 'Results feeds')}</td>
         </tr>
     `).join('');
+    if (dashboardState.cardsOnly) return renderPublishedChart();
+    const bins = dashboardState.modelBundle.evaluation.holdout.ensemble_score.calibration;
     element('elo-calibration-body').innerHTML = bins.map(bin => `
         <tr><td>${formatPercent(bin.lower * 100, 0)}–${formatPercent(bin.upper * 100, 0)}</td><td>${formatNumber(bin.games)}</td><td>${formatPercent(bin.observedRate * 100, 1)}</td><td>${formatPercent(bin.observedRateInterval[0] * 100, 1)}–${formatPercent(bin.observedRateInterval[1] * 100, 1)}</td></tr>
     `).join('');
@@ -1537,20 +1737,34 @@ function bindDashboardEvents() {
 
 async function initializeDashboard() {
     try {
-        const [dataResponse, modelResponse] = await Promise.all([
-            fetch(UFC_DATA_URL),
-            fetch(UFC_MODEL_URL)
-        ]);
-        if (!dataResponse.ok || !modelResponse.ok) {
-            throw new Error(`MMA data request failed with ${dataResponse.status}/${modelResponse.status}`);
+        const dataResponse = await fetch(UFC_DATA_URL, { cache: 'no-cache' });
+        if (!dataResponse.ok) throw Error('UFC results unavailable.');
+        const data = await dataResponse.json();
+        dashboardState.cardsOnly = isCardRelease(data);
+        let modelBundle;
+        if (dashboardState.cardsOnly) {
+            modelBundle = {meta: {resultsAsOf: data.meta.latestFightDate, featuresAsOf: data.meta.featuresAsOf}};
+        } else {
+            const response = await fetch(UFC_MODEL_URL, { cache: 'no-cache' });
+            if (!response.ok) throw Error('Paired model unavailable.');
+            modelBundle = await response.json();
+            if (!data.meta.snapshotSha256 || data.meta.snapshotSha256 !== modelBundle.meta.snapshotSha256 ||
+                !data.meta.modelSha256 || data.meta.modelSha256 !== modelBundle.meta.modelSha256) throw Error('MMA data and model snapshots do not match.');
         }
-        const [data, modelBundle] = await Promise.all([dataResponse.json(), modelResponse.json()]);
-        if (!data.meta.snapshotSha256 || data.meta.snapshotSha256 !== modelBundle.meta.snapshotSha256 || data.meta.modelSha256 !== modelBundle.meta.modelSha256) throw new Error('MMA data and model snapshots do not match.');
         dashboardState.data = data;
         dashboardState.modelBundle = modelBundle;
         dashboardState.fighterMap = new Map(data.fighters.map(fighter => [fighter.name, fighter]));
-        dashboardState.modelEngine = new UfcModelEngine(modelBundle, dashboardState.fighterMap);
-        element('model-data-status').textContent = `Completed results through ${formatDate(modelBundle.meta.resultsAsOf)}; latest complete telemetry ${formatDate(modelBundle.meta.featuresAsOf)}. Model ${modelBundle.meta.version}. Per-fighter coverage is checked before scoring.`;
+        dashboardState.modelEngine = dashboardState.cardsOnly
+            ? new CardForecasts(data, dashboardState.fighterMap)
+            : new UfcModelEngine(modelBundle, dashboardState.fighterMap);
+        const stale = Math.floor(Date.now() / 86400000) - Date.parse(modelBundle.meta.resultsAsOf) / 86400000 > 8;
+        element('snapshot-status').textContent = stale ? 'Older snapshot' : 'Data coverage';
+        element('snapshot-status').parentElement.classList.toggle('is-stale', stale);
+        element('model-data-status').textContent = `Detailed stats through ${formatDate(modelBundle.meta.featuresAsOf)}. ${stale ? 'Later results and schedule changes may be missing. ' : ''}The model uses Elo when detailed stats are incomplete and skips unverified matchups.`;
+        if (dashboardState.cardsOnly) {
+            element('snapshot-status').textContent = stale ? 'Older card snapshot' : 'Published picks';
+            element('model-data-status').textContent = `Results through ${formatDate(data.meta.latestFightDate)}. Eligible upcoming fights show saved model forecasts. Other matchups use Elo only.${stale ? ' Recent results or card changes may be missing.' : ''}`;
+        }
         const options = UFC_SCORE_KEYS.map(key => `<option value="${key}">${UFC_SCORE_LABELS[key]}</option>`).join('');
         element('matchup-score-model').innerHTML = '<option value="best_available_score">Best available</option>' + options;
         element('model-focus-filter').innerHTML = '<option value="all">All models</option>' + options;
@@ -1569,9 +1783,17 @@ async function initializeDashboard() {
 
         const requestedView = window.location.hash.replace('#', '');
         setDashboardView(requestedView || 'overview', false);
+        window.addEventListener('hashchange', () => {
+            const view = window.location.hash.slice(1);
+            if (view !== 'main-content') setDashboardView(view, false);
+        });
     } catch (error) {
         console.error(error);
-        element('dashboard-loading').textContent = 'The MMA analytics data could not be loaded.';
+        element('snapshot-generated').textContent = 'Unavailable';
+        element('snapshot-latest').textContent = 'Unavailable';
+        element('dashboard-loading').hidden = false;
+        element('dashboard-loading').textContent = 'The UFC snapshot could not be verified. Refresh to retry.';
+        element('model-data-status').textContent = 'Forecasts are unavailable until the data passes validation.';
     }
 }
 

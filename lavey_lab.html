@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Lavey Lab | Sports predictions by Richard Lavey</title>
+    <meta name="description" content="Compare UFC fighters, test NHL roster changes, explore Stanley Cup chances and check how Richard Lavey's models fared against past results.">
+    <link rel="canonical" href="https://rclavey.github.io/resume_website/lavey_lab.html">
+    <link rel="stylesheet" href="css/styles.css?v=20261214">
+    <link rel="stylesheet" href="css/lavey-lab.css?v=20261214">
+    <script defer src="js/includeHeader.js?v=20261214"></script>
+    <script defer src="js/laveyLab.js?v=20261214"></script>
+</head>
+<body>
+    <header></header>
+    <main id="main-content" class="lab" tabindex="-1">
+        <section class="lab-hero" aria-labelledby="lab-title">
+            <div>
+                <p class="lab-label">Sports predictions by Richard Lavey</p>
+                <h1 id="lab-title">Lavey <span>Lab</span></h1>
+                <p class="lab-intro">Who wins the rematch? How far can a team go without its star? Try a matchup, change a lineup and see how the odds move.</p>
+            </div>
+            <div class="lab-demo" hidden>
+                <div class="lab-grid" aria-hidden="true"></div>
+                <div>
+                    <label for="lab-chance">Example win chance</label>
+                    <output for="lab-chance" id="lab-percent">60%</output>
+                    <input id="lab-chance" type="range" min="0" max="100" value="60" step="1">
+                    <p>Over 100 similar matchups, expect about <strong id="lab-count">60 wins</strong> on average.</p>
+                </div>
+            </div>
+        </section>
+        <div class="lab-sports">
+            <section class="lab-sport" id="ufc" aria-labelledby="lab-ufc">
+                <p class="lab-label">Mixed martial arts</p>
+                <h2 id="lab-ufc"><a href="elo_project.html">UFC predictor <span aria-hidden="true">↗</span></a></h2>
+                <p>See how two fighters’ ratings changed over their careers, then compare their chances of winning.</p>
+                <div class="lab-stat">
+                    <h3>Highest Elo among recent fighters</h3>
+                    <p class="lab-date">Check the data date in the UFC predictor.</p>
+                    <ol></ol>
+                    <p class="lab-note">At least one UFC appearance in the prior 730 days. Retired fighters can still qualify.</p>
+                </div>
+                <div class="lab-actions">
+                    <a class="lab-open" href="elo_project.html#matchup">Compare fighters <span aria-hidden="true">→</span></a>
+                    <a href="elo_project.html#cards">Fight cards</a>
+                    <a href="elo_project.html#leaderboard">Rankings</a>
+                    <a href="elo_project.html#models">Backtest</a>
+                </div>
+            </section>
+            <section class="lab-sport" id="nhl" aria-labelledby="lab-nhl">
+                <p class="lab-label">Ice hockey</p>
+                <h2 id="lab-nhl"><a href="hockey_predictor.html">NHL predictor <span aria-hidden="true">↗</span></a></h2>
+                <p>Scratch a player for one game or the rest of the season. Compare the new forecast with the original.</p>
+                <div class="lab-stat">
+                    <h3>Stanley Cup chances</h3>
+                    <p class="lab-date">Check the data date in the NHL predictor.</p>
+                    <ol></ol>
+                    <p class="lab-note">Top three teams by share of simulated championships.</p>
+                </div>
+                <div class="lab-actions">
+                    <a class="lab-open" href="hockey_predictor.html#matchup">Test a lineup <span aria-hidden="true">→</span></a>
+                    <a href="hockey_predictor.html#upcoming">Schedule</a>
+                    <a href="hockey_predictor.html#simulation">Cup race</a>
+                    <a href="hockey_predictor.html#model">Backtest</a>
+                </div>
+            </section>
+        </div>
+        <section class="lab-archive" aria-labelledby="archive-title">
+            <div>
+                <p class="lab-label">College basketball archive</p>
+                <h2 id="archive-title"><a href="march_madness_predictor.html">March Madness 2026 <span aria-hidden="true">↗</span></a></h2>
+            </div>
+            <p>Revisit the men’s bracket with ratings frozen before the tournament.</p>
+        </section>
+    </main>
+    <footer><p>&copy; 2026 Richard Lavey</p></footer>
+</body>
+</html>

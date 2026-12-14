@@ -1,0 +1,649 @@
+{
+  "model": "nhl-team-elo-v1",
+  "parameters": {
+    "initial_rating": 1000.0,
+    "k": 18.0,
+    "home_advantage": 32.0,
+    "season_regression": 0.2,
+    "elo_scale": 400.0
+  },
+  "method": "Retrospective fixed Elo at regular-season close, all bracket paths integrated. No tuning. First year starts level. Historical neutral sites incomplete.",
+  "excluded": {
+    "2020": "Expanded field and qualification round",
+    "2021": "Temporary divisions and reseeding"
+  },
+  "championSource": "https://www.nhl.com/news/topic/nhl-awards/nhl-stanley-cup-champions-winners-complete-list-287705398",
+  "years": [
+    {
+      "cupYear": 2017,
+      "lastInput": "2017-04-09",
+      "seasonGames": 1230,
+      "bracket": {
+        "Eastern": [
+          [
+            "WSH",
+            "TOR"
+          ],
+          [
+            "PIT",
+            "CBJ"
+          ],
+          [
+            "MTL",
+            "NYR"
+          ],
+          [
+            "OTT",
+            "BOS"
+          ]
+        ],
+        "Western": [
+          [
+            "CHI",
+            "NSH"
+          ],
+          [
+            "MIN",
+            "STL"
+          ],
+          [
+            "ANA",
+            "CGY"
+          ],
+          [
+            "EDM",
+            "SJS"
+          ]
+        ]
+      },
+      "favorite": "WSH",
+      "probabilities": {
+        "WSH": 0.31508442669351866,
+        "ANA": 0.09850752893192037,
+        "EDM": 0.09333801478156237,
+        "CHI": 0.07975888941529748,
+        "STL": 0.06552661418960727,
+        "MTL": 0.05751391986110547,
+        "PIT": 0.053055374581873045,
+        "BOS": 0.044462193708948154,
+        "CBJ": 0.039854231101512975,
+        "CGY": 0.03882115050005935,
+        "MIN": 0.03204959178978965,
+        "NYR": 0.023921904133540978,
+        "OTT": 0.018627443486554922,
+        "NSH": 0.016525662402996508,
+        "SJS": 0.012926702588497936,
+        "TOR": 0.010026351833214873
+      },
+      "actual": "PIT",
+      "championRank": 7,
+      "championProbability": 0.053055374581873045,
+      "hit": false
+    },
+    {
+      "cupYear": 2018,
+      "lastInput": "2018-04-08",
+      "seasonGames": 1271,
+      "bracket": {
+        "Eastern": [
+          [
+            "TBL",
+            "NJD"
+          ],
+          [
+            "BOS",
+            "TOR"
+          ],
+          [
+            "WSH",
+            "CBJ"
+          ],
+          [
+            "PIT",
+            "PHI"
+          ]
+        ],
+        "Western": [
+          [
+            "NSH",
+            "COL"
+          ],
+          [
+            "WPG",
+            "MIN"
+          ],
+          [
+            "VGK",
+            "LAK"
+          ],
+          [
+            "ANA",
+            "SJS"
+          ]
+        ]
+      },
+      "favorite": "NSH",
+      "probabilities": {
+        "NSH": 0.22034787054045418,
+        "WPG": 0.19920969290938564,
+        "WSH": 0.10368389403127887,
+        "TBL": 0.09405739025647235,
+        "ANA": 0.06856898682717791,
+        "BOS": 0.06256834006988554,
+        "PIT": 0.05838184359199473,
+        "TOR": 0.05552512649517083,
+        "VGK": 0.04030723218159426,
+        "CBJ": 0.0224535195972095,
+        "MIN": 0.01629535396981727,
+        "SJS": 0.016083063052659496,
+        "LAK": 0.014445529754278154,
+        "NJD": 0.013410835847942981,
+        "PHI": 0.011947239149770954,
+        "COL": 0.0027140817249072494
+      },
+      "actual": "WSH",
+      "championRank": 3,
+      "championProbability": 0.10368389403127887,
+      "hit": false
+    },
+    {
+      "cupYear": 2019,
+      "lastInput": "2019-04-06",
+      "seasonGames": 1271,
+      "bracket": {
+        "Eastern": [
+          [
+            "TBL",
+            "CBJ"
+          ],
+          [
+            "BOS",
+            "TOR"
+          ],
+          [
+            "WSH",
+            "CAR"
+          ],
+          [
+            "NYI",
+            "PIT"
+          ]
+        ],
+        "Western": [
+          [
+            "CGY",
+            "COL"
+          ],
+          [
+            "SJS",
+            "VGK"
+          ],
+          [
+            "NSH",
+            "DAL"
+          ],
+          [
+            "WPG",
+            "STL"
+          ]
+        ]
+      },
+      "favorite": "TBL",
+      "probabilities": {
+        "TBL": 0.5145182258116905,
+        "BOS": 0.07710785970858106,
+        "STL": 0.06181003420129737,
+        "WSH": 0.06065544686263303,
+        "CGY": 0.0530642846354756,
+        "NSH": 0.04510654203739496,
+        "CAR": 0.039811615813875934,
+        "SJS": 0.03082578223849118,
+        "NYI": 0.030760620053321846,
+        "WPG": 0.021973125104422626,
+        "CBJ": 0.018505504524047495,
+        "PIT": 0.015259135394031547,
+        "DAL": 0.01446243264915853,
+        "VGK": 0.008533343291591102,
+        "COL": 0.004485544994160755,
+        "TOR": 0.0031205026798265655
+      },
+      "actual": "STL",
+      "championRank": 3,
+      "championProbability": 0.06181003420129737,
+      "hit": false
+    },
+    {
+      "cupYear": 2022,
+      "lastInput": "2022-05-01",
+      "seasonGames": 1312,
+      "bracket": {
+        "Eastern": [
+          [
+            "FLA",
+            "WSH"
+          ],
+          [
+            "TOR",
+            "TBL"
+          ],
+          [
+            "CAR",
+            "BOS"
+          ],
+          [
+            "NYR",
+            "PIT"
+          ]
+        ],
+        "Western": [
+          [
+            "COL",
+            "NSH"
+          ],
+          [
+            "MIN",
+            "STL"
+          ],
+          [
+            "CGY",
+            "DAL"
+          ],
+          [
+            "EDM",
+            "LAK"
+          ]
+        ]
+      },
+      "favorite": "FLA",
+      "probabilities": {
+        "FLA": 0.23257339242939282,
+        "COL": 0.1578617075894288,
+        "MIN": 0.11674743013372647,
+        "TOR": 0.09833272154029776,
+        "EDM": 0.08799273159611035,
+        "CAR": 0.06503896701910686,
+        "BOS": 0.05917165606433486,
+        "CGY": 0.046367721940131244,
+        "NYR": 0.044844593319399044,
+        "TBL": 0.02909227353712653,
+        "STL": 0.026210115040365925,
+        "PIT": 0.011637889700111786,
+        "DAL": 0.008236012325279311,
+        "LAK": 0.007191378139784198,
+        "WSH": 0.004668610658739057,
+        "NSH": 0.004032798966665158
+      },
+      "actual": "COL",
+      "championRank": 2,
+      "championProbability": 0.1578617075894288,
+      "hit": false
+    },
+    {
+      "cupYear": 2023,
+      "lastInput": "2023-04-14",
+      "seasonGames": 1312,
+      "bracket": {
+        "Eastern": [
+          [
+            "BOS",
+            "FLA"
+          ],
+          [
+            "TOR",
+            "TBL"
+          ],
+          [
+            "CAR",
+            "NYI"
+          ],
+          [
+            "NJD",
+            "NYR"
+          ]
+        ],
+        "Western": [
+          [
+            "VGK",
+            "WPG"
+          ],
+          [
+            "EDM",
+            "LAK"
+          ],
+          [
+            "COL",
+            "SEA"
+          ],
+          [
+            "DAL",
+            "MIN"
+          ]
+        ]
+      },
+      "favorite": "BOS",
+      "probabilities": {
+        "BOS": 0.5489290668940701,
+        "COL": 0.1034811675328006,
+        "EDM": 0.10303905163875181,
+        "CAR": 0.051964983080736646,
+        "TOR": 0.0498025726614113,
+        "VGK": 0.04383295140477382,
+        "NJD": 0.020581825904309216,
+        "DAL": 0.019561588571408068,
+        "NYR": 0.018294581142229455,
+        "LAK": 0.013659313937884495,
+        "MIN": 0.010478116825501921,
+        "FLA": 0.004757479355790583,
+        "SEA": 0.003839217084433493,
+        "WPG": 0.0033445120623798908,
+        "TBL": 0.002396162449030814,
+        "NYI": 0.0020374094544876515
+      },
+      "actual": "VGK",
+      "championRank": 6,
+      "championProbability": 0.04383295140477382,
+      "hit": false
+    },
+    {
+      "cupYear": 2024,
+      "lastInput": "2024-04-18",
+      "seasonGames": 1312,
+      "bracket": {
+        "Eastern": [
+          [
+            "NYR",
+            "WSH"
+          ],
+          [
+            "CAR",
+            "NYI"
+          ],
+          [
+            "FLA",
+            "TBL"
+          ],
+          [
+            "BOS",
+            "TOR"
+          ]
+        ],
+        "Western": [
+          [
+            "DAL",
+            "VGK"
+          ],
+          [
+            "WPG",
+            "COL"
+          ],
+          [
+            "VAN",
+            "NSH"
+          ],
+          [
+            "EDM",
+            "LAK"
+          ]
+        ]
+      },
+      "favorite": "NYR",
+      "probabilities": {
+        "NYR": 0.19076269328507062,
+        "CAR": 0.18015513427505672,
+        "DAL": 0.14344049586720295,
+        "WPG": 0.09663597898985836,
+        "FLA": 0.09383152332828755,
+        "EDM": 0.057609946707746176,
+        "COL": 0.04921845349492792,
+        "BOS": 0.04571096468240022,
+        "NSH": 0.0373651035191149,
+        "VAN": 0.029516127700072715,
+        "TOR": 0.0256458395386833,
+        "TBL": 0.018281006158750515,
+        "LAK": 0.01219339407469281,
+        "VGK": 0.009717452066807167,
+        "NYI": 0.006704364450089373,
+        "WSH": 0.0032115218612386548
+      },
+      "actual": "FLA",
+      "championRank": 5,
+      "championProbability": 0.09383152332828755,
+      "hit": false
+    },
+    {
+      "cupYear": 2025,
+      "lastInput": "2025-04-17",
+      "seasonGames": 1312,
+      "bracket": {
+        "Eastern": [
+          [
+            "WSH",
+            "MTL"
+          ],
+          [
+            "CAR",
+            "NJD"
+          ],
+          [
+            "TOR",
+            "OTT"
+          ],
+          [
+            "TBL",
+            "FLA"
+          ]
+        ],
+        "Western": [
+          [
+            "WPG",
+            "STL"
+          ],
+          [
+            "DAL",
+            "COL"
+          ],
+          [
+            "VGK",
+            "MIN"
+          ],
+          [
+            "LAK",
+            "EDM"
+          ]
+        ]
+      },
+      "favorite": "WPG",
+      "probabilities": {
+        "WPG": 0.22868496555738207,
+        "TOR": 0.2186170234264967,
+        "LAK": 0.07586986386803582,
+        "VGK": 0.07174482956426127,
+        "COL": 0.07083595116067407,
+        "WSH": 0.061604629229127295,
+        "TBL": 0.04444046353425323,
+        "EDM": 0.044190180428103853,
+        "CAR": 0.041588826357931194,
+        "STL": 0.03216576344015656,
+        "DAL": 0.031144061903342256,
+        "FLA": 0.030065116244731377,
+        "OTT": 0.02758039533423284,
+        "MTL": 0.009258297366906348,
+        "MIN": 0.007840917639052467,
+        "NJD": 0.004368714945312584
+      },
+      "actual": "FLA",
+      "championRank": 12,
+      "championProbability": 0.030065116244731377,
+      "hit": false
+    },
+    {
+      "cupYear": 2026,
+      "lastInput": "2026-04-16",
+      "seasonGames": 1312,
+      "bracket": {
+        "Eastern": [
+          [
+            "CAR",
+            "OTT"
+          ],
+          [
+            "PIT",
+            "PHI"
+          ],
+          [
+            "BUF",
+            "BOS"
+          ],
+          [
+            "TBL",
+            "MTL"
+          ]
+        ],
+        "Western": [
+          [
+            "COL",
+            "LAK"
+          ],
+          [
+            "DAL",
+            "MIN"
+          ],
+          [
+            "VGK",
+            "UTA"
+          ],
+          [
+            "EDM",
+            "ANA"
+          ]
+        ]
+      },
+      "favorite": "COL",
+      "probabilities": {
+        "COL": 0.2374907930607569,
+        "CAR": 0.1880235902214925,
+        "BUF": 0.1442454724491906,
+        "DAL": 0.10462433932424588,
+        "MTL": 0.07623861635529566,
+        "TBL": 0.05892446232740624,
+        "OTT": 0.036406252812334436,
+        "PHI": 0.03622962533043663,
+        "MIN": 0.02948421961508234,
+        "UTA": 0.02444218736038182,
+        "EDM": 0.02242289099433687,
+        "VGK": 0.012761238699800764,
+        "BOS": 0.012055937094811247,
+        "PIT": 0.007786079100735535,
+        "ANA": 0.007388591650916451,
+        "LAK": 0.001475703602776147
+      },
+      "actual": "CAR",
+      "championRank": 2,
+      "championProbability": 0.1880235902214925,
+      "hit": false
+    }
+  ],
+  "hits": 0,
+  "contests": 8,
+  "accuracy": 0.0,
+  "uniformPerYear": 0.0625,
+  "uniformExpectedHits": 0.5,
+  "uniformNoHitsProbability": 0.5967194738332182,
+  "uniformAtLeastObserved": 1.0,
+  "meanChampionLogLoss": 2.562719305905005,
+  "uniformChampionLogLoss": 2.772588722239781,
+  "teamFeatureChecks": {
+    "2025-26": {
+      "homeRate": {
+        "games": 1312,
+        "correct": 685,
+        "accuracy": 0.5221036585365854,
+        "accuracy_ci_low": 0.4950497578071482,
+        "accuracy_ci_high": 0.5490285007179949,
+        "log_loss": 0.69305344592067,
+        "brier": 0.2499509464899779,
+        "first_date": "2025-10-07",
+        "last_date": "2026-04-16"
+      },
+      "teamOnly": {
+        "games": 1312,
+        "correct": 686,
+        "accuracy": 0.5228658536585366,
+        "accuracy_ci_low": 0.4958115761960753,
+        "accuracy_ci_high": 0.5497866222782106,
+        "log_loss": 0.6987561016498453,
+        "brier": 0.25240374521436604,
+        "first_date": "2025-10-07",
+        "last_date": "2026-04-16"
+      },
+      "plusHome": {
+        "games": 1312,
+        "correct": 699,
+        "accuracy": 0.5327743902439024,
+        "accuracy_ci_low": 0.5057209345548265,
+        "accuracy_ci_high": 0.5596364832583166,
+        "log_loss": 0.6987715010003371,
+        "brier": 0.2522520202994712,
+        "first_date": "2025-10-07",
+        "last_date": "2026-04-16"
+      },
+      "plusRegression": {
+        "games": 1312,
+        "correct": 698,
+        "accuracy": 0.5320121951219512,
+        "accuracy_ci_low": 0.5049582987122745,
+        "accuracy_ci_high": 0.5588791791517258,
+        "log_loss": 0.6950725430427097,
+        "brier": 0.25064536381924335,
+        "first_date": "2025-10-07",
+        "last_date": "2026-04-16"
+      }
+    },
+    "2021-22 to 2025-26": {
+      "homeRate": {
+        "games": 6560,
+        "correct": 3524,
+        "accuracy": 0.5371951219512195,
+        "accuracy_ci_low": 0.5251109252034555,
+        "accuracy_ci_high": 0.5492357821418615,
+        "log_loss": 0.6905138674618452,
+        "brier": 0.24868413529174824,
+        "first_date": "2021-10-12",
+        "last_date": "2026-04-16"
+      },
+      "teamOnly": {
+        "games": 6560,
+        "correct": 3800,
+        "accuracy": 0.5792682926829268,
+        "accuracy_ci_low": 0.5672788629406781,
+        "accuracy_ci_high": 0.5911649395985218,
+        "log_loss": 0.6751735988022237,
+        "brier": 0.2408018578375641,
+        "first_date": "2021-10-12",
+        "last_date": "2026-04-16"
+      },
+      "plusHome": {
+        "games": 6560,
+        "correct": 3844,
+        "accuracy": 0.5859756097560975,
+        "accuracy_ci_low": 0.5740094257114381,
+        "accuracy_ci_high": 0.5978411601195401,
+        "log_loss": 0.6721669709143702,
+        "brier": 0.23937904041916624,
+        "first_date": "2021-10-12",
+        "last_date": "2026-04-16"
+      },
+      "plusRegression": {
+        "games": 6560,
+        "correct": 3849,
+        "accuracy": 0.5867378048780488,
+        "accuracy_ci_low": 0.5747744060773609,
+        "accuracy_ci_high": 0.5985996778549562,
+        "log_loss": 0.6700852862253468,
+        "brier": 0.23858009611684164,
+        "first_date": "2021-10-12",
+        "last_date": "2026-04-16"
+      }
+    }
+  }
+}

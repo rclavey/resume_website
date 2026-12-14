@@ -1516,3 +1516,31 @@ pre {
         border: 2px solid CanvasText;
     }
 }
+
+/* Keep the sports section reachable in the shared sticky navigation. */
+.nav-menu .lab-nav > a { color: #0f53bd; }
+.nav-menu .lab-nav.in-lab > a,
+.nav-menu .lab-nav > a:hover { color: white; background: #114fb8; border-color: #114fb8; }
+.project-card.lab-project::before { background: #1362e8; }
+.project-card.lab-project a { color: #104cae; text-decoration-color: #87b8ff; }
+@media (min-width: 761px) {
+    .nav-menu > li > ul {
+        top: 100%;
+        max-height: calc(100vh - 90px);
+        overflow-y: auto;
+    }
+    .nav-menu .lab-nav > ul { right: 0; left: auto; }
+}
+@media (min-width: 761px) and (max-width: 930px) {
+    nav.site-nav { gap: 8px; }
+    .nav-menu > li > a { padding: 9px 7px; font-size: .88rem; }
+}
+@media (max-width: 760px) {
+    nav.site-nav { gap: 0; }
+    nav .nav-menu.is-open {
+        max-height: calc(100vh - 64px);
+        max-height: calc(100dvh - 64px);
+        overflow-y: auto;
+        overscroll-behavior: contain;
+    }
+}

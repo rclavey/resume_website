@@ -1,0 +1,40 @@
+{
+  "ufc": {
+    "through": "2026-12-12",
+    "built": "2026-12-14T04:54:08.783806+00:00",
+    "leaders": [
+      [
+        "Islam Makhachev",
+        1251.897
+      ],
+      [
+        "Alexander Volkanovski",
+        1192.74
+      ],
+      [
+        "Max Holloway",
+        1188.067
+      ]
+    ],
+    "stats": "2026-12-12"
+  },
+  "nhl": {
+    "through": "2026-12-13",
+    "built": "2026-12-14T04:48:35+00:00",
+    "leaders": [
+      [
+        "Carolina Hurricanes",
+        0.2463
+      ],
+      [
+        "New Jersey Devils",
+        0.12825
+      ],
+      [
+        "Edmonton Oilers",
+        0.0981
+      ]
+    ],
+    "runs": 20000
+  }
+}

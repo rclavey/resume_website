@@ -51,11 +51,12 @@ function hpLeagueOptions(selected) {
 
 function hpSetLeague(key, view = hpState.view) {
     if (!hpState.data.leagues[key]) return;
+    hpStopRun();
     hpState.league = key;
     hpState.customSimulation = null;
     hp('hp-league').value = key;
-    hpShowView(view);
     hpRenderLeague();
+    hpShowView(view);
 }
 
 function hpShowView(view) {
@@ -63,11 +64,20 @@ function hpShowView(view) {
     document.querySelectorAll('[data-hp-view]').forEach((button) => {
         if (button.getAttribute('role') === 'tab') {
             button.setAttribute('aria-selected', String(button.dataset.hpView === view));
+            if (button.dataset.hpView === view && button.parentElement?.scrollWidth > button.parentElement?.clientWidth) {
+                const strip = button.parentElement;
+                const relative = button.getBoundingClientRect().left - strip.getBoundingClientRect().left;
+                strip.scrollLeft += relative + (button.offsetWidth - strip.clientWidth) / 2;
+            }
         }
     });
     document.querySelectorAll('[data-hp-panel]').forEach((panel) => {
         panel.hidden = panel.dataset.hpPanel !== view;
     });
+    hpArrangeLab();
+    if (view === 'matchup') hpHistory();
+    if (view === 'model') hpCupCheck();
+    if (view === 'matchup' || view === 'simulation' || view === 'rosters') hpLoadRosters();
 }
 
 function hpBarRows(items, value, label, { percentage = false, baseline = null, limit = 12 } = {}) {
@@ -79,7 +89,7 @@ function hpBarRows(items, value, label, { percentage = false, baseline = null, l
     const span = Math.max(1e-9, maximum - minimum);
     return rows.map((item) => {
         const raw = value(item);
-        const width = percentage ? Math.max(1.5, raw * 100) : Math.max(2, ((raw - minimum) / span) * 100);
+        const width = percentage ? raw * 100 : Math.max(2, ((raw - minimum) / span) * 100);
         const formatted = percentage ? hpPercent(raw) : hpFormat(raw, raw < 100 ? 1 : 0);
         return `<div class="hp-bar" title="${hpEscape(label(item))}: ${formatted}">
             <span class="hp-bar-label">${hpEscape(label(item))}</span>
@@ -92,7 +102,7 @@ function hpBarRows(items, value, label, { percentage = false, baseline = null, l
 function hpRenderDashboard() {
     const league = hpLeague();
     const metric = hpMetric();
-    const simulation = hpSimulation();
+    const simulation = hpPublishedSimulation();
     const coverage = league.coverage;
     const current = Boolean(league.activeModel);
     hp('hp-overview-heading').textContent = `${league.name} ${current ? 'forecast' : 'research archive'}`;
@@ -106,7 +116,7 @@ function hpRenderDashboard() {
     hp('hp-eval-period').textContent = league.evaluation?.primaryLabel || `Historical aggregate through ${hpDate(league.sourceLastGame)}`;
     hp('hp-roster-coverage').textContent = current ? 'Team results' : hpPercent(coverage.player_boxscore_share);
     hp('hp-coverage-label').textContent = current ? 'Current model inputs' : 'Archived roster coverage';
-    hp('hp-coverage-note').textContent = current ? 'Player and goalie quality not estimated' : 'Historical games with player box scores';
+    hp('hp-coverage-note').textContent = current ? 'Injury scenarios are separate' : 'Historical games with player box scores';
     hp('hp-regular-winner').textContent = simulation.regularSeasonWinner;
     hp('hp-regular-winner-odds').textContent = `${hpPercent(simulation.regularSeasonWinnerProbability)} chance to finish first`;
     hp('hp-playoff-winner').textContent = simulation.playoffWinner;
@@ -131,15 +141,7 @@ function hpRenderDashboard() {
         return `<tr><td class="hp-rank">${index + 1}</td><td class="hp-team-cell">${hpEscape(team.name)}</td><td>${hpFormat(team[`${hpState.model}_elo`], 1)}</td><td>${hpFormat(forecast.averagePoints, 1)}</td><td>${hpPercent(forecast.regularSeasonWinProbability)}</td><td class="${forecast.playoffWinProbability >= .1 ? 'hp-prob-high' : ''}">${hpPercent(forecast.playoffWinProbability)}</td></tr>`;
     }).join('');
     hp('hp-upcoming-card').hidden = !current;
-    if (current) {
-        const upcoming = (league.upcoming || []).filter((game) => new Date(game.startTimeUTC) > new Date()).slice(0, 40);
-        hp('hp-upcoming-period').textContent = `${upcoming.length} next games · snapshot ${hpDate(league.sourceLastGame)}`;
-        hp('hp-upcoming-table').innerHTML = upcoming.map((g) => {
-            const start = new Intl.DateTimeFormat('en-US', {timeZone: 'America/New_York', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit'}).format(new Date(g.startTimeUTC));
-            const home = g.homeProbability >= .5;
-            return `<tr><td>${hpEscape(start)} ET</td><td class="hp-team-cell">${hpEscape(g.awayName)} at ${hpEscape(g.homeName)}</td><td>${hpPercent(g.homeProbability)}</td><td>${hpEscape(home ? g.homeName : g.awayName)}</td><td>${hpPercent(Math.max(g.homeProbability, 1 - g.homeProbability))}</td></tr>`;
-        }).join('') || '<tr><td colspan="5">No future games remain in this snapshot. Refresh the source before publishing new predictions.</td></tr>';
-    }
+    if (current) hpUpcoming(true);
 }
 
 function hpFillTeamSelect(leagueKey, select, preferred, fallbackIndex = 0) {
@@ -152,72 +154,81 @@ function hpFindTeam(leagueKey, name) {
     return hpState.data.leagues[leagueKey].teams.find((team) => team.name === name);
 }
 
-function hpExpected(ratingA, ratingB, adjustment = 0) {
-    return 1 / (1 + 10 ** ((ratingB - ratingA - adjustment) / 400));
+function hpExpected(ratingA, ratingB, adjustment = 0, scale = 400) {
+    return 1 / (1 + 10 ** ((ratingB - ratingA - adjustment) / scale));
 }
 
-function hpTeamCard(team, leagueKey, probability) {
-    const league = hpState.data.leagues[leagueKey];
-    const rosterLabel = team.roster_source || (league.coverage.player_boxscore_share ? 'Latest game roster' : 'Team fallback rating');
+function hpTeamCard(team, shift, probability) {
+    const base = team[hpState.model + '_elo'];
+    const rating = hpState.rosters?.currentRatings?.[team.abbrev];
+    const lineup = Number.isFinite(rating) ? hpFormat(rating, 1) : 'Unavailable';
     return `<article class="hp-team-profile">
-        <header><div><p class="hp-kicker">${hpEscape(league.name)}</p><h3>${hpEscape(team.name)}</h3></div><span>${hpEscape(rosterLabel)}</span></header>
-        <dl><div><dt>${hpEscape(hpModelName(hpState.model))}</dt><dd>${hpFormat(team[`${hpState.model}_elo`], 1)}</dd></div><div><dt>Win probability</dt><dd>${hpPercent(probability)}</dd></div><div><dt>Roster players</dt><dd>${hpFormat(team.roster_players || 0)}</dd></div></dl>
+        <header><h3>${hpEscape(team.name)}</h3><span>${hpPercent(probability)} win chance</span></header>
+        <dl><div><dt>Team Elo</dt><dd>${hpFormat(base, 1)}</dd></div>
+        <div><dt>Scenario Elo</dt><dd>${hpFormat(base + shift, 1)}</dd></div>
+        ${hpLeague().activeModel ? `<div><dt>Lineup estimate</dt><dd>${lineup}</dd></div>` : `<div><dt>Rated players</dt><dd>${hpFormat(team.roster_players || 0)}</dd></div>`}</dl>
     </article>`;
 }
 
 function hpRenderMatchup() {
-    const leagueA = hp('hp-league-a').value;
-    const leagueB = hp('hp-league-b').value;
-    const teamA = hpFindTeam(leagueA, hp('hp-team-a').value);
-    const teamB = hpFindTeam(leagueB, hp('hp-team-b').value);
-    if (!teamA || !teamB) return;
-    if (leagueA !== leagueB || (leagueA === leagueB && teamA.name === teamB.name)) {
-        hp('hp-name-a').textContent = teamA.name;
-        hp('hp-name-b').textContent = teamB.name;
-        ['a', 'b'].forEach((side) => {
-            hp(`hp-prob-${side}`).style.width = '50%';
-            hp(`hp-prob-${side}`).querySelector('span').textContent = 'Unavailable';
-        });
-        hp('hp-matchup-pick').textContent = leagueA !== leagueB ? 'Cross-league comparison unavailable' : 'Choose two different clubs';
-        hp('hp-matchup-probability').textContent = '';
-        hp('hp-matchup-detail').textContent = 'A shared numeric Elo scale does not establish a validated probability between competitions. The current NHL benchmark is also separate from archived player Elo.';
-        hp('hp-cross-league-note').textContent = 'Use two different clubs from the same competition.';
-        hp('hp-matchup-cards').innerHTML = '';
+    const league = hpLeague();
+    const [a, b] = hpSelectedTeams();
+    if (!a || !b) return;
+    const valid = a.name !== b.name;
+    const active = Boolean(league.activeModel);
+    const shifts = hpShifts();
+    const adjusted = Object.values(shifts).some(Boolean);
+    hp('hp-name-a').textContent = a.name;
+    hp('hp-name-b').textContent = b.name;
+    hp('hp-chart-jump').hidden = hp('history').hidden = !active || !valid;
+    hp('hp-carry').hidden = !adjusted || !valid;
+    hp('hp-comparison').hidden = !adjusted || !valid;
+    hp('hp-run-simulation').disabled = Boolean(hpState.running) || !adjusted || !valid;
+    hp('hp-run-note').textContent = !valid ? 'Choose two different clubs.' : !adjusted
+        ? 'Choose a player out or enter an Elo change. The published projection appears below.'
+        : 'Every remaining game and playoff round uses your changes. Completed games stay fixed.';
+    if (!valid) {
+        for (const side of ['a', 'b']) {
+            hp('hp-prob-' + side).style.width = '50%';
+            hp('hp-prob-' + side).querySelector('span').textContent = 'N/A';
+        }
+        hp('hp-matchup-pick').textContent = 'Choose two different clubs';
+        for (const id of ['hp-matchup-probability', 'hp-matchup-detail', 'hp-cross-league-note', 'hp-matchup-cards']) hp(id).textContent = '';
         return;
     }
-    const ratingA = Number(teamA[`${hpState.model}_elo`]);
-    const ratingB = Number(teamB[`${hpState.model}_elo`]);
+    const key = hpState.model + '_elo';
+    const changeA = shifts[a.abbrev] || 0, changeB = shifts[b.abbrev] || 0;
     const venue = hp('hp-venue').value;
-    const adjustment = venue === 'a' ? hpState.data.model.home_advantage : venue === 'b' ? -hpState.data.model.home_advantage : 0;
-    const probabilityA = hpExpected(ratingA, ratingB, adjustment);
-    const probabilityB = 1 - probabilityA;
-    const winnerA = probabilityA >= .5;
-    hp('hp-name-a').textContent = teamA.name;
-    hp('hp-name-b').textContent = teamB.name;
-    hp('hp-prob-a').style.width = `${probabilityA * 100}%`;
-    hp('hp-prob-b').style.width = `${probabilityB * 100}%`;
-    hp('hp-prob-a').querySelector('span').textContent = hpPercent(probabilityA);
-    hp('hp-prob-b').querySelector('span').textContent = hpPercent(probabilityB);
-    hp('hp-matchup-pick').textContent = winnerA ? teamA.name : teamB.name;
-    hp('hp-matchup-probability').textContent = `${hpPercent(Math.max(probabilityA, probabilityB))} projected winner`;
-    const venueText = venue === 'neutral' ? 'neutral ice' : `${venue === 'a' ? teamA.name : teamB.name} home ice (+${hpFormat(hpState.data.model.home_advantage)} Elo)`;
-    hp('hp-matchup-detail').textContent = `${hpModelName(hpState.model, hpState.data.leagues[leagueA])} · ${teamA.name} ${hpFormat(ratingA, 1)} vs. ${teamB.name} ${hpFormat(ratingB, 1)} · ${venueText}`;
-    const crossLeague = leagueA !== leagueB;
-    hp('hp-cross-league-note').textContent = crossLeague
-        ? `${hpState.model === 'combined' ? 'Combined Elo uses the shared cross-league scale.' : 'League-only ratings are isolated; use this cross-league result cautiously or switch to Combined Elo.'}`
-        : `Both clubs are rated inside ${hpState.data.leagues[leagueA].name}. Inputs through ${hpDate(hpState.data.leagues[leagueA].sourceLastGame)}. ${hpState.data.leagues[leagueA].activeModel ? 'Player/goalie news is not included.' : 'Archived exploratory estimate; not a current forecast.'}`;
-    hp('hp-matchup-cards').innerHTML = hpTeamCard(teamA, leagueA, probabilityA) + hpTeamCard(teamB, leagueB, probabilityB);
+    const params = league.parameters || hpState.data.model;
+    const ice = params.home_advantage;
+    const adjustment = venue === 'a' ? ice : venue === 'b' ? -ice : 0;
+    const before = hpExpected(a[key], b[key], adjustment, params.elo_scale);
+    const p = hpExpected(a[key] + changeA, b[key] + changeB, adjustment, params.elo_scale);
+    hp('hp-prob-a').style.width = `${p * 100}%`;
+    hp('hp-prob-b').style.width = `${(1 - p) * 100}%`;
+    hp('hp-prob-a').querySelector('span').textContent = hpPercent(p);
+    hp('hp-prob-b').querySelector('span').textContent = hpPercent(1 - p);
+    hp('hp-matchup-pick').textContent = p === .5 ? 'Even matchup' : p > .5 ? a.name : b.name;
+    hp('hp-matchup-probability').textContent = `${hpPercent(Math.max(p, 1 - p))} ${adjusted ? 'with changes' : 'win chance'}`;
+    hp('hp-comparison').textContent = `${a.abbrev} ${hpPercent(before)} → ${hpPercent(p)} (${hpSigned((p - before) * 100)} points)  ·  ${b.abbrev} ${hpPercent(1 - before)} → ${hpPercent(1 - p)} (${hpSigned((before - p) * 100)} points)`;
+    const venueText = venue === 'neutral' ? 'Neutral ice' : `${venue === 'a' ? a.name : b.name} home ice (+${hpFormat(ice)} Elo)`;
+    hp('hp-matchup-detail').textContent = `${venueText} · ${hpModelName(hpState.model)} through ${hpDate(league.sourceLastGame)}`;
+    hp('hp-cross-league-note').textContent = active
+        ? 'Team Elo uses results. The lineup estimate combines individual ratings from projected lines. Only the Elo changes you choose affect these odds.'
+        : 'Archived research with historical lineups and ratings.';
+    hp('hp-matchup-cards').innerHTML = hpTeamCard(a, changeA, p) + hpTeamCard(b, changeB, 1 - p);
 }
 
 function hpRenderSimulation() {
     const league = hpLeague();
     const simulation = hpSimulation();
     const custom = hpState.customSimulation && hpState.customSimulation.league === hpState.league && hpState.customSimulation.model === hpState.model;
-    hp('hp-simulation-heading').textContent = `${league.season} ${league.name} ${league.activeModel ? 'Monte Carlo Forecast' : 'Archived Scenario'}`;
+    hp('hp-simulation-heading').textContent = `${league.season} ${league.activeModel ? 'Stanley Cup race' : league.name + ' archive'}`;
     hp('hp-simulation-status').textContent = custom
-        ? `Showing your ${hpFormat(simulation.runs)}-run browser simulation.`
-        : `Published ${hpFormat(simulation.runs)}-run ${hpModelName(hpState.model)}. ${simulation.seed ? `Fixed seed ${simulation.seed}.` : 'Historical simplified scenario.'} No approximate browser rerun is substituted.`;
-    hp('hp-runs').innerHTML = `<option>${hpFormat(simulation.runs)}</option>`;
+        ? `Scenario · ${hpFormat(simulation.runs)} paired seasons · seed ${simulation.seed}. Changes compare two browser runs with the same draws. The dashboard keeps the published forecast.`
+        : `Published ${hpFormat(simulation.runs)}-run ${hpModelName(hpState.model)}. ${simulation.seed ? 'Fixed seed ' + simulation.seed + '.' : 'Historical simplified scenario.'}`;
+    hp('hp-changes').hidden = !custom;
+    if (custom) hpRenderDifferences(simulation);
     hp('hp-sim-regular').textContent = simulation.regularSeasonWinner;
     hp('hp-sim-regular-prob').textContent = `${hpPercent(simulation.regularSeasonWinnerProbability)} first-place probability`;
     hp('hp-sim-playoff').textContent = simulation.playoffWinner;
@@ -229,9 +240,14 @@ function hpRenderSimulation() {
     const byPlayoffs = [...simulation.teams].sort((a, b) => b.playoffWinProbability - a.playoffWinProbability);
     hp('hp-points-bars').innerHTML = hpBarRows(byPoints, (team) => team.averagePoints, (team) => team.name, { baseline: Math.min(...byPoints.map((team) => team.averagePoints)) - 2, limit: Math.min(16, byPoints.length) });
     hp('hp-playoff-bars').innerHTML = hpBarRows(byPlayoffs, (team) => team.playoffWinProbability, (team) => team.name, { percentage: true, limit: Math.min(16, byPlayoffs.length) });
-    hp('hp-simulation-table').innerHTML = byPoints.map((team, index) => `<tr><td class="hp-rank">${index + 1}</td><td class="hp-team-cell">${hpEscape(team.name)}</td><td>${hpFormat(team.elo, 1)}</td><td>${hpFormat(team.averageWins, 1)}</td><td>${hpFormat(team.averagePoints, 1)}</td><td>${hpPercent(team.playoffProbability)}</td><td>${hpPercent(team.regularSeasonWinProbability)}</td><td class="${team.playoffWinProbability >= .1 ? 'hp-prob-high' : ''}">${hpPercent(team.playoffWinProbability)}</td></tr>`).join('');
+    function delta(team, field, factor = 100) {
+        if (!custom) return '';
+        const diff = (team[field] - team.baseline[field]) * factor;
+        return `<small class="hp-delta ${diff < 0 ? 'hp-minus' : ''}">${hpSigned(diff)}${factor === 100 ? ' pp' : ''}</small>`;
+    }
+    hp('hp-simulation-table').innerHTML = byPoints.map((team, index) => `<tr><td class="hp-rank">${index + 1}</td><td class="hp-team-cell">${hpEscape(team.name)}</td><td>${hpFormat(team.elo, 1)}</td><td>${hpFormat(team.averageWins, 1)}</td><td>${hpFormat(team.averagePoints, 1)}${delta(team, 'averagePoints', 1)}</td><td>${hpPercent(team.playoffProbability)}${delta(team, 'playoffProbability')}</td><td>${hpPercent(team.regularSeasonWinProbability)}${delta(team, 'regularSeasonWinProbability')}</td><td>${Number.isFinite(team.cupFinalProbability) ? hpPercent(team.cupFinalProbability) : 'N/A'}${delta(team, 'cupFinalProbability')}</td><td class="${team.playoffWinProbability >= .1 ? 'hp-prob-high' : ''}">${hpPercent(team.playoffWinProbability)}${delta(team, 'playoffWinProbability')}</td></tr>`).join('');
     hp('hp-simulation-method').innerHTML = simulation.assumptions
-        ? `<strong>Forecast assumptions:</strong><ul>${simulation.assumptions.map((note) => `<li>${hpEscape(note)}</li>`).join('')}</ul><p>${hpFormat(simulation.completedGames)} completed games are fixed; only ${hpFormat(simulation.games)} remaining games are simulated. Prior-season extra-time frequency: ${hpPercent(simulation.overtimeRate)}. A 50% estimate has about ±${hpFormat(100 * 1.96 * Math.sqrt(.25 / simulation.runs), 1)} percentage points of Monte Carlo sampling error; model uncertainty is additional.</p>`
+        ? `<strong>${custom ? 'Published assumptions before your manual changes' : 'Forecast assumptions'}</strong><ul>${simulation.assumptions.map((note) => `<li>${hpEscape(note)}</li>`).join('')}</ul><p>${hpFormat(simulation.completedGames)} completed games are fixed; only ${hpFormat(simulation.games)} remaining games are simulated. Prior-season extra-time frequency: ${hpPercent(simulation.overtimeRate)}. A 50% estimate has about ±${hpFormat(100 * 1.96 * Math.sqrt(.25 / simulation.runs), 1)} percentage points of Monte Carlo sampling error; model uncertainty is additional.</p>`
         : `<strong>Archived simplified scenario:</strong> ${hpEscape(league.archiveNote || '')} The original generator used a balanced full-season schedule, generic qualification and neutral playoff series. These results are retained for research provenance and must not be presented as current league title odds.`;
 }
 
@@ -239,14 +255,14 @@ function hpRenderRosters() {
     const league = hpLeague();
     const teamSelect = hp('hp-roster-team');
     const previous = teamSelect.value;
-    const rosterTeamNames = league.activeModel
-        ? [...new Set((league.archivedPlayerModel?.players || []).map((player) => player.team))]
-        : league.teams.map((team) => team.name);
+    const rosterTeamNames = league.teams.map(team => team.name);
     teamSelect.innerHTML = '<option value="all">All teams</option>' + rosterTeamNames.sort((a, b) => a.localeCompare(b))
         .map((name) => `<option value="${hpEscape(name)}">${hpEscape(name)}</option>`).join('');
     teamSelect.value = [...teamSelect.options].some((option) => option.value === previous) ? previous : 'all';
     hp('hp-roster-source').textContent = league.activeModel
-        ? `Archived player Elo through ${hpDate(league.archivedPlayerModel?.sourceLastGame)}. Not used by the current team benchmark.`
+        ? hpState.rosters?.currentPlayers
+            ? `Projected lines · individual ratings through ${hpDate(hpState.rosters.meta.lastDate)}. See Matchup Lab for sources.`
+            : `Archived player Elo through ${hpDate(league.archivedPlayerModel?.sourceLastGame)}.`
         : `Latest model rosters · games through ${hpDate(league.sourceLastGame)}`;
     const ratingKey = `${hpState.model}_elo`;
     const teams = [...league.teams].sort((a, b) => b[ratingKey] - a[ratingKey]);
@@ -260,15 +276,20 @@ function hpFilterPlayers() {
     const search = hp('hp-player-search').value.trim().toLocaleLowerCase();
     const position = hp('hp-position').value;
     const ratingKey = `${hpState.model}_elo`;
-    const playerSource = league.activeModel ? (league.archivedPlayerModel?.players || []) : league.players;
+    const projected = league.activeModel && hpState.rosters?.currentPlayers;
+    const playerSource = projected ? league.teams.flatMap(t => (projected[t.abbrev] || []).map(p => ({
+        ...p, team: t.name, [ratingKey]: p.rating,
+        last_game: hpState.rosters.currentSources[t.abbrev].date
+    }))) : league.activeModel ? (league.archivedPlayerModel?.players || []) : league.players;
+    document.querySelector('.hp-roster-table th:last-child').textContent = projected ? 'Lineup date' : 'Last game';
     const players = playerSource.filter((player) => (
         (selectedTeam === 'all' || player.team === selectedTeam)
         && (position === 'all' || player.position === position)
         && (!search || `${player.name} ${player.team}`.toLocaleLowerCase().includes(search))
     )).sort((a, b) => Number(b[ratingKey]) - Number(a[ratingKey]) || a.name.localeCompare(b.name));
-    hp('hp-player-count').textContent = `${hpFormat(players.length)} players`;
-    hp('hp-player-table-title').textContent = league.activeModel ? 'Archived Player Ratings' : selectedTeam === 'all' ? 'Archived Rated Players' : `${selectedTeam} Archived Roster`;
-    hp('hp-player-table').innerHTML = players.length ? players.slice(0, 300).map((player) => `<tr><td class="hp-team-cell">${hpEscape(player.name)}</td><td>${hpEscape(player.team)}</td><td><span class="hp-position">${hpEscape(player.position)}</span></td><td>${player.last_game ? hpFormat(player[ratingKey], 1) : 'Unrated'}</td><td>${hpDate(player.last_game)}</td></tr>`).join('') : `<tr><td colspan="5" class="hp-empty">${league.coverage.player_boxscore_share ? 'No players match these filters.' : 'No player estimates are available for this selection.'}</td></tr>`;
+    hp('hp-player-count').textContent = `${hpFormat(players.length)} ${players.length === 1 ? "player" : "players"}`;
+    hp('hp-player-table-title').textContent = projected ? 'Projected Lineups' : league.activeModel ? 'Archived Player Ratings' : selectedTeam === 'all' ? 'Archived Rated Players' : `${selectedTeam} Archived Roster`;
+    hp('hp-player-table').innerHTML = players.length ? players.map((player) => `<tr><td class="hp-team-cell">${hpEscape(player.name)}</td><td>${hpEscape(player.team)}</td><td><span class="hp-position">${hpEscape(player.position)}</span></td><td>${player.last_game && Number.isFinite(player[ratingKey]) ? hpFormat(player[ratingKey], 1) : 'Unrated'}</td><td>${hpDate(player.last_game)}</td></tr>`).join('') : `<tr><td colspan="5" class="hp-empty">${projected || league.coverage.player_boxscore_share ? 'No players match these filters.' : 'No player estimates are available for this selection.'}</td></tr>`;
 }
 
 function hpRecommendationName(value) {
@@ -319,43 +340,27 @@ function hpRenderLeague() {
     hp('hp-status-title').textContent = !current ? 'Archived research.' : daysOld > 2 ? 'Data refresh needed.' : 'Experimental team-results benchmark.';
     hp('hp-freshness-note').textContent = !current
         ? `Source games end ${hpDate(league.sourceLastGame)}. Ratings and simplified scenarios remain historical. Select NHL for the separately evaluated current benchmark.`
-        : `Results through ${hpDate(league.sourceLastGame)}; source captured ${new Date(league.sourceFetchedAt).toLocaleString('en-US', {timeZone: 'America/New_York'})} ET. ${daysOld > 2 ? 'This snapshot is stale for new game coverage. ' : ''}${league.evaluation.performanceNote} Player quality, injuries and confirmed starting goalies are not inputs.`;
+        : `Results through ${hpDate(league.sourceLastGame)}. Source captured ${new Date(league.sourceFetchedAt).toLocaleString('en-US', {timeZone: 'America/New_York'})} ET. ${daysOld > 2 ? 'This snapshot is stale for new game coverage. ' : ''}${league.evaluation.performanceNote} The published model excludes player and injury data.`;
     hp('hp-model-badge').textContent = hpModelName(hpState.model);
-    hp('hp-model-help').textContent = current ? 'Fixed team Elo; archived player model remains separate.' : 'Historical research. Cross-league probabilities are disabled.';
+    hp('hp-model-help').textContent = current ? 'Team Elo drives the forecast. Test player changes in Matchup Lab.' : 'Historical research. Cross-league probabilities are disabled.';
     hpRenderDashboard();
+    hpChooseTeams();
     hpRenderMatchup();
     hpRenderSimulation();
     hpRenderRosters();
     hpRenderModel();
-    document.title = `${league.name} Hockey Predictor | Richard Lavey`;
+    document.title = `${league.name} Hockey Predictor | Lavey Lab`;
 }
 
 function hpBindEvents() {
-    document.querySelectorAll('[data-hp-view]').forEach((button) => button.addEventListener('click', () => hpShowView(button.dataset.hpView)));
+    document.querySelectorAll('[data-hp-view]').forEach((button) => button.addEventListener('click', () => hpNavigate(button.dataset.hpView)));
+    hpBindLab();
     hp('hp-league').addEventListener('change', (event) => hpSetLeague(event.target.value));
     document.querySelectorAll('input[name="hp-model"]').forEach((input) => input.addEventListener('change', (event) => {
         hpState.model = event.target.value;
         hpState.customSimulation = null;
         hpRenderLeague();
     }));
-    hp('hp-league-a').addEventListener('change', () => {
-        hpFillTeamSelect(hp('hp-league-a').value, hp('hp-team-a'), '');
-        hpRenderMatchup();
-    });
-    hp('hp-league-b').addEventListener('change', () => {
-        hpFillTeamSelect(hp('hp-league-b').value, hp('hp-team-b'), '', 1);
-        hpRenderMatchup();
-    });
-    ['hp-team-a', 'hp-team-b', 'hp-venue'].forEach((id) => hp(id).addEventListener('change', hpRenderMatchup));
-    hp('hp-swap').addEventListener('click', () => {
-        const leagueA = hp('hp-league-a').value;
-        const teamA = hp('hp-team-a').value;
-        hp('hp-league-a').value = hp('hp-league-b').value;
-        hpFillTeamSelect(hp('hp-league-a').value, hp('hp-team-a'), hp('hp-team-b').value);
-        hp('hp-league-b').value = leagueA;
-        hpFillTeamSelect(hp('hp-league-b').value, hp('hp-team-b'), teamA);
-        hpRenderMatchup();
-    });
     ['hp-roster-team', 'hp-position'].forEach((id) => hp(id).addEventListener('change', hpFilterPlayers));
     hp('hp-player-search').addEventListener('input', hpFilterPlayers);
     hp('hp-model-table').addEventListener('click', (event) => {
@@ -373,15 +378,11 @@ async function hpInitialize() {
         hp('hp-season').textContent = hpState.data.meta.season;
         hp('hp-history-games').textContent = hpFormat(hpState.data.meta.historicalGames);
         hp('hp-league').innerHTML = hpLeagueOptions('NHL');
-        hp('hp-league-a').innerHTML = hpLeagueOptions('NHL');
-        hp('hp-league-b').innerHTML = hpLeagueOptions('NHL');
-        hpFillTeamSelect('NHL', hp('hp-team-a'), 'Carolina Hurricanes');
-        hpFillTeamSelect('NHL', hp('hp-team-b'), 'Florida Panthers', 1);
         hp('hp-source-links').innerHTML = hpState.data.sources.map((source) => `<a href="${hpEscape(source.url)}" target="_blank" rel="noopener noreferrer">${hpEscape(source.label)} <span class="sr-only">(opens in a new tab)</span><span aria-hidden="true">↗</span></a>`).join('');
         hpBindEvents();
         hpRenderLeague();
         hp('hp-loading').hidden = true;
-        hpShowView('dashboard');
+        hpRoute();
     } catch (error) {
         console.error(error);
         hp('hp-loading').textContent = 'The Hockey Predictor data could not be loaded. Try refreshing the page.';

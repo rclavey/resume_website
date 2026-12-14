@@ -64,7 +64,9 @@
                 reason = 'Fighter identity or a completed outcome requires verification; no probability is published.';
                 probabilities.elo_score = null;
             }
-            else if (fightDate <= this.bundle.meta.resultsAsOf || fightDate <= a.lastFight || fightDate <= b.lastFight) {
+            else if (typeof fightDate !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(fightDate) ||
+                !Number.isFinite(Date.parse(fightDate)) || new Date(fightDate).toISOString().slice(0,10) !== fightDate ||
+                fightDate <= this.bundle.meta.resultsAsOf || fightDate <= a.lastFight || fightDate <= b.lastFight) {
                 reason = 'This snapshot contains results on or after the requested date; historical probabilities require the frozen ledger.';
                 probabilities.elo_score = null;
             }

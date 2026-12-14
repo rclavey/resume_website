@@ -1,5 +1,5 @@
 function includeHeader() {
-    fetch('header.html?v=20260817-ada2')
+    fetch('header.html?v=20261214', { cache: 'no-cache' })
         .then(response => {
             if (!response.ok) {
                 throw new Error(`Header request failed: ${response.status}`);
@@ -20,9 +20,11 @@ function initializeNavigation() {
     const menu = document.querySelector('.nav-menu');
     const toggle = document.querySelector('.nav-toggle');
 
+    const lab = document.querySelector('.lab-nav');
     document.querySelectorAll('.nav-menu a[href]').forEach(link => {
         const linkPage = link.getAttribute('href').split('/').pop();
-        if (linkPage === currentPage) {
+        if (linkPage === currentPage && (currentPage !== 'lavey_lab.html' || lab?.contains(link))) {
+            if (lab?.contains(link)) lab.classList.add('in-lab');
             link.classList.add('active');
             link.setAttribute('aria-current', 'page');
         }

@@ -1,0 +1,183 @@
+{
+  "qualification": "Five retrospective end-of-day 40% cutoffs, using actual dates and pairings as schedule proxies. Neutral-site flags unavailable. Results shown for explanation only, not model selection.",
+  "methods": {
+    "fixed": "Static Elo, joint scores and finish sampled pooled from prior season.",
+    "conditional": "Static Elo, joint scores and finish sampled by winning side's pregame probability.",
+    "rolling": "Conditional scores and finish plus Elo updates after each future regular-season day."
+  },
+  "scoring": "Team playoff Brier and points MAE average over 32 teams, Cup Brier is summed over 32 outcomes. Lower is better except for hit rate.",
+  "runsPerMethodPerYear": 5000,
+  "seed": "Cup year",
+  "summary": {
+    "fixed": {
+      "playoffBrier": 0.10885509199999999,
+      "pointsMAE": 6.28084875,
+      "cupBrier": 0.907124384,
+      "hit": 0.4
+    },
+    "conditional": {
+      "playoffBrier": 0.10904598600000001,
+      "pointsMAE": 6.27909875,
+      "cupBrier": 0.9055384319999998,
+      "hit": 0.4
+    },
+    "rolling": {
+      "playoffBrier": 0.109948394,
+      "pointsMAE": 6.27585,
+      "cupBrier": 0.9081694239999999,
+      "hit": 0.4
+    }
+  },
+  "seasons": [
+    {
+      "year": 2022,
+      "cutoff": "2022-01-06",
+      "completed": 530,
+      "champion": "COL",
+      "fixed": {
+        "playoffBrier": 0.06908458,
+        "pointsMAE": 6.848275,
+        "cupBrier": 0.6917120000000001,
+        "favorite": "COL",
+        "championProbability": 0.2106,
+        "hit": true
+      },
+      "conditional": {
+        "playoffBrier": 0.06866558500000002,
+        "pointsMAE": 6.79869375,
+        "cupBrier": 0.6837188800000001,
+        "favorite": "COL",
+        "championProbability": 0.215,
+        "hit": true
+      },
+      "rolling": {
+        "playoffBrier": 0.07695726000000001,
+        "pointsMAE": 6.838350000000001,
+        "cupBrier": 0.7762718399999999,
+        "favorite": "COL",
+        "championProbability": 0.1538,
+        "hit": true
+      }
+    },
+    {
+      "year": 2023,
+      "cutoff": "2022-12-22",
+      "completed": 530,
+      "champion": "VGK",
+      "fixed": {
+        "playoffBrier": 0.100553505,
+        "pointsMAE": 5.957281250000002,
+        "cupBrier": 1.0880328,
+        "favorite": "BOS",
+        "championProbability": 0.042,
+        "hit": false
+      },
+      "conditional": {
+        "playoffBrier": 0.10105211,
+        "pointsMAE": 5.88290625,
+        "cupBrier": 1.10060544,
+        "favorite": "BOS",
+        "championProbability": 0.0366,
+        "hit": false
+      },
+      "rolling": {
+        "playoffBrier": 0.10365034,
+        "pointsMAE": 5.910725000000003,
+        "cupBrier": 1.0143208,
+        "favorite": "BOS",
+        "championProbability": 0.0448,
+        "hit": false
+      }
+    },
+    {
+      "year": 2024,
+      "cutoff": "2023-12-23",
+      "completed": 527,
+      "champion": "FLA",
+      "fixed": {
+        "playoffBrier": 0.06021382749999999,
+        "pointsMAE": 5.029275,
+        "cupBrier": 1.0633384799999994,
+        "favorite": "NYR",
+        "championProbability": 0.0332,
+        "hit": false
+      },
+      "conditional": {
+        "playoffBrier": 0.05899710999999999,
+        "pointsMAE": 4.956906250000001,
+        "cupBrier": 1.0608449599999996,
+        "favorite": "NYR",
+        "championProbability": 0.0342,
+        "hit": false
+      },
+      "rolling": {
+        "playoffBrier": 0.07354569999999999,
+        "pointsMAE": 4.97774375,
+        "cupBrier": 1.0032768799999998,
+        "favorite": "NYR",
+        "championProbability": 0.0378,
+        "hit": false
+      }
+    },
+    {
+      "year": 2025,
+      "cutoff": "2024-12-20",
+      "completed": 526,
+      "champion": "FLA",
+      "fixed": {
+        "playoffBrier": 0.10998681750000001,
+        "pointsMAE": 6.71601875,
+        "cupBrier": 0.8198944,
+        "favorite": "FLA",
+        "championProbability": 0.1348,
+        "hit": true
+      },
+      "conditional": {
+        "playoffBrier": 0.10993504750000002,
+        "pointsMAE": 6.808887499999999,
+        "cupBrier": 0.8135639999999998,
+        "favorite": "FLA",
+        "championProbability": 0.138,
+        "hit": true
+      },
+      "rolling": {
+        "playoffBrier": 0.1091436325,
+        "pointsMAE": 6.764462499999998,
+        "cupBrier": 0.8468852000000001,
+        "favorite": "FLA",
+        "championProbability": 0.1116,
+        "hit": true
+      }
+    },
+    {
+      "year": 2026,
+      "cutoff": "2025-12-16",
+      "completed": 528,
+      "champion": "CAR",
+      "fixed": {
+        "playoffBrier": 0.20443672999999998,
+        "pointsMAE": 6.8533937499999995,
+        "cupBrier": 0.8726442400000003,
+        "favorite": "COL",
+        "championProbability": 0.1402,
+        "hit": false
+      },
+      "conditional": {
+        "playoffBrier": 0.20658007750000001,
+        "pointsMAE": 6.948100000000002,
+        "cupBrier": 0.86895888,
+        "favorite": "COL",
+        "championProbability": 0.1424,
+        "hit": false
+      },
+      "rolling": {
+        "playoffBrier": 0.18644503749999994,
+        "pointsMAE": 6.88796875,
+        "cupBrier": 0.9000924,
+        "favorite": "COL",
+        "championProbability": 0.0948,
+        "hit": false
+      }
+    }
+  ]
+}
