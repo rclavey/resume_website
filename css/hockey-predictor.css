@@ -349,8 +349,8 @@
 }
 .hp-tools button:hover, .hp-primary:hover { background: var(--hp-soft); }
 .hp-tools button:disabled { opacity: .5; cursor: not-allowed; }
-#hp-mcdavid, #hp-run-simulation, .hp-primary { background: var(--cta); color: white; border-color: transparent; }
-#hp-mcdavid:hover, #hp-run-simulation:enabled:hover, .hp-primary:hover { background: var(--cta-hover); }
+#hp-run-simulation, .hp-primary { background: var(--cta); color: white; border-color: transparent; }
+#hp-run-simulation:enabled:hover, .hp-primary:hover { background: var(--cta-hover); }
 .hp-primary { margin: 14px 0 0; }
 .hp-injury { display: grid; grid-template-columns: minmax(0,1fr) 110px; gap: 10px; }
 .hp-injury input {
@@ -496,9 +496,11 @@ html[data-theme="dark"] .hp-history {
     --plot-a: #80baff; --plot-b: #ff98ab; --plot-text: #d4e1f1;
     --plot-grid: #38495d; --plot-guide: #95adc6; --plot-halo: #132036; --plot-break: #333e50;
 }
-.hp-app .hp-history > header { display: grid; grid-template-columns: minmax(190px, 1fr) minmax(220px, .78fr) minmax(176px, .62fr) minmax(195px, .66fr); gap: 12px; }
+.hp-app .hp-history > header { display: grid; gap: 12px; grid-template-columns: minmax(175px, 1fr) minmax(340px, 1.35fr) minmax(178px, .72fr) minmax(195px, .75fr); }
 .hp-app .hp-history > header label { font-size: .88rem; }
 .hp-app .hp-history select { font-size: 1rem; }
+.hp-app .hp-archive-nav { display: flex; align-items: baseline; justify-content: space-between; flex-wrap: wrap; column-gap: 14px; margin: 4px 0 9px; color: var(--plot-text); font-size: .96rem; line-height: 1.5; }
+.hp-app .hp-archive-nav button { padding: 4px 0; min-height: 34px; font-size: .96rem; text-decoration: underline; text-underline-offset: 3px; }
 #hp-readout { gap: 16px; margin: 22px 0 10px; }
 #hp-readout > div { --team-color: var(--plot-a); position: relative; padding: 0 0 0 22px; border: 0; min-width: 0; }
 #hp-readout > div + div { --team-color: var(--plot-b); border: 0; }
@@ -514,11 +516,11 @@ html[data-theme="dark"] .hp-history {
 #hp-chart .hp-curve { stroke: currentColor; fill: none; stroke-width: 2.8; stroke-linecap: round; stroke-linejoin: round; }
 #hp-chart .hp-marker { fill: currentColor; stroke: var(--plot-halo); stroke-width: 1.8; }
 #hp-cursor { accent-color: var(--plot-a); min-height: 28px; }
-@media (max-width: 950px) {
-    .hp-app .hp-history > header { grid-template-columns: 1.3fr 1fr 1.1fr; }
+@media (max-width: 1010px) {
+    .hp-app .hp-history > header { grid-template-columns: minmax(335px, 1.35fr) minmax(170px, .7fr) minmax(190px, .75fr); }
     .hp-history > header > div { grid-column: 1 / -1; }
 }
-@media (max-width: 790px) {
+@media (max-width: 820px) {
     .hp-app .hp-history > header { grid-template-columns: minmax(0,1fr) minmax(0,1.2fr); }
     .hp-history > header > label:first-of-type { grid-column: 1 / -1; }
     #hp-chart svg { font-size: 13px; }
@@ -563,3 +565,5 @@ html[data-theme="dark"] .hp-history {
 .hp-offseason-controls > label { cursor: pointer; min-height: 40px; }
 .hp-app #hp-compress { margin: 0; width: 19px; height: 19px; accent-color: var(--plot-a); cursor: pointer; }
 .hp-app #hp-compress:focus-visible { outline: 3px solid var(--plot-a); outline-offset: 3px; }
+
+#hp-chart .hp-dense .hp-curve { stroke-width: 1.35; }

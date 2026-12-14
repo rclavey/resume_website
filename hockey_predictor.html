@@ -6,8 +6,9 @@
     <title>Hockey Predictor | Lavey Lab</title>
     <meta name="description" content="NHL statistical forecasts with dated official inputs, transparent chronological evaluation, upcoming games and reproducible playoff simulations. Historical multi-league research is labeled separately.">
     <link rel="stylesheet" href="css/styles.css?v=20261214e">
-    <link rel="stylesheet" href="css/hockey-predictor.css?v=20261214f">
+    <link rel="stylesheet" href="css/hockey-predictor.css?v=20261214j">
     <link rel="icon" type="image/png" href="images/lavey-lab.png">
+    <link rel="stylesheet" href="css/hockey-lineup.css?v=20261214j">
 </head>
 <body>
     <header></header>
@@ -16,7 +17,7 @@
             <div class="hp-hero-copy">
                 <p class="hp-kicker"><a href="lavey_lab.html">Lavey Lab</a> &nbsp; / &nbsp; Hockey</p>
                 <h1 id="hp-title">Hockey Predictor</h1>
-                <p>Compare two lineups, test an injury or follow the race for the Stanley Cup.</p>
+                <p>Edit projected lines, try trades and follow the race for the Stanley Cup.</p>
             </div>
             <dl class="hp-meta">
                 <div><dt>Model snapshot</dt><dd id="hp-generated">Loading</dd></div>
@@ -89,7 +90,7 @@
                 <div class="hp-fixtures">
                     <label>Team<select id="hp-upcoming-team"></select></label>
                     <label>Period<select id="hp-upcoming-month"></select></label>
-                    <p>Home ice is included unless the venue is neutral. Later games use the same ratings as the dated snapshot. Test a missing player in any matchup.</p>
+                    <p>Home ice is included unless the venue is neutral. Later games use the same ratings as the dated snapshot. Try lineup changes in any matchup.</p>
                 </div>
                 <div class="hp-table-wrap"><table><thead><tr><th>Start (Eastern)</th><th>Matchup</th><th>Home win</th><th>Favorite</th><th>Model chance</th><th>Scenario</th></tr></thead><tbody id="hp-upcoming-table"></tbody></table></div>
             </article>
@@ -118,16 +119,14 @@
             <div id="hp-matchup-controls">
                 <div id="hp-scenario">
                     <div class="hp-tools" id="hp-tools">
-                        <strong id="hp-horizon">What if a player misses this game?</strong>
-                        <button type="button" id="hp-mcdavid" disabled>Try McDavid out</button>
+                        <strong id="hp-horizon">Change either lineup for this game</strong>
                         <button type="button" id="hp-reset">Clear changes</button>
                     </div>
                     <div class="hp-matchup-picker">
                     <article>
                         <label>Team A<select id="hp-team-a"></select></label>
                         <div class="hp-injury">
-                            <label>Player out<select id="hp-out-a"><option value="">No change</option></select></label>
-                            <label>Elo change<input type="number" id="hp-shift-a" min="-200" max="200" step="0.01" value="0"></label>
+                            <label>Extra Elo<input type="number" id="hp-shift-a" min="-200" max="200" step="0.01" value="0"></label>
                             <p id="hp-line-a"></p>
                         </div>
                     </article>
@@ -135,15 +134,60 @@
                     <article>
                         <label>Team B<select id="hp-team-b"></select></label>
                         <div class="hp-injury">
-                            <label>Player out<select id="hp-out-b"><option value="">No change</option></select></label>
-                            <label>Elo change<input type="number" id="hp-shift-b" min="-200" max="200" step="0.01" value="0"></label>
+                            <label>Extra Elo<input type="number" id="hp-shift-b" min="-200" max="200" step="0.01" value="0"></label>
                             <p id="hp-line-b"></p>
                         </div>
                     </article>
                     </div>
+                    <section id="hp-board" class="ll-editor" aria-label="Edit NHL lineups">
+                        <div class="ll-heading">
+                            <div><h3>Projected lineups</h3>
+                            <p>Choose a player to sit out, call up a replacement or try a trade. Changes stay in this tab.</p></div>
+                            <button id="ll-undo" type="button" disabled>Undo last move</button>
+                        </div>
+                        <div id="ll-running" class="ll-running" aria-live="polite"></div>
+                        <div id="ll-summary" class="ll-summary" role="status">Loading lineups…</div>
+                        <div id="ll-cards" class="ll-cards"></div>
+                        <p class="ll-note" id="ll-note"></p>
+                        <dialog id="ll-dialog" aria-labelledby="ll-title">
+                            <div class="ll-heading">
+                                <div><p class="hp-kicker" id="ll-slot"></p><h3 id="ll-title"></h3></div>
+                                <button type="button" id="ll-close">Close</button>
+                            </div>
+                            <p id="ll-stats"></p>
+                            <div class="ll-actions">
+                                <button type="button" id="ll-out">Take out</button>
+                                <button type="button" id="ll-restore" hidden>Restore player</button>
+                                <button type="button" id="ll-start">Start this goalie</button>
+                            </div>
+                            <p class="ll-note" id="ll-out-note"></p>
+                            <div class="ll-tab" role="group" aria-label="Choose a lineup change">
+                                <button type="button" data-mode="call" aria-pressed="true">Call up</button>
+                                <button type="button" data-mode="trade" aria-pressed="false">Trade</button>
+                                <button type="button" data-mode="custom" aria-pressed="false">Custom</button>
+                            </div>
+                            <div id="ll-call">
+                                <p>Select a replacement. Confirm availability before using a suggestion on air.</p>
+                                <div id="ll-reserves"></div>
+                            </div>
+                            <div id="ll-trade" hidden>
+                                <label>Trade partner<select id="ll-partner"></select></label>
+                                <label>Player coming back<select id="ll-incoming"></select></label>
+                                <p id="ll-preview"></p>
+                                <button type="button" id="ll-exchange">Swap players</button>
+                                <p class="ll-note">The trade changes both lineups. It assumes a one-for-one exchange within a position group and ignores salary caps and contract rules.</p>
+                            </div>
+                            <div id="ll-custom" hidden>
+                                <label>Replacement name<input type="text" maxlength="55" id="ll-name" placeholder="Player name"></label>
+                                <label>Assumed Elo<input type="number" id="ll-rating" min="0" max="3500" step="0.1" value="1000"></label>
+                                <button type="button" id="ll-add">Use custom player</button>
+                            </div>
+                            <p role="alert" id="ll-error"></p>
+                        </dialog>
+                    </section>
                     <details id="hp-injury-method"><summary>How the player estimates work</summary>
                         <p id="hp-impact-method"></p>
-                        <p>Enter your own Elo adjustment from −200 to +200. Negative values weaken the team. Use a combined change to represent several absences. A player substitution is an assumption, not a verified injury report or a measured causal effect.</p>
+                        <p>Extra Elo adds a manual adjustment to your lineup moves. Total changes are limited to ±200 Elo per team. The projections are hypothetical. Call-ups require a separate availability check.</p>
                     </details>
                 </div>
             </div>
@@ -161,11 +205,15 @@
             <div id="hp-matchup-cards" class="hp-matchup-cards"></div>
             <button id="hp-carry" class="hp-primary" type="button" data-hp-view="simulation">Use these changes for the rest of the season →</button>
             <article id="history" class="hp-card hp-history">
-                <header><div><p class="hp-kicker">Game by game</p><h3>Elo through time</h3></div>
-                    <label>Measure<select id="hp-measure"><option value="roster">Collective lineup Elo</option><option value="team">Team results Elo</option></select></label>
+                <header><div><p class="hp-kicker" id="hp-history-range">Game by game</p><h3 id="hp-history-title">Elo through time</h3></div>
+                    <label>Measure<select id="hp-measure"><option value="roster">Collective lineup Elo</option><option value="team">Team results Elo</option><option value="long">Historical team Elo · 1917–present</option></select></label>
                     <label>Period<select id="hp-period"><option value="recent">Last 3 seasons</option><option value="all">All seasons</option></select></label>
                     <label>Line<select id="hp-line"><option value="trend">10-game average</option><option value="games">Every game</option></select></label>
                 </header>
+                <div class="hp-archive-nav">
+                    <span>Lineup Elo starts in 1997–98. Team results start in 2016–17. Historical team Elo goes back to 1917–18.</span>
+                    <button class="hp-text-button" type="button" id="hp-show-all" aria-controls="hp-period hp-chart">Show all seasons</button>
+                </div>
                 <p id="hp-history-note" role="status"></p>
                 <div id="hp-plot" hidden>
                     <div class="hp-offseason-controls" id="hp-offseason-controls" hidden>
@@ -253,7 +301,11 @@
     </main>
     <footer><p>&copy; 2026 Richard Lavey. All rights reserved.</p></footer>
     <script src="js/includeHeader.js?v=20261214e"></script>
-    <script src="js/hockeyPredictor.js?v=20261214"></script>
-    <script src="js/hockeyLab.js?v=20261214f"></script>
+    <script src="js/hockeyPredictor.js?v=20261214j"></script>
+    <script src="js/hockeyArchives.js?v=20261214j"></script>
+    <script src="js/hockeyLineupModel.js?v=20261214j"></script>
+    <script src="js/hockeyLineup.js?v=20261214j"></script>
+    <script src="js/hockeyLab.js?v=20261214j"></script>
+
 </body>
 </html>

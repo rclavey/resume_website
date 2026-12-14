@@ -7,9 +7,9 @@
     <meta name="description" content="See who Elo would have picked in every NHL season, from the first league championship to the 2026 Stanley Cup. Compare favorites, champions and chance.">
     <link rel="canonical" href="https://rclavey.github.io/resume_website/cup_history.html">
     <link rel="stylesheet" href="css/styles.css?v=20261214e">
-    <link rel="stylesheet" href="css/cup-history.css?v=20261214e">
+    <link rel="stylesheet" href="css/cup-history.css?v=20261214j">
     <script defer src="js/includeHeader.js?v=20261214e"></script>
-    <script defer src="js/cupHistory.js?v=20261214e"></script>
+    <script defer src="js/cupHistory.js?v=20261214j"></script>
     <link rel="icon" type="image/png" href="images/lavey-lab.png">
 </head>
 <body>
@@ -18,16 +18,16 @@
     <section class="cup-head">
         <p><a href="lavey_lab.html">Lavey Lab</a> &nbsp;/&nbsp; <a href="hockey_predictor.html">NHL predictor</a></p>
         <h1>Could Elo pick the Cup winner?</h1>
-        <p>Replay 108 NHL seasons. Choose when to make the pick, then see which favorites actually won.</p>
+        <p>Replay 108 NHL seasons. See where the eventual champion ranked and how often it made the top three.</p>
     </section>
     <p id="cup-loading" role="status">Loading season results…</p>
     <section id="cup-body" hidden aria-label="Stanley Cup history">
         <div class="cup-tools">
             <label>How to make the pick
                 <select id="cup-method">
+                    <option value="bracket" selected>Playoff bracket favorite</option>
                     <option value="mid">Highest Elo at 40% of the season</option>
                     <option value="end">Highest Elo entering the playoffs</option>
-                    <option value="bracket">Playoff bracket favorite</option>
                     <option value="roll">Simulate from 40% of the season</option>
                 </select>
             </label>
@@ -37,6 +37,7 @@
                     <option value="original">Original Six · 1943 to 1967</option>
                     <option value="expansion">Expansion · 1968 to 1979</option>
                     <option value="merger">Since the merger · 1980 to 2026</option>
+                    <option value="sixteen">16-team playoffs only · 45 seasons</option>
                     <option value="modern">Shootout era · 2006 to 2026</option>
                     <option value="ten">Last ten · 2017 to 2026</option>
                     <option value="NHL">Early NHL titles · 1918 to 1926</option>
@@ -46,25 +47,27 @@
         </div>
         <section class="cup-board" aria-label="Results">
             <h2 id="cup-heading">Stanley Cup results</h2>
-            <div class="cup-stats" aria-live="polite" aria-atomic="true">
-                <div>Correct picks<strong id="cup-score"></strong></div>
-                <div>Hit rate<strong id="cup-rate"></strong></div>
-                <div>Expected by chance<strong id="cup-chance"></strong></div>
-            </div>
             <p id="cup-summary"></p>
-            <div class="cup-legend"><strong>Season by season</strong><span>✓ Correct</span><span>× Miss</span><span id="cup-tied" hidden>≈ Shared lead</span></div>
+            <div class="cup-ranking" aria-live="polite" aria-atomic="true">
+                <div>Average champion rank<strong id="cup-average"></strong><span id="cup-average-chance"></span></div>
+                <div>Champion in top three<strong id="cup-top"></strong><span id="cup-top-chance"></span></div>
+                <div>Top-three hit rate<strong id="cup-top-rate"></strong><span id="cup-top-rate-chance"></span></div>
+            </div>
+            <p id="cup-outright">The favorite won <strong id="cup-score"></strong> times (<strong id="cup-rate"></strong>). A random pick would average <strong id="cup-chance"></strong>.</p>
+            <p id="cup-context" hidden></p>
+            <div class="cup-legend"><strong>Season by season</strong><span>✓ First</span><span class="cup-podium">● Second or third</span><span>× Outside top three</span><span id="cup-tied" hidden>≈ Shared lead</span></div>
             <div id="cup-grid" aria-label="Choose a championship year to see the pick"></div>
             <p id="cup-detail" aria-live="polite"></p>
         </section>
         <section class="cup-table-area">
             <div class="cup-wrap">
                 <h2>Every pick in this sample</h2>
-                <label>Show <select id="cup-filter"><option value="all">All results</option><option value="wins">Correct picks</option><option value="losses">Misses</option></select></label>
+                <label>Show <select id="cup-filter"><option value="all">All results</option><option value="top">Top-three champions</option><option value="outside">Outside the top three</option><option value="wins">Winning favorites</option><option value="losses">Misses</option><option id="cup-shared" value="shared">Shared leads</option></select></label>
             </div>
             <p id="cup-note"></p>
             <div class="cup-scroll" role="region" tabindex="0" aria-label="Historical picks and champions">
                 <table>
-                    <thead><tr><th scope="col">Year</th><th scope="col">Favorite</th><th scope="col" id="cup-value">Elo</th><th scope="col">Champion</th><th scope="col" id="cup-rank">Champion rank</th><th scope="col">Result</th></tr></thead>
+                    <thead><tr><th scope="col">Year</th><th scope="col">Champion</th><th scope="col" id="cup-rank">Champion rank</th><th scope="col" id="cup-champ-value">Champion odds</th><th scope="col">Favorite</th><th scope="col" id="cup-value">Favorite odds</th><th scope="col">Favorite result</th></tr></thead>
                     <tbody id="cup-table"></tbody>
                 </table>
             </div>
@@ -72,8 +75,12 @@
     </section>
     <section class="cup-notes">
         <h2>How to read the results</h2>
-        <p>The year is the spring the championship was decided. Pick a highlighted year to see the cutoff date and how the winner ranked at that point.</p>
-        <details open><summary>Why the era changes the answer</summary>
+        <p>The year is the spring the championship was decided. Pick a year to see the cutoff date and how the winner ranked at that point.</p>
+        <details open><summary>What counts as a top-three pick?</summary>
+            <p>Rank 1 means the model gave the champion the highest chance or the highest Elo, depending on the view. Lower average ranks are better. Finishing first, second or third counts as a top-three hit. A shared first counts as rank 1 but does not count as a lone favorite winning.</p>
+            <p>With 16 playoff teams, a random ranking puts the champion at 8.5 on average. Three random picks cover 3 of 16 teams, or 18.75%. We use each season’s field size and count every season equally. A field of three or fewer gives automatic top-three coverage.</p>
+        </details>
+        <details><summary>Why the era changes the answer</summary>
             <p>In the six-team league, a blind pick before the season ended had a 1 in 6 chance. Today it is 1 in 32. For each season, the chance baseline gives every eligible team the same shot and adds those probabilities across seasons.</p>
             <p>In 1918 to 1926 the NHL winner could face another league for the Cup. Those nine tests use the NHL title. The Cup went unawarded in 1919. Ottawa took both halves in 1920, so there was no NHL playoff to predict. The entire 2004–05 season was canceled.</p>
         </details>

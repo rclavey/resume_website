@@ -166,7 +166,7 @@ function hpTeamCard(team, shift, probability) {
         <header><h3>${hpEscape(team.name)}</h3><span>${hpPercent(probability)} win chance</span></header>
         <dl><div><dt>Team Elo</dt><dd>${hpFormat(base, 1)}</dd></div>
         <div><dt>Scenario Elo</dt><dd>${hpFormat(base + shift, 1)}</dd></div>
-        ${hpLeague().activeModel ? `<div><dt>Lineup estimate</dt><dd>${lineup}</dd></div>` : `<div><dt>Rated players</dt><dd>${hpFormat(team.roster_players || 0)}</dd></div>`}</dl>
+        ${hpLeague().activeModel ? `<div><dt>Original lineup</dt><dd>${lineup}</dd></div>` : `<div><dt>Rated players</dt><dd>${hpFormat(team.roster_players || 0)}</dd></div>`}</dl>
     </article>`;
 }
 
@@ -177,6 +177,7 @@ function hpRenderMatchup() {
     const valid = a.name !== b.name;
     const active = Boolean(league.activeModel);
     const shifts = hpShifts();
+    hpDrawBoards();
     const adjusted = Object.values(shifts).some(Boolean);
     hp('hp-name-a').textContent = a.name;
     hp('hp-name-b').textContent = b.name;
@@ -185,9 +186,10 @@ function hpRenderMatchup() {
     hp('hp-comparison').hidden = !adjusted || !valid;
     hp('hp-run-simulation').disabled = Boolean(hpState.running) || !adjusted || !valid;
     hp('hp-run-note').textContent = !valid ? 'Choose two different clubs.' : !adjusted
-        ? 'Choose a player out or enter an Elo change. The published projection appears below.'
+        ? 'Choose a player to edit or enter an extra Elo change. The published projection appears below.'
         : 'Every remaining game and playoff round uses your changes. Completed games stay fixed.';
     if (!valid) {
+        hp('ll-running').hidden = true;
         for (const side of ['a', 'b']) {
             hp('hp-prob-' + side).style.width = '50%';
             hp('hp-prob-' + side).querySelector('span').textContent = 'N/A';
@@ -204,6 +206,7 @@ function hpRenderMatchup() {
     const adjustment = venue === 'a' ? ice : venue === 'b' ? -ice : 0;
     const before = hpExpected(a[key], b[key], adjustment, params.elo_scale);
     const p = hpExpected(a[key] + changeA, b[key] + changeB, adjustment, params.elo_scale);
+    hpBoardOdds(a,b,p,before);
     hp('hp-prob-a').style.width = `${p * 100}%`;
     hp('hp-prob-b').style.width = `${(1 - p) * 100}%`;
     hp('hp-prob-a').querySelector('span').textContent = hpPercent(p);
