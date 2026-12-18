@@ -189,3 +189,36 @@
     .headline > div { display: flex; flex-wrap: wrap; justify-content: space-between; }
     .headline p { width: 100%; }
 }
+
+/* The calculator never changes the recorded comparison. */
+.ufc-study #scenario { scroll-margin-top: 90px; }
+.ufc-study .trial-controls {
+    display: grid;
+    grid-template-columns: auto minmax(0,1fr);
+    gap: 16px 32px;
+    align-items: end;
+    margin-top: 20px;
+}
+.ufc-study .trial-slider {
+    display: grid;
+    grid-template-columns: 48px minmax(0,1fr) 48px;
+    align-items: center;
+    gap: 14px;
+}
+.ufc-study .trial-slider button { padding: 4px; font-weight: 700; }
+.ufc-study .trial-slider button:disabled { opacity: .55; cursor: default; }
+.ufc-study #trial-k { padding: 0; margin: 0; accent-color: var(--link); cursor: pointer; }
+.ufc-study .trial-stats { margin: 24px 0; }
+.ufc-study .trial-stats strong { display: block; color: var(--link); font-size: clamp(1.23rem,2.2vw,1.62rem); }
+.trial-ruler { margin: 0 7px 24px; }
+.trial-ruler > div { position: relative; display: flex; justify-content: space-between; color: var(--muted); font-size: .86rem; }
+.trial-ruler b { position: absolute; left: 66%; color: var(--ink); transform: translateX(-50%); white-space: nowrap; }
+.trial-track { margin-top: 16px; height: 2px; background: var(--line-strong); }
+.trial-track::before { content: ""; position: absolute; left: 66%; top: -11px; height: 24px; border-left: 2px dashed var(--ink); }
+#trial-band, #trial-point { position: absolute; background: var(--link); border-radius: 8px; }
+#trial-band { height: 6px; top: -2px; }
+#trial-point { width: 14px; height: 14px; top: -6px; transform: translateX(-50%); box-shadow: 0 0 0 2px var(--paper); }
+@media (max-width: 620px) {
+    .ufc-study .trial-controls { grid-template-columns: minmax(0,1fr); }
+    .ufc-study .trial-stats button { width: 100%; }
+}

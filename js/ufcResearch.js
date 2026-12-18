@@ -21,6 +21,23 @@
         const h = z * Math.sqrt(k * (1 - k / n) + z * z / 4) / (n + z * z);
         return [k ? c - h : 0, k === n ? 1 : c + h];
     }
+    // Invert the score test for the smallest integer count. Compare before display rounding.
+    function minimum(n, target) {
+        requireValue(Number.isSafeInteger(n) && n > 0 && n <= 1000000 && valid(target));
+        let low = 0, high = n + 1;
+        while (low < high) {
+            const mid = Math.floor((low + high) / 2);
+            if (wilson(mid, n)[0] >= target) high = mid;
+            else low = mid + 1;
+        }
+        return low <= n ? low : null;
+    }
+    // These prespecified history cutoffs use the same 834 resolved original decisions.
+    // The timing analysis was run after the primary study.
+    const timing = [
+        ['Through the prior day',568],['35 days earlier',568],
+        ['70 days earlier',561],['Six-week cycle',562]
+    ];
     function checkRate(r) {
         requireValue(Number.isInteger(r.correct) && Number.isInteger(r.n) && r.n > 0 && r.correct >= 0 && r.correct <= r.n);
         const [low, high] = wilson(r.correct, r.n);
@@ -91,7 +108,7 @@
         return {planned:false, date:reference, p:.75 * career + .25 * ufc, career, ufc};
     }
     if (typeof module !== 'undefined' && module.exports) {
-        module.exports = {SHA, clean, indexData, estimate, wilson};
+        module.exports = {SHA, clean, indexData, estimate, wilson, minimum, timing};
         return;
     }
     const $ = id => document.getElementById(id);
@@ -120,6 +137,46 @@
         box.append(t);
         $(id).replaceChildren(box); $(id).hidden = false;
     }
+    function scenario(data) {
+        const {groups, target} = data.results;
+        const size = $('trial-n'), count = $('trial-k');
+        const scheduled = data.cards.flatMap(c => c.fights);
+        const expected = Math.round(scheduled.reduce((sum, f) => sum + Math.max(f.p, 1 - f.p), 0));
+        const original = groups.covered.primary, resolved = groups.resolved.primary;
+        const defaults = new Map([[original.n, original.correct], [resolved.n, resolved.correct], [scheduled.length, expected]]);
+        function draw() {
+            const n = +size.value, k = +count.value, need = minimum(n, target);
+            const [lo, hi] = wilson(k, n);
+            const detail = k < need ? (need-k) + ' more correct ' + (need-k === 1 ? 'pick' : 'picks') + ' needed.' :
+                'The lower limit reaches 66%.';
+            text('trial-count', k.toLocaleString('en-US') + ' / ' + n.toLocaleString('en-US'));
+            text('trial-rate', pct(k/n));
+            text('trial-interval', pct(lo) + ' to ' + pct(hi));
+            text('trial-note', 'At least ' + need.toLocaleString('en-US') + ' of ' + n.toLocaleString('en-US') + ' must be right. ' + detail);
+            $('trial-less').disabled = k === 0;
+            $('trial-more').disabled = k === n;
+            $('trial-band').style.left = pct(lo,6);
+            $('trial-band').style.width = pct(hi-lo,6);
+            $('trial-point').style.left = pct(k/n,6);
+        }
+        function reset() {
+            const n = +size.value;
+            count.max = n;
+            count.value = defaults.get(n) ?? Math.round(.68*n);
+            const hint = n === scheduled.length ? 'All 66 remain ungraded. The starting value of ' + expected +
+                ' rounds the sum of their favorite probabilities and assumes every bout has a winner.' :
+                defaults.has(n) ? 'The starting count comes from the historical replay. The sample here stays fixed.' :
+                'This example starts at 68% accuracy.';
+            text('trial-hint', 'The dot shows accuracy and the line shows its interval. ' + hint);
+            draw();
+        }
+        size.onchange = reset;
+        count.oninput = draw;
+        $('trial-less').onclick = () => { count.stepDown(); draw(); };
+        $('trial-more').onclick = () => { count.stepUp(); draw(); };
+        $('trial-goal').onclick = () => { count.value = minimum(+size.value, target); draw(); };
+        reset();
+    }
     function results(data) {
         const {groups, paired, market, thresholds} = data.results;
         const m = groups.covered, s = m.primary;
@@ -143,7 +200,11 @@
         table('cutoffs', ['Minimum estimate','Coverage','Correct','Accuracy','95% Wilson interval'],
             thresholds.map(t => [pct(t.cutoff,0), pct(t.n/s.n), t.correct + ' / ' + t.n, pct(t.accuracy), band(t)]));
         const goal = data.results.target;
-        const need = Math.ceil(s.n * goal + 1.959963984540054 * Math.sqrt(s.n * goal * (1 - goal)));
+        const need = minimum(s.n, goal);
+        requireValue(timing[0][1] === s.correct && goal === .66);
+        table('advance', columns.slice(0,4).map((v,i) => i === 0 ? 'History cutoff' : v),
+            timing.map(([label,k]) => [label, k + ' / ' + s.n, pct(k/s.n), wilson(k,s.n).map(p=>pct(p)).join(' to ')]), 3);
+        scenario(data);
         text('target', 'We wanted the lower end to reach 66%. That required ' + need + ' correct winners out of ' +
             s.n + '. We finished ' + (need-s.correct) + ' short. Reaching that limit on a smaller subset answers a different question.');
     }
@@ -152,9 +213,14 @@
         const name = i => people[i][0];
         const nav = document.querySelectorAll('[data-tab]');
         let panel;
-        const hash = () => ['matchup','cards','results'].includes(location.hash.slice(1)) ? location.hash.slice(1) : 'matchup';
+        const hash = () => {
+            const key = location.hash.slice(1);
+            if (key === 'scenario') return 'results';
+            return ['matchup','cards','results'].includes(key) ? key : 'matchup';
+        };
         function selectTab() {
             if (location.hash === '#main-content' && panel) return;
+            const fromCards = panel === 'cards';
             panel = hash();
             for (const a of nav) {
                 const on = a.dataset.tab === panel;
@@ -162,6 +228,14 @@
                 $('panel-' + a.dataset.tab).hidden = !on;
             }
             if (panel === 'cards') showCard();
+            if (location.hash === '#scenario') {
+                if (fromCards) {
+                    $('trial-n').value = '66';
+                    $('trial-n').onchange();
+                }
+                $('scenario').focus({preventScroll:true});
+                $('scenario').scrollIntoView({block:'start'});
+            }
         }
         function match() {
             const a = names.get(clean($('red').value)), b = names.get(clean($('blue').value));
@@ -260,7 +334,7 @@
         window.addEventListener('popstate',()=>{selectTab();if(panel==='matchup')loadPair();});
         document.addEventListener('visibilitychange',()=>{if(!document.hidden&&panel==='cards')showCard();});
         window.setInterval(()=>{if(panel==='cards'&&$('scope').value==='future'&&!document.hidden&&!$('cards-list').contains(document.activeElement))showCard();},60000);
-        results(data);loadPair();selectTab();$('notice').hidden=true;
+        results(data);loadPair();$('notice').hidden=true;selectTab();
     }
     async function load() {
         const res=await fetch('data/ufc-research.json?v=20261218a',{cache:'no-cache'});

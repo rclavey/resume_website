@@ -90,3 +90,24 @@ for(const change of [
     assert.throws(()=>indexData(copy));
 }
 console.log('Validated 3,290,895 matchups in both directions, 66 saved picks, 40 earlier estimates, intervals and invalid inputs.');
+
+const {minimum, timing} = require('../js/ufcResearch');
+for(let n=1; n<=2752; n++) {
+    const threshold = Math.ceil(n*.66 + 1.959963984540054*Math.sqrt(n*.66*.34));
+    const k = minimum(n, .66);
+    assert.equal(k,threshold > n ? null : threshold);
+    if (k===null) assert.ok(wilson(n,n)[0]<.66);
+    else {
+        assert.ok(wilson(k,n)[0]>=.66);
+        assert.ok(wilson(k-1,n)[0]<.66);
+    }
+}
+for(const n of [-1,0,5.2,Infinity,NaN,'834']) assert.throws(()=>minimum(n,.66));
+for(const q of [0,1,Infinity,NaN,'0.66']) assert.throws(()=>minimum(834,q));
+assert.equal(minimum(66,.66),52);
+assert.equal(minimum(834,.66),578);
+assert.equal(minimum(2752,.66),1866);
+assert.equal(minimum(834,.60),529);
+assert.deepEqual(timing.map(row=>row[1]),[568,568,561,562]);
+assert.deepEqual(wilson(562,834).map(v=>(100*v).toFixed(2)),['64.13','70.48']);
+console.log('Verified the 66% threshold for all sample sizes through 2,752 and the forecast timing table.');

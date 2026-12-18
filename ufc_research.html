@@ -8,9 +8,9 @@
     <link rel="canonical" href="https://rclavey.github.io/resume_website/ufc_research.html">
     <link rel="icon" type="image/png" href="images/lavey-lab.png">
     <link rel="stylesheet" href="css/styles.css?v=20261214e">
-    <link rel="stylesheet" href="css/ufc-research.css?v=20261218a">
+    <link rel="stylesheet" href="css/ufc-research.css?v=20261218b">
     <script defer src="js/includeHeader.js?v=20261218ufc"></script>
-    <script defer src="js/ufcResearch.js?v=20261218a"></script>
+    <script defer src="js/ufcResearch.js?v=20261218b"></script>
 </head>
 <body>
 <header></header>
@@ -80,6 +80,7 @@
             <h2>Reading the card</h2>
             <p>Select a fight to see both estimates and how the choice changes across different training samples. “Pro history only” means at least one fighter has earlier professional results and no matched appearance in the UFC archive.</p>
             <p>The archive keeps the card's original date even when a bout starts after midnight UTC. A changed pairing would need a new forecast. Of the 66 picks, 58 meet the 55% cutoff. None has been graded in this snapshot.</p>
+            <p><a href="#scenario">Check the target for 66 picks</a></p>
             <a href="elo_project.html#cards">View the original forecasts separately</a>
         </div>
     </section>
@@ -94,7 +95,14 @@
             <p>We chose the new model using 2018 to 2024, saved the predictions, then scored them on January 11, 2025 through December 12, 2026. The project already had these outcomes. We kept them out of model selection, but only future cards can test picks recorded in advance.</p>
             <div id="comparison"></div>
             <p id="paired-summary" class="message"></p>
+            <a href="#scenario">Try the 95% confidence calculator</a>
             <p>Each January we fit the model using earlier years. The 2026 fit could use 2025 fights. The 75/25 blend stayed fixed. It updates fighter histories only after finishing every pick on that date. Reversing the winners on a card changed none of its pre-fight Elo estimates.</p>
+        </div>
+        <div class="study-box prose">
+            <div class="row"><h2>What if we pick several weeks early?</h2><span class="badge">Timing check</span></div>
+            <p>The six scheduled cards use results through December 12, five to ten weeks before fight night. We repeated the historical test with earlier cutoffs, assuming we already knew the final matchups.</p>
+            <div id="advance"></div>
+            <p class="hint">In the six-week cycle, we took one snapshot every six Saturdays and used it for fights 35 to 71 days later. Three previous misses became hits and nine hits became misses. This follow-up cannot measure cancellations or changes in opponents.</p>
         </div>
         <div class="study-box prose">
             <h2>Who gets counted?</h2>
@@ -120,6 +128,41 @@
             <p id="target"></p>
             <p>Repeated testing can make earlier results look better. In a separate development check, choosing the settings each January using earlier years gave 1,298 correct calls in 1,996 fights from 2020 to 2024. Letting the selection see all five years added 11 correct picks.</p>
             <a class="paper" href="ufc_research.pdf">Read the results and methods (PDF)</a>
+        </div>
+        <div class="study-box prose" id="scenario" tabindex="-1">
+            <div class="row"><h2>How many correct picks would it take?</h2><span class="badge">Hypothetical</span></div>
+            <p>Change the sample and the number correct. The goal is a 95% Wilson interval with a lower end of at least 66%. The recorded results above stay fixed.</p>
+            <div class="trial-controls">
+                <div>
+                    <label for="trial-n">Sample size</label>
+                    <select id="trial-n">
+                        <option value="834">834 original picks</option>
+                        <option value="1043">1,043 resolved fights</option>
+                        <option value="66">66 scheduled picks</option>
+                        <option value="500">500 hypothetical fights</option>
+                        <option value="2000">2,000 hypothetical fights</option>
+                    </select>
+                </div>
+                <div>
+                    <div class="row"><label for="trial-k">Correct picks</label><strong id="trial-count"></strong></div>
+                    <div class="trial-slider">
+                        <button type="button" id="trial-less" aria-label="One fewer correct pick">−1</button>
+                        <input id="trial-k" type="range" min="0" max="834" value="568" step="1">
+                        <button type="button" id="trial-more" aria-label="One more correct pick">+1</button>
+                    </div>
+                </div>
+            </div>
+            <div class="trial-stats row" aria-live="polite" aria-atomic="true">
+                <div><span class="muted">Accuracy</span><strong id="trial-rate"></strong></div>
+                <div><span class="muted">95% Wilson interval</span><strong id="trial-interval"></strong></div>
+                <button type="button" class="primary" id="trial-goal">Show minimum</button>
+            </div>
+            <div class="trial-ruler" aria-hidden="true">
+                <div><span>0%</span><b>66% goal</b><span>100%</span></div>
+                <div class="trial-track"><i id="trial-band"></i><i id="trial-point"></i></div>
+            </div>
+            <p class="message" id="trial-note" role="status"></p>
+            <p class="hint" id="trial-hint"></p>
         </div>
     </section>
     <aside class="study-bottom">
