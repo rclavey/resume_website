@@ -8,9 +8,6 @@ This project connects the NHL and UFC website analysis to reproducible evaluatio
 
 ## Start here
 
-- [NHL recording blueprint](nhl-video-blueprint.md): bullet prompts, first-person narration, equations, visual cues, and the recorded development history.
-- [MMA recording blueprint](mma-video-blueprint.md): how the current UFC features and probability model work, the chronological evaluation, and the history of the earlier models.
-- [Development evidence](development-timeline.md): dated commits, saved runs, and the limits of what those records establish.
 - [Audit and release report](audit-and-release.md): corrected behavior, measured results, verification, and remaining limitations.
 
 ## Current scope

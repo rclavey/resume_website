@@ -3,3 +3,11 @@ __pycache__/
 *.py[cod]
 .pytest_cache/
 data/.ufc-espn-cache/
+
+# Recording guides stay in the private Lavey Lab workspace.
+ufc*.pdf
+nhl*.pdf
+*[Ll]avey*[Ll]ab*.pdf
+docs/lavey-lab/*.pdf
+docs/lavey-lab/*-video-blueprint.md
+docs/lavey-lab/development-timeline.md
