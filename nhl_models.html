@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>How the NHL models work | Lavey Lab</title>
+    <meta name="description" content="Try the four-model NHL forecast, compare 62 approaches on the same regular season and see how Elo helps simulate the Stanley Cup race.">
+    <link rel="canonical" href="https://rclavey.github.io/resume_website/nhl_models.html">
+    <link rel="icon" type="image/png" href="images/lavey-lab.png">
+    <link rel="stylesheet" href="css/styles.css?v=20261214e">
+    <link rel="stylesheet" href="css/nhl-models.css?v=20261218">
+    <script defer src="js/includeHeader.js?v=20261214e"></script>
+    <script defer src="js/nhlModels.js?v=20261218"></script>
+</head>
+<body>
+<header></header>
+<main class="models" id="main-content" tabindex="-1">
+    <section class="model-hero">
+        <svg aria-hidden="true" viewBox="0 0 400 250" fill="none">
+            <g stroke="#a9d9ff" stroke-width="2" opacity=".38">
+                <rect x="-210" y="10" width="600" height="230" rx="78"/>
+                <path d="M90 10v230m75 0V10m195 18v194"/>
+                <circle cx="90" cy="125" r="36"/>
+                <circle cx="281" cy="69" r="39"/><circle cx="281" cy="181" r="39"/>
+                <path d="M360 108a17 17 0 0 0 0 34m0-10h7v-14h-7"/>
+                <path d="M242 69h78m-39-39v78m-39 73h78m-39-39v78" stroke-dasharray="4 5"/>
+            </g>
+            <path d="M34 162Q119 202 187 106T310 109" stroke="#92f2d7" stroke-width="3" stroke-dasharray="6 6"/>
+            <circle cx="310" cy="109" r="9" fill="#92f2d7"/>
+            <path d="M328 115l28 9-28 3" fill="#92f2d7"/>
+        </svg>
+        <div class="model-date"><a href="lavey_lab.html">Lavey Lab</a> / December 17, 2026</div>
+        <h1>Inside the NHL forecast</h1>
+        <p>Four models estimate a team’s chance to win. Try a matchup and see how those odds shape the Stanley Cup race.</p>
+        <div class="model-links">
+            <a href="#lookup">Compare 62 models</a>
+            <a href="nhl_cup.html">Standings &amp; trophy odds</a>
+        </div>
+    </section>
+    <div class="model-pair">
+        <section class="model-panel" aria-labelledby="example">
+            <div class="model-row">
+                <h2 id="example">Try a matchup</h2>
+                <button type="button" id="reset">Reset</button>
+            </div>
+            <p>Move the sliders to change each home win estimate. We chose the fixed weights beside the names using 5,722 earlier games.</p>
+            <noscript>Enable JavaScript to move the sliders and search the guide.</noscript>
+            <div id="models" role="group" aria-label="Example home win estimates"></div>
+            <div class="model-combined">
+                <div class="model-row"><strong>Combined home win chance</strong><output id="answer" aria-label="Combined home win chance" aria-live="polite">52.94%</output></div>
+                <div class="model-track" aria-hidden="true"><div id="fill"></div></div>
+                <div class="model-row"><span>Home</span><span id="away">Away 47.06%</span></div>
+            </div>
+            <small>Illustration only. The displayed weights are rounded.</small>
+        </section>
+        <section class="model-panel" aria-labelledby="replay">
+            <h2 id="replay">The 2025-26 replay</h2>
+            <p>We counted correct picks across all 1,312 regular-season games, including overtime and shootouts.</p>
+            <dl class="model-scores">
+                <div><dt>Main blend</dt><dd>714 <strong>54.42%</strong></dd></div>
+                <div><dt>First blend</dt><dd>715 <strong>54.50%</strong></dd></div>
+                <div><dt>Original Elo</dt><dd>698 <strong>53.20%</strong></dd></div>
+                <div><dt>Exploratory leaders</dt><dd>732 <strong>55.79%</strong></dd></div>
+            </dl>
+            <p>The first blend got one more pick right. The main blend had slightly lower average squared probability error (Brier score), 0.24549 versus 0.24601.</p>
+            <p>A team shot model and a skater model tied at 732. We tested many ideas on the same season, so it’s unclear whether that lead will hold up.</p>
+        </section>
+    </div>
+    <section class="model-panel" aria-labelledby="uncertainty">
+        <h2 id="uncertainty">How certain is the lead over Elo?</h2>
+        <div class="model-pair">
+            <p><strong>Each model on its own.</strong> The lower ends of the two-sided 95% Wilson intervals were <strong>51.72%</strong> for the main blend, <strong>50.50%</strong> for Elo and <strong>53.09%</strong> for each exploratory leader. These assume independent games and make no adjustment for searching many models.</p>
+            <p><strong>Head to head.</strong> The main blend gained 16 correct picks over Elo, or 1.22 percentage points. Resampling the same weeks for both models gave a 95% range of <strong>−1.69 to +4.32 points</strong>. That includes zero, so the result leaves room for either model to be better.</p>
+        </div>
+    </section>
+    <section class="model-panel" aria-labelledby="elo">
+        <h2 id="elo">Where does Elo come in?</h2>
+        <div class="model-pair">
+            <div>
+                <p><strong>For one game</strong>, the original Elo forecast received essentially zero direct weight. The roster model still updates its own win rating more after an upset than after an expected win.</p>
+                <a href="hockey_predictor.html#simulation">Try the NHL simulator</a>
+            </div>
+            <div>
+                <p><strong>For the season</strong>, 992 equal-rest matchups become 32 Elo-style ratings and a home advantage. Simulated regular-season results update those ratings. The team that finishes first wins the Presidents’ Trophy. Ratings stay fixed as the 16 qualifiers play four rounds for the Stanley Cup.</p>
+                <a href="cup_history.html">Explore Cup history</a>
+            </div>
+        </div>
+    </section>
+    <section class="model-panel" id="lookup" aria-labelledby="lookup-title">
+        <h2 id="lookup-title">Compare 62 game forecasts</h2>
+        <p>Search by approach, ingredient or number of correct picks. Some methods made identical picks.</p>
+        <div class="model-tools">
+            <label>Search models<input id="q" type="search" placeholder="Try goalie, Elo or 732" autocomplete="off" aria-controls="results"></label>
+            <label>Model family<select id="filter" aria-controls="results"><option value="">All families</option></select></label>
+            <button type="button" id="clear">Clear filters</button>
+        </div>
+        <p id="summary" role="status" aria-atomic="true"></p>
+        <ul id="results"></ul>
+        <button type="button" id="all" aria-controls="results" hidden>Show all models</button>
+    </section>
+    <div class="model-credit">Model chosen December 17, 2026 · Historical test through 2025–26 · Shot data by <a href="https://moneypuck.com/data.htm">MoneyPuck.com</a></div>
+</main>
+<footer><p>© 2026 Richard Lavey</p></footer>
+</body>
+</html>

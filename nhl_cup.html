@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>2026-27 NHL standings and Stanley Cup projections | Lavey Lab</title>
+    <meta name="description" content="Compare projected points, wins and playoff chances for every NHL team in 2026-27. See who leads the races for the Presidents’ Trophy and the Stanley Cup.">
+    <link rel="canonical" href="https://rclavey.github.io/resume_website/nhl_cup.html">
+    <link rel="stylesheet" href="css/styles.css?v=20261218b">
+    <link rel="stylesheet" href="css/nhl-cup.css?v=20261218b">
+    <link rel="icon" type="image/png" href="images/lavey-lab.png">
+</head>
+<body>
+<header></header>
+<main class="race" id="main-content" tabindex="-1">
+    <section class="race-head" aria-labelledby="race-title">
+        <div>
+            <p><a href="lavey_lab.html">Lavey Lab</a> &nbsp; / &nbsp; NHL &nbsp; · &nbsp; <time id="forecast-date"></time> <a id="other-date" href="nhl_cup.html?date=20261217" hidden>Dec 17 projection</a></p>
+            <h1 id="race-title"><span>2026-27</span> NHL projections</h1>
+            <p id="forecast-summary"></p>
+        </div>
+        <div class="run-total" hidden><b id="run-count"></b> simulated seasons <br>per scenario</div>
+    </section>
+    <nav class="race-links" aria-label="Hockey research">
+        <a href="#standings">Standings</a>
+        <a href="#team-path">Explore a team</a>
+        <a href="nhl_models.html">Compare models</a>
+        <a href="hockey_predictor.html#simulation">Season simulator</a>
+        <a href="cup_history.html">Cup history</a>
+        <a href="#methods">How it works</a>
+    </nav>
+    <noscript>Enable JavaScript to explore the three projections for all 32 teams.</noscript>
+    <div id="race-loading" class="race-panel" role="status"></div>
+    <div id="projection" hidden>
+    <section class="race-controls" aria-label="Projection controls">
+        <div>
+            <div class="modes" role="group" aria-label="Scenario">
+                <button data-mode="0" aria-pressed="true">Rolling blend</button>
+                <button data-mode="1" aria-pressed="false">Team Elo</button>
+                <button data-mode="2" aria-pressed="false">Fixed blend</button>
+            </div>
+        </div>
+        <p id="mode-detail"></p>
+    </section>
+    <section class="race-awards" aria-label="Trophy favorites" aria-live="polite" aria-atomic="true">
+        <article class="award presidents">
+            <div class="award-label">
+                <svg viewBox="0 0 48 48" aria-hidden="true"><path d="M13 7h22v6c0 8-5 16-11 16S13 21 13 13zM13 11H5c0 8 5 13 13 13m17-13h8c0 8-5 13-13 13M24 29v7m-7 1h14l3 5H14z"/><path d="m24 11 2 4 4 .6-3 3 .7 4L24 21l-3.7 1.6.7-4-3-3 4-.6z"/></svg>
+                <div><h2>Presidents’ Trophy</h2><p>Best regular-season record</p></div>
+            </div>
+            <div class="award-body" id="regular-favorite"></div>
+        </article>
+        <article class="award stanley">
+            <div class="award-label">
+                <svg viewBox="0 0 48 48" aria-hidden="true"><path d="M14 4h20c0 6-5 9-10 9S14 10 14 4zM19 12l-1 5h12l-1-5M19 17v5h10v-5m-12 5h14l3 20H14zM16 27h16m-17 5h18m-19 5h20M12 43h24"/></svg>
+                <div><h2>Stanley Cup</h2><p>Playoff champion</p></div>
+            </div>
+            <div class="award-body" id="cup-favorite"></div>
+        </article>
+        <p id="shared-leader" hidden></p>
+    </section>
+    <section class="race-panel season" id="standings" aria-labelledby="standings-title">
+        <div class="season-toolbar">
+            <div>
+                <span class="eyebrow" id="standings-label"></span>
+                <h2 id="standings-title">Projected standings</h2>
+            </div>
+            <label>Scenario
+                <select id="standing-mode">
+                    <option value="0">Rolling blend</option>
+                    <option value="1">Team Elo</option>
+                    <option value="2">Fixed blend</option>
+                </select>
+            </label>
+            <label>League, conference or division
+                <select id="standing-group">
+                    <option value="">All 32 teams</option>
+                </select>
+            </label>
+        </div>
+        <p id="standings-note">Teams rank by average final points. Wins are season averages. Trophy chances cover the entire league.</p>
+        <div class="season-table" tabindex="0" role="region" aria-label="Scrollable NHL standings" aria-describedby="standings-note">
+            <table>
+                <caption class="sr-only" id="group-summary"></caption>
+                <thead><tr>
+                    <th scope="col">Rank &amp; team</th>
+                    <th scope="col" aria-sort="descending">Projected<br>points ↓</th>
+                    <th scope="col">Projected<br>wins</th>
+                    <th scope="col">Make<br>playoffs</th>
+                    <th scope="col">Presidents’<br>Trophy</th>
+                    <th scope="col">Stanley<br>Cup</th>
+                    <th scope="col">Games<br>played</th>
+                    <th scope="col">Points<br>now</th>
+                </tr></thead>
+                <tbody id="season-rows"></tbody>
+            </table>
+        </div>
+        <div class="table-hints"><span>Select a team for its playoff path.</span><a id="download-standings" download>Download rolling blend CSV</a></div>
+    </section>
+    <div class="race-grid">
+        <section class="race-panel board" id="rankings" aria-labelledby="ranking-title">
+            <div class="topline">
+                <h2 id="ranking-title">League chances</h2>
+                <label class="sort"><span class="sr-only">Sort teams by</span>
+                    <select id="sort"><option value="chance">Highest chance</option><option value="gap">Largest scenario gap</option></select>
+                </label>
+            </div>
+            <div class="stages" role="group" aria-label="Stage to rank">
+                <button data-stage="0">Playoffs</button>
+                <button data-stage="1">Round 2</button>
+                <button data-stage="2">Conference finals</button>
+                <button data-stage="3">Cup Final</button>
+                <button data-stage="4">Win Cup</button>
+            </div>
+            <p id="scale"></p>
+            <div id="clubs"></div>
+        </section>
+        <section class="race-panel team" id="team-path" tabindex="-1" aria-labelledby="club-title">
+            <div class="topline">
+                <span class="eyebrow" id="mode-name"></span>
+                <a href="#rankings">All teams</a>
+            </div>
+            <h2 class="sr-only" id="club-title"></h2>
+            <select id="team-choice" aria-label="Explore a team"></select>
+            <p id="club-summary"></p>
+            <div class="points" id="points"></div>
+            <h3>Path to the Cup</h3>
+            <div id="path-bars" role="group" aria-label="Team probability by round"></div>
+            <p id="path-detail"></p>
+            <div id="other-odds" hidden></div>
+            <h3 id="scenario-title"></h3>
+            <div id="comparison" role="group" aria-labelledby="scenario-title"></div>
+        </section>
+    </div>
+    <section class="race-panel explanation" id="methods" aria-labelledby="method-title">
+        <h2 id="method-title">How the projection works</h2>
+        <p>Each scenario starts from the NHL standings through <time id="through-date"></time>. Every team plays 84 games. Each simulation awards the Presidents’ Trophy to the first-place team, then sends the top three in each division and two wild cards per conference to the playoffs. The Stanley Cup winner wins four best-of-seven series.</p>
+        <div class="method-grid">
+            <div><h3>Rolling blend</h3><p>The main projection converts blended forecasts for 992 home and away matchups into team ratings and a home advantage. Ratings update after each simulated regular-season date and stay fixed during the playoffs.</p></div>
+            <div><h3>Team Elo</h3><p>Past wins and losses set each team’s rating. Upsets move ratings more than expected wins. As in the rolling blend, ratings update through the simulated regular season and stay fixed in the playoffs.</p></div>
+            <div><h3>Fixed blend</h3><p>This scenario keeps the blend’s probabilities for the <span id="games-left"></span> remaining games and every possible playoff matchup. Simulated results change the standings and bracket while team strength stays fixed.</p></div>
+        </div>
+        <p>In a points tie, the model compares regulation wins, then wins excluding shootouts, total wins, head-to-head results, goal difference and goals scored. A remaining exact tie falls back to team code. The projected standings show average points across all seasons.</p>
+        <p>Every bar uses all <span id="total-paths"></span> simulations in its scenario. The league chart shares one scale across scenarios for each stage. Team charts run from 0% to 100%. The team detail also shows the chance of advancing once a team reaches the previous stage. The scenario gap measures the difference between the highest and lowest estimates. Future injuries, roster moves and model assumptions can change the outlook. A 100% simulation result offers no guarantee.</p>
+        <p>Standings and schedule from <a id="source-nhl" href="https://www.nhl.com/standings/">NHL.com</a>. Shot data by <a href="https://moneypuck.com/data.htm">MoneyPuck.com</a>.</p>
+    </section>
+    </div>
+    <p id="race-status" class="sr-only" aria-live="polite"></p>
+</main>
+<footer><p>&copy; 2026 Richard Lavey. All rights reserved.</p></footer>
+<script src="js/includeHeader.js?v=20261218b"></script>
+<script src="js/nhlCup.js?v=20261218b"></script>
+</body>
+</html>

@@ -4,12 +4,12 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Lavey Lab | Sports predictions by Richard Lavey</title>
-    <meta name="description" content="Compare UFC fighters, test NHL roster changes, explore Stanley Cup chances and check how Richard Lavey's models fared against past results.">
+    <meta name="description" content="Compare UFC fighters, test NHL roster changes, explore NHL standings and trophy odds and check how Richard Lavey's models fared against past results.">
     <link rel="canonical" href="https://rclavey.github.io/resume_website/lavey_lab.html">
     <link rel="stylesheet" href="css/styles.css?v=20261214e">
     <link rel="stylesheet" href="css/lavey-lab.css?v=20261214e">
     <script defer src="js/includeHeader.js?v=20261214e"></script>
-    <script defer src="js/laveyLab.js?v=20261214"></script>
+    <script defer src="js/laveyLab.js?v=20261218"></script>
     <link rel="icon" type="image/png" href="images/lavey-lab.png">
 </head>
 <body>
@@ -19,7 +19,7 @@
             <div>
                 <p class="lab-label">Sports predictions by Richard Lavey</p>
                 <h1 id="lab-title"><img class="lab-symbol" width="86" height="86" src="images/lavey-lab.png" alt=""><span class="lab-wordmark">Lavey <span>Lab</span></span></h1>
-                <p class="lab-intro">Who wins the rematch? How far can a team go without its star? Try a matchup, change a lineup and see how the odds move.</p>
+                <p class="lab-intro">Who will win the 2027 Stanley Cup? Standings &amp; both trophies, test a lineup change or compare two fighters.</p>
             </div>
             <div class="lab-demo" hidden>
                 <div class="lab-grid" aria-hidden="true"></div>
@@ -32,6 +32,27 @@
             </div>
         </section>
         <div class="lab-sports">
+            <section class="lab-sport" id="nhl" aria-labelledby="lab-nhl">
+                <p class="lab-label">Ice hockey</p>
+                <h2 id="lab-nhl"><a href="hockey_predictor.html">NHL predictor <span aria-hidden="true">↗</span></a></h2>
+                <p>See who finishes first in the regular season and who wins four rounds in the playoffs. Compare the odds for every team.</p>
+                <div class="lab-stat">
+                    <h3>2027 Stanley Cup chances</h3>
+                    <p class="lab-date">Check the data date in the NHL predictor.</p>
+                    <ol></ol>
+                    <p class="lab-note" id="lab-season-leader" hidden></p>
+                    <p class="lab-note" id="lab-cup-basis">Top three teams by share of simulated championships.</p>
+                    <p class="lab-note">Shot data by <a href="https://moneypuck.com/data.htm">MoneyPuck.com</a></p>
+                </div>
+                <div class="lab-actions">
+                    <a class="lab-open" href="nhl_cup.html">Standings &amp; both trophies <span aria-hidden="true">→</span></a>
+                    <a href="hockey_predictor.html#upcoming">Schedule</a>
+                    <a href="hockey_predictor.html#matchup">Lineup lab</a>
+                    <a href="nhl_models.html">How it works</a>
+                    <a href="cup_history.html">Cup history</a>
+                    <a href="hockey_predictor.html#model">Backtest</a>
+                </div>
+            </section>
             <section class="lab-sport" id="ufc" aria-labelledby="lab-ufc">
                 <p class="lab-label">Mixed martial arts</p>
                 <h2 id="lab-ufc"><a href="elo_project.html">UFC predictor <span aria-hidden="true">↗</span></a></h2>
@@ -47,24 +68,6 @@
                     <a href="elo_project.html#cards">Fight cards</a>
                     <a href="elo_project.html#leaderboard">Rankings</a>
                     <a href="elo_project.html#models">Backtest</a>
-                </div>
-            </section>
-            <section class="lab-sport" id="nhl" aria-labelledby="lab-nhl">
-                <p class="lab-label">Ice hockey</p>
-                <h2 id="lab-nhl"><a href="hockey_predictor.html">NHL predictor <span aria-hidden="true">↗</span></a></h2>
-                <p>Scratch a player for one game or the rest of the season. Compare the new forecast with the original.</p>
-                <div class="lab-stat">
-                    <h3>Stanley Cup chances</h3>
-                    <p class="lab-date">Check the data date in the NHL predictor.</p>
-                    <ol></ol>
-                    <p class="lab-note">Top three teams by share of simulated championships.</p>
-                </div>
-                <div class="lab-actions">
-                    <a class="lab-open" href="hockey_predictor.html#matchup">Test a lineup <span aria-hidden="true">→</span></a>
-                    <a href="hockey_predictor.html#upcoming">Schedule</a>
-                    <a href="hockey_predictor.html#simulation">Cup race</a>
-                    <a href="cup_history.html">Cup history</a>
-                    <a href="hockey_predictor.html#model">Backtest</a>
                 </div>
             </section>
         </div>

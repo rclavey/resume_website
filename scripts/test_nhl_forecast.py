@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import copy
+import csv
 import hashlib
 import json
 import math
@@ -288,11 +289,84 @@ class ProductionSourceTests(unittest.TestCase):
         self.assertEqual({g["id"] for g in league["upcoming"]},
                          {g["id"] for g in source["schedule"] if not g["completed"]})
         for g in league["upcoming"]:
-            self.assertAlmostEqual(g["homeProbability"], probability(ratings[g["home"]], ratings[g["away"]], g["neutral"]))
+            elo_key = "eloHomeProbability" if league.get("blendWeights") else "homeProbability"
+            self.assertAlmostEqual(g[elo_key], probability(ratings[g["home"]], ratings[g["away"]], g["neutral"]))
+            self.assertTrue(0 < g["homeProbability"] < 1)
+            self.assertLess(g["ratingInputsThrough"], g["date"])
+        if league.get("activeModel") == "nhl-blend-20261218":
+            # Immutable reference from the sealed, pregame remaining.csv. Keep the
+            # independent team Elo test above alongside the daily model check.
+            picks = sorted((g["id"], g["date"], g["home"], g["away"], g["homeProbability"])
+                           for g in league["upcoming"])
+            self.assertEqual(len(picks), 786)
+            self.assertEqual(hashlib.sha256(json.dumps(picks, separators=(",", ":")).encode()).hexdigest(),
+                             "80875be1064b4ac4fd95d35888cef58c22ff6f548464686079a0947f6b2b7f7c")
+            self.assertEqual(set(league["blendWeights"]), {"roster", "pressure", "shapes", "players"})
+            self.assertAlmostEqual(sum(league["blendWeights"].values()), 1)
+            evaluation = league["evaluation"]
+            self.assertEqual(evaluation["holdout"]["correct"], 714)
+            self.assertEqual(evaluation["eloBenchmark"]["correct"], 698)
+            self.assertEqual(round(evaluation["holdout"]["accuracy_ci_low"] * 100, 2), 51.72)
         for r in ledger["records"]:
             if "excluded" not in r:
                 self.assertLess(utc(r["issuedAt"]), utc(r["startTimeUTC"]))
                 self.assertLessEqual(utc(r["sourceFetchedAt"]), utc(r["issuedAt"]))
+
+    def test_published_season_tables_and_trophy_leaders(self):
+        folder = ROOT / "data"
+        league = json.loads((folder / "hockey-predictor.json").read_text())["leagues"]["NHL"]
+        summary = json.loads((folder / "lab-snapshot.json").read_text())["nhl"]
+        model = league["simulations"]["combined"]
+        for suffix in ("", "-20261217"):
+            data = json.loads((folder / f"nhl-season{suffix}.json").read_text())
+            self.assertLess(data["through"], data["forecastDate"])
+            self.assertEqual(data["played"] + data["remaining"], 1344)
+            self.assertEqual(data["runs"], 750000)
+            self.assertEqual(len(data["scenarios"]), 3)
+            for field in data["scenarios"]:
+                self.assertEqual({r["abbrev"] for r in field}, self.source["teams"].keys())
+                self.assertEqual(len(field), 32)
+                self.assertAlmostEqual(sum(r["averageWins"] for r in field), 1344)
+                self.assertEqual(sum(r["gamesPlayed"] for r in field), 2 * data["played"])
+                self.assertEqual(field, sorted(field, key=lambda r: -r["averagePoints"]))
+                for k, total in [("regularSeasonWinProbability", 1), ("playoffProbability", 16),
+                                 ("roundTwoProbability", 8), ("conferenceFinalProbability", 4),
+                                 ("cupFinalProbability", 2), ("playoffWinProbability", 1)]:
+                    self.assertTrue(all(0 <= r[k] <= 1 for r in field))
+                    self.assertEqual(sum(round(r[k]*data["runs"]) for r in field), total*data["runs"])
+            primary = data["scenarios"][0]
+            with (folder / f"nhl-standings{suffix}.csv").open() as stream:
+                downloads = list(csv.DictReader(stream))
+            self.assertEqual(len(downloads), 32)
+            for team, row in zip(primary, downloads):
+                self.assertEqual(row["team"], team["abbrev"])
+                self.assertEqual(row["forecast_date"], data["forecastDate"])
+                self.assertAlmostEqual(float(row["mean_points"]), team["averagePoints"], delta=0.000006)
+                self.assertAlmostEqual(float(row["presidents_trophy_pct"])/100, team["regularSeasonWinProbability"])
+                self.assertAlmostEqual(float(row["stanley_cup_pct"])/100, team["playoffWinProbability"])
+            if suffix:
+                self.assertEqual(data["forecastDate"], "2026-12-17")
+                continue
+            self.assertEqual(data["through"], self.source["standingsDate"])
+            self.assertEqual(data["forecastDate"], league["forecastDate"])
+            self.assertEqual(summary["through"], data["through"])
+            by_team = {r["abbrev"]: r for r in primary}
+            for club in model["teams"]:
+                team = by_team[club["abbrev"]]
+                for k, v in club.items():
+                    if k != "elo":
+                        self.assertEqual(team[k], v)
+                self.assertLessEqual(team["bothProbability"], min(team["regularSeasonWinProbability"],
+                                                                team["playoffWinProbability"]))
+                self.assertTrue(0 <= team["divisionProbability"] <= team["playoffProbability"])
+            for division in {r["division"] for r in primary}:
+                self.assertAlmostEqual(sum(r["divisionProbability"] for r in primary if r["division"] == division), 1)
+            for prefix, key in [("regularSeason", "presidents"), ("playoff", "leaders")]:
+                chance = prefix + "WinProbability"
+                leaders = sorted(primary, key=lambda r: -r[chance])[:3]
+                self.assertEqual(model[prefix+"Winner"], leaders[0]["name"])
+                self.assertEqual(model[prefix+"WinnerProbability"], leaders[0][chance])
+                self.assertEqual([r[:2] for r in summary[key]], [[r["name"], r[chance]] for r in leaders])
 
     def test_current_results_never_enter_outcome_training(self):
         original = outcome_pools(self.source)

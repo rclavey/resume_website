@@ -8,7 +8,7 @@ const hpSigned = (number, digits = 1) => {
 };
 
 async function hpJSON(file) {
-    const response = await fetch('data/' + file + '.json', {cache: 'no-cache'});
+    const response = await fetch('data/' + file + '.json' + (file === 'nhl-source-snapshot' || file === 'nhl-backtest-predictions' ? '?v=20261218' : ''), {cache: 'no-cache'});
     if (!response.ok) throw Error('Could not load ' + file + '.');
     return response.json();
 }
@@ -181,7 +181,7 @@ async function hpRunScenario() {
         const {parameters, sourceFetchedAt, outcomePools} = league;
         worker.postMessage({source: {fetchedAt, teams, schedule},
             league: {teams: league.teams, parameters, sourceFetchedAt, outcomePools, simulations: {combined: hpPublishedSimulation()}},
-            shifts, runs, seed: 20261214});
+            shifts, runs, seed: hpPublishedSimulation().seed});
     } catch (e) {
         failed(e.message);
     }
@@ -214,12 +214,14 @@ function hpBindLab() {
         if (!button) return;
         const game = hpLeague().upcoming.find(g => g.id === Number(button.dataset.game));
         hpChooseTeams(game.awayName, game.homeName);
+        hpState.fixture = game;
         hp('hp-venue').value = game.neutral ? 'neutral' : 'b';
         hpInvalidate();
         hpNavigate('matchup');
     });
     hpSides.forEach(side => {
         hp('hp-team-' + side).addEventListener('change', () => {
+            hpState.fixture = null;
             hpFillPlayers(side);
             hpInvalidate(true);
         });
@@ -246,7 +248,7 @@ function hpBindLab() {
         venue.value = {a:'b', b:'a', neutral:'neutral'}[venue.value];
         hpInvalidate(true);
     });
-    hp('hp-venue').addEventListener('change', hpRenderMatchup);
+    hp('hp-venue').addEventListener('change', () => { hpState.fixture = null; hpRenderMatchup(); });
     hp('hp-runs').addEventListener('change', () => hpInvalidate());
     hp('hp-run-simulation').addEventListener('click', hpRunScenario);
     hp('hp-reset').addEventListener('click', () => {
@@ -369,7 +371,7 @@ async function hpHistory() {
     // A franchise may have joined decades later. Keep the older club's games.
     title.textContent = periods.length === 1 ? `${hpSeasonLabel(periods[0])} Elo` : 'Elo through time';
     range.textContent = periods.length === 1 ? 'Regular season' : `${hpSeasonLabel(periods.at(-1))} to ${hpSeasonLabel(periods[0])}`;
-    let description = 'Team Elo immediately before each regular-season game. Player ratings are excluded.';
+    let description = 'Original Team Elo before each regular-season game. The four-model blend has a separate set of ratings.';
     if (historic) {
         description = 'Pregame Elo follows each franchise through relocations and name changes. This replay starts earlier than Team results Elo.';
     } else if (lineup) {
@@ -629,12 +631,12 @@ async function hpCupCheck() {
     if (card.hidden || card.childElementCount) return;
     try {
         const [d, early] = await Promise.all([hpJSON('nhl-cup-replay'), hpJSON('nhl-simulation-replay').catch(() => null)]);
-        const seasonReplay = early && early.seasons?.length ? `<header><div><p class="hp-kicker">About 40% into the season</p><h3>How did the season simulation do?</h3></div></header>
+        const seasonReplay = early && early.seasons?.length ? `<header><div><p class="hp-kicker">About 40% into the season</p><h3>Earlier test of team Elo</h3></div></header>
             <p>With ${hpFormat(early.runsPerMethodPerYear)} rolling Elo simulations per year, the favorite won ${early.seasons.filter(r => r.rolling.hit).length} of ${early.seasons.length} Cups. A random pick from all 32 teams would average ${hpPercent(1 / 32, 2)} per year. These retrospective replays use the actual remaining dates and matchups. The small sample limits what we can conclude.</p>
             <div class="hp-table-wrap"><table aria-label="Midseason Stanley Cup replay"><thead><tr><th>Cup year</th><th>Games through</th><th>Favorite</th><th>Champion</th><th>Champion odds</th></tr></thead><tbody>
             ${early.seasons.map(r => `<tr><td>${r.year}</td><td>${hpDate(r.cutoff)}</td><td>${hpEscape(r.rolling.favorite)}</td><td>${hpEscape(r.champion)}</td><td>${hpPercent(r.rolling.championProbability)}</td></tr>`).join('')}</tbody></table></div>
             <p>The fixed version picked ${hpPercent(early.summary.fixed.hit, 0)} correctly and the rolling version picked ${hpPercent(early.summary.rolling.hit, 0)}. Across the full field, lower Cup Brier scores mean better probabilities. Fixed Elo scored ${early.summary.fixed.cupBrier.toFixed(3)} and rolling Elo scored ${early.summary.rolling.cupBrier.toFixed(3)}. These results show no clear improvement.</p>` : '';
-        card.innerHTML = seasonReplay + `<header><div><p class="hp-kicker">Before round one</p><h3>Did the Cup favorite win?</h3></div></header>
+        card.innerHTML = seasonReplay + `<header><div><p class="hp-kicker">Before round one</p><h3>How did bracket Elo do?</h3></div></header>
             <p>The top pick won ${d.hits} of ${d.contests} Cups. A random pick from 16 playoff teams has a ${hpPercent(d.uniformPerYear, 2)} chance per year, or ${hpFormat(d.uniformExpectedHits, 1)} wins expected here. The sample is small. Ratings freeze at the end of the regular season. We excluded the unusual 2020 and 2021 formats.</p>
             <div class="hp-table-wrap"><table aria-label="Historical Stanley Cup replay"><thead><tr><th>Year</th><th>Favorite</th><th>Pick odds</th><th>Champion</th><th>Champion odds</th><th>Champion rank</th></tr></thead><tbody>
             ${d.years.map(r => `<tr><td>${r.cupYear}</td><td>${hpEscape(r.favorite)}</td><td>${hpPercent(r.probabilities[r.favorite])}</td><td>${hpEscape(r.actual)}</td><td>${hpPercent(r.championProbability)}</td><td>${r.championRank} of 16</td></tr>`).join('')}</tbody></table></div>`;

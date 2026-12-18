@@ -19,22 +19,40 @@
     "stats": "2026-12-12"
   },
   "nhl": {
-    "through": "2026-12-13",
-    "built": "2026-12-14T04:48:35+00:00",
+    "through": "2026-12-17",
+    "built": "2026-12-18T09:25:42.573242+00:00",
     "leaders": [
       [
         "Carolina Hurricanes",
-        0.2463
+        0.3284666666666667
+      ],
+      [
+        "Colorado Avalanche",
+        0.11061333333333333
       ],
       [
         "New Jersey Devils",
-        0.12825
-      ],
-      [
-        "Edmonton Oilers",
-        0.0981
+        0.06675866666666666
       ]
     ],
-    "runs": 20000
+    "runs": 750000,
+    "forecastDate": "2026-12-18",
+    "presidents": [
+      [
+        "Carolina Hurricanes",
+        0.6695506666666666,
+        129.371428
+      ],
+      [
+        "New Jersey Devils",
+        0.09504933333333333,
+        115.55626933333333
+      ],
+      [
+        "Colorado Avalanche",
+        0.06711733333333333,
+        114.48806
+      ]
+    ]
   }
 }

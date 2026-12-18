@@ -41,20 +41,26 @@ function renderLabSport(sport, summary, now = Date.now()) {
         const rank = document.createElement('span');
         rank.textContent = String(i + 1).padStart(2, '0');
         const number = document.createElement('strong');
-        number.textContent = sport === 'nhl' ? (100 * value).toFixed(1) + '%' : value.toFixed(1);
+        number.textContent = sport === 'nhl' ? (100 * value).toFixed(2) + '%' : value.toFixed(1);
         row.append(rank, name, number);
         list.append(row);
     });
     if (sport === 'nhl') {
-        panel.querySelector('.lab-note').textContent =
-            'Top three by Cup wins across ' + summary.runs.toLocaleString('en-US') + ' simulated seasons. No custom lineup changes.';
+        panel.querySelector('#lab-cup-basis').textContent =
+            'Top three by Cup wins in ' + summary.runs.toLocaleString('en-US') + ' simulated seasons.';
+        if (summary.presidents?.length) {
+            const [team, odds, points] = summary.presidents[0];
+            const leader = panel.querySelector('#lab-season-leader');
+            leader.hidden = false;
+            leader.textContent = `The ${team} lead the Presidents’ Trophy race at ${(100 * odds).toFixed(2)}%, averaging ${points.toFixed(1)} points.`;
+        }
     }
 }
 
 async function loadLab() {
     // A missing summary must never prevent access to either predictor.
     try {
-        const response = await fetch('data/lab-snapshot.json', { cache: 'no-cache' });
+        const response = await fetch('data/lab-snapshot.json?v=20261218', { cache: 'no-cache' });
         if (!response.ok) return;
         const digest = await response.json();
         for (const sport of ['ufc', 'nhl']) {
