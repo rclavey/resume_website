@@ -107,8 +107,93 @@
         const career = pair(0), ufc = pair(1);
         return {planned:false, date:reference, p:.75 * career + .25 * ufc, career, ufc};
     }
+    // December 12 snapshot. Only the five leaders per division are shipped.
+    const classicLeaders = {
+        peak: [["Jon Jones", 1272.558, "2024-11-16"], ["Islam Makhachev", 1251.897, "2026-08-15"], ["Georges St-Pierre", 1236.774, "2017-11-04"]],
+        recent: [["Islam Makhachev", 1251.897, "2026-08-15"], ["Alexander Volkanovski", 1192.74, "2026-10-24"], ["Max Holloway", 1188.067, "2026-07-11"]]
+    };
+    // Each row holds the division size and the five [name, mean chance, UFC bouts] entries.
+    const divisionLeaders = {
+        "Flyweight": [54, [
+            ["Joshua Van", 0.8642866206888514, 12],
+            ["Tatsuro Taira", 0.8311790200531057, 10],
+            ["Rei Tsuruya", 0.8205099852803232, 4],
+            ["Kyoji Horiguchi", 0.8036500666125327, 12],
+            ["Manel Kape", 0.7323143743024175, 11]
+        ]],
+        "Bantamweight": [96, [
+            ["Umar Nurmagomedov", 0.8838732448580544, 10],
+            ["Petr Yan", 0.8811637311171673, 17],
+            ["Merab Dvalishvili", 0.8656238896959845, 18],
+            ["Sean O'Malley", 0.803854850336764, 16],
+            ["Payton Talbott", 0.7923166191496998, 7]
+        ]],
+        "Featherweight": [106, [
+            ["Movsar Evloev", 0.8414964189550056, 11],
+            ["Kevin Vallejos", 0.8132083345905934, 5],
+            ["Aaron Pico", 0.8128812270028527, 3],
+            ["Alexander Volkanovski", 0.8112269099061931, 19],
+            ["Luke Riley", 0.7897787506750312, 4]
+        ]],
+        "Lightweight": [114, [
+            ["Arman Tsarukyan", 0.8816124200083454, 13],
+            ["Ilia Topuria", 0.8655873545390524, 10],
+            ["Quillan Salkilld", 0.8504225970272686, 6],
+            ["Axel Sola", 0.8113919581668022, 4],
+            ["Mateusz Gamrot", 0.8010329929693765, 14]
+        ]],
+        "Welterweight": [90, [
+            ["Ian Machado Garry", 0.8854697342545905, 13],
+            ["Michael Morales", 0.8817088676057964, 7],
+            ["Islam Makhachev", 0.8571077912442094, 19],
+            ["Daniil Donchenko", 0.7938861050069389, 4],
+            ["Sean Brady", 0.7898192694751038, 11]
+        ]],
+        "Middleweight": [85, [
+            ["Khamzat Chimaev", 0.9137877221707361, 10],
+            ["Dricus Du Plessis", 0.829986795803121, 11],
+            ["Nassourdine Imavov", 0.8186754351657723, 12],
+            ["Christian Leroy Duncan", 0.7987350812295653, 11],
+            ["Caio Borralho", 0.7689576213016626, 10]
+        ]],
+        "Light Heavyweight": [58, [
+            ["Navajo Stirling", 0.8501421395567518, 7],
+            ["Magomed Ankalaev", 0.8050483881598791, 17],
+            ["Abdul Rakhman Yakhyaev", 0.7959857090039951, 4],
+            ["Carlos Ulberg", 0.7674156522981245, 11],
+            ["Reinier de Ridder", 0.7568760591958523, 7]
+        ]],
+        "Heavyweight": [63, [
+            ["Ciryl Gane", 0.8997133915990267, 15],
+            ["Josh Hokit", 0.8541942040618772, 5],
+            ["Tom Aspinall", 0.8212150009363968, 10],
+            ["Mario Pinto", 0.8084524101350052, 4],
+            ["Sergei Pavlovich", 0.795926049950507, 13]
+        ]],
+        "Women's Strawweight": [54, [
+            ["Fatima Kline", 0.8889017910346212, 5],
+            ["Tatiana Suarez", 0.7623562795903237, 11],
+            ["Denise Gomes", 0.7511966345275761, 9],
+            ["Alexia Thainara", 0.7246942170925371, 4],
+            ["Loopy Godinez", 0.6991477783952754, 16]
+        ]],
+        "Women's Flyweight": [42, [
+            ["Erin Blanchfield", 0.7806692327606098, 10],
+            ["Natalia Silva", 0.7767215364917237, 9],
+            ["Manon Fiorot", 0.7438815207136316, 10],
+            ["Valentina Shevchenko", 0.7212783019730437, 19],
+            ["Alexa Grasso", 0.7140016402991597, 16]
+        ]],
+        "Women's Bantamweight": [31, [
+            ["Kayla Harrison", 0.8958021046800673, 4],
+            ["Luana Santos", 0.805757739059778, 8],
+            ["Bia Mesquita", 0.7319716004214012, 4],
+            ["Ailin Perez", 0.7290859931187782, 8],
+            ["Amanda Nunes", 0.7124677257316152, 19]
+        ]]
+    };
     if (typeof module !== 'undefined' && module.exports) {
-        module.exports = {SHA, clean, indexData, estimate, wilson, minimum, timing};
+        module.exports = {SHA, clean, indexData, estimate, wilson, minimum, timing, classicLeaders, divisionLeaders};
         return;
     }
     const $ = id => document.getElementById(id);
@@ -136,6 +221,40 @@
         const box = el('div', undefined, 'table-wrap');
         box.append(t);
         $(id).replaceChildren(box); $(id).hidden = false;
+    }
+    function rankings() {
+        const elo = new Intl.NumberFormat('en-US', {minimumFractionDigits: 1, maximumFractionDigits: 1});
+        function entry(name, detail, value, probability) {
+            const item = el('li'), row = el('div', undefined, 'rank-row');
+            const identity = el('div');
+            identity.append(el('b', name), el('small', detail));
+            row.append(identity, el('strong', value));
+            if (probability !== undefined) {
+                const track = el('div', undefined, 'rank-track'), fill = el('i');
+                track.setAttribute('aria-hidden', 'true');
+                fill.style.width = pct(probability, 5);
+                track.append(fill);
+                row.append(track);
+            }
+            item.append(row);
+            return item;
+        }
+        for (const [kind, fighters] of Object.entries(classicLeaders)) {
+            $('rank-' + kind).replaceChildren(...fighters.map(([name, rating, date]) =>
+                entry(name, day(date), elo.format(rating))));
+        }
+        const select = $('division');
+        for (const division of Object.keys(divisionLeaders)) select.append(new Option(division, division));
+        select.value = 'Welterweight';
+        function showDivision() {
+            const [size, leaders] = divisionLeaders[select.value];
+            text('division-title', select.value + ' · Top five');
+            text('division-count', 'Average win chance against ' + (size - 1) + ' other fighters in this division.');
+            $('division-leaders').replaceChildren(...leaders.map(([name, mean, bouts]) =>
+                entry(name, bouts + (bouts === 1 ? ' UFC bout on file' : ' UFC bouts on file'), pct(mean, 1), mean)));
+        }
+        select.addEventListener('change', showDivision);
+        showDivision();
     }
     function scenario(data) {
         const {groups, target} = data.results;
@@ -216,7 +335,7 @@
         const hash = () => {
             const key = location.hash.slice(1);
             if (key === 'scenario') return 'results';
-            return ['matchup','cards','results'].includes(key) ? key : 'matchup';
+            return ['matchup','cards','results','rankings'].includes(key) ? key : 'matchup';
         };
         function selectTab() {
             if (location.hash === '#main-content' && panel) return;
@@ -334,7 +453,7 @@
         window.addEventListener('popstate',()=>{selectTab();if(panel==='matchup')loadPair();});
         document.addEventListener('visibilitychange',()=>{if(!document.hidden&&panel==='cards')showCard();});
         window.setInterval(()=>{if(panel==='cards'&&$('scope').value==='future'&&!document.hidden&&!$('cards-list').contains(document.activeElement))showCard();},60000);
-        results(data);loadPair();$('notice').hidden=true;selectTab();
+        rankings();results(data);loadPair();$('notice').hidden=true;selectTab();
     }
     async function load() {
         const res=await fetch('data/ufc-research.json?v=20261218a',{cache:'no-cache'});
@@ -350,6 +469,6 @@
         console.error(err);
         text('notice','This forecast file could not be verified. Refresh the page or open the original models below.');
         $('notice').hidden=false;
-        for(const id of ['matchup','cards','results']) $('panel-'+id).hidden=true;
+        for(const id of ['matchup','cards','results','rankings']) $('panel-'+id).hidden=true;
     });
 })();

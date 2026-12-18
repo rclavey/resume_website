@@ -3,14 +3,14 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>UFC matchups, picks and accuracy | Lavey Lab</title>
-    <meta name="description" content="Compare two UFC fighters, explore dated card picks and see the model's historical accuracy and 95% intervals against pre-fight Elo and opening favorites.">
+    <title>UFC matchups, picks, rankings and accuracy | Lavey Lab</title>
+    <meta name="description" content="Compare UFC fighters, explore division rankings and dated card picks and see the model's historical accuracy and 95% intervals against pre-fight Elo and opening favorites.">
     <link rel="canonical" href="https://rclavey.github.io/resume_website/ufc_research.html">
     <link rel="icon" type="image/png" href="images/lavey-lab.png">
     <link rel="stylesheet" href="css/styles.css?v=20261214e">
-    <link rel="stylesheet" href="css/ufc-research.css?v=20261218b">
+    <link rel="stylesheet" href="css/ufc-research.css?v=20261218c">
     <script defer src="js/includeHeader.js?v=20261218ufc"></script>
-    <script defer src="js/ufcResearch.js?v=20261218b"></script>
+    <script defer src="js/ufcResearch.js?v=20261218c"></script>
 </head>
 <body>
 <header></header>
@@ -25,6 +25,7 @@
         <a href="#matchup" data-tab="matchup">Matchup</a>
         <a href="#cards" data-tab="cards">Card picks</a>
         <a href="#results" data-tab="results">Test results</a>
+        <a href="#rankings" data-tab="rankings">Rankings</a>
     </nav>
     <p class="as-of">Results through Dec 12, 2026. Card details reflect the Dec 18 schedule. Later changes are not included.</p>
     <div id="notice" role="status" aria-live="polite">Loading the dated forecasts…</div>
@@ -163,6 +164,45 @@
             </div>
             <p class="message" id="trial-note" role="status"></p>
             <p class="hint" id="trial-hint"></p>
+        </div>
+    </section>
+    <section id="panel-rankings" aria-label="Fighter rankings" hidden>
+        <div class="study-box prose">
+            <div class="row"><h2>Who reached the highest UFC rating?</h2><span class="badge">Classic Elo</span></div>
+            <p>Jon Jones set the high mark after beating Stipe Miocic. Islam Makhachev leads the fighters who appeared in the UFC within 730 days of December 12, 2026.</p>
+            <div class="elo-boards">
+                <div>
+                    <h3 id="peak-label">Highest career peak</h3>
+                    <p class="hint">2,553 profiles · Date of peak</p>
+                    <ol class="rank-list" id="rank-peak" aria-labelledby="peak-label"></ol>
+                </div>
+                <div>
+                    <h3 id="recent-label">Highest recent rating</h3>
+                    <p class="hint">809 profiles · Last UFC appearance</p>
+                    <ol class="rank-list" id="rank-recent" aria-labelledby="recent-label"></ol>
+                </div>
+            </div>
+            <p class="message">Jones still had the highest Elo. His last appearance was 756 days earlier, so he missed the recent list by 26 days. Classic Elo does not decay between fights.</p>
+            <p class="hint">Everyone starts at 1,000. A win over a stronger opponent earns more points. The archive starts January 31, 2004 and can miss earlier fights. The recent list uses the latest Elo for anyone who appeared from December 12, 2024 through December 12, 2026. Retired fighters can qualify.</p>
+            <a href="elo_project.html#leaderboard">Explore the full Elo leaderboard</a>
+        </div>
+        <div class="study-box prose">
+            <div class="row"><h2>Who leads each division?</h2><span class="badge">Hypothetical matchups</span></div>
+            <p>We used the new predictor to match every fighter against every other fighter in the same division. Each opponent counts equally toward a fighter’s average chance of winning.</p>
+            <p><strong>Khamzat Chimaev had the highest average at 91.38%</strong> across 84 middleweight opponents. Requiring at least three UFC appearances kept all 11 division leaders in first place, with Chimaev at 91.00% against 69 opponents.</p>
+            <div class="rank-filter">
+                <label for="division">Division</label>
+                <select id="division" aria-controls="division-results"></select>
+            </div>
+            <div id="division-results" aria-live="polite" aria-atomic="true">
+                <h3 id="division-title"></h3>
+                <p class="hint" id="division-count"></p>
+                <ol class="rank-list" id="division-leaders" aria-labelledby="division-title" aria-describedby="division-count"></ol>
+            </div>
+            <p class="message">At welterweight, Ian Machado Garry averaged 88.5% against the other 89 fighters. Islam Makhachev averaged 85.7%. Against Makhachev alone, Garry’s estimate falls to 56.8%. <a href="ufc_research.html?a=Ian+Machado+Garry&amp;b=Islam+Makhachev#matchup">Compare Garry and Makhachev</a></p>
+            <p>These 31,935 hypothetical pairs use January 16, 2027 as the reference date, with no intervening results after December 12, 2026. The predictor had 803 recent profiles. We used each fighter’s last recorded division and skipped 10 catchweight entries, leaving 793 fighters in 11 divisions.</p>
+            <p class="hint">The same December 12, 2024 activity cutoff applies. A division average depends on the opponents available. It cannot tell you who would win across divisions. Estimates for fighters with few UFC bouts can be especially uncertain.</p>
+            <a class="paper" href="ufc_ranking.pdf">Read the fighter rankings (PDF)</a>
         </div>
     </section>
     <aside class="study-bottom">
