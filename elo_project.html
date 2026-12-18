@@ -7,7 +7,7 @@
     <link rel="canonical" href="https://rclavey.github.io/resume_website/elo_project.html">
     <meta name="description" content="UFC fighter histories, upcoming fight forecasts, Elo comparisons, and a chronological evaluation of a statistical prediction model, with source coverage and forecast eligibility explained.">
     <link rel="stylesheet" href="css/styles.css?v=20261214e">
-    <link rel="stylesheet" href="css/ufc-dashboard.css?v=20261214e">
+    <link rel="stylesheet" href="css/ufc-dashboard.css?v=20261218a">
     <link rel="icon" type="image/png" href="images/lavey-lab.png">
 </head>
 <body>
@@ -17,7 +17,7 @@
             <div>
                 <p class="dashboard-eyebrow"><a href="lavey_lab.html">Lavey Lab</a> &nbsp;/&nbsp; Mixed martial arts</p>
                 <h1 id="ufc-title">UFC Fight Predictor</h1>
-                <p class="dashboard-intro">Compare two fighters, check a fight card or see how often the model picked the winner in past UFC bouts.</p>
+                <p class="dashboard-intro">Explore fighter histories, rankings and the original December forecasts. The new predictor keeps those picks on record for comparison.</p>
             </div>
             <dl class="snapshot-meta">
                 <div>
@@ -29,6 +29,18 @@
                     <dd id="snapshot-latest">Loading</dd>
                 </div>
             </dl>
+        </section>
+
+        <section class="ufc-new-study" aria-label="New UFC predictor">
+            <div>
+                <strong>New model &nbsp;·&nbsp; December 18, 2026</strong>
+                <p>What changes when we add a fighter’s earlier opponents and professional record to pre-fight Elo?</p>
+            </div>
+            <div class="ufc-study-links">
+                <a href="ufc_research.html#matchup">Compare fighters</a>
+                <a href="ufc_research.html#cards">New card picks</a>
+                <a href="ufc_research.html#results">834-fight test</a>
+            </div>
         </section>
 
         <aside class="analytics-disclaimer" role="note">
@@ -76,11 +88,11 @@
                     <small>Across the UFC archive</small>
                 </article>
                 <article>
-                    <span>Backtest accuracy</span><strong id="metric-accuracy">-</strong>
+                    <span>Original model accuracy</span><strong id="metric-accuracy">-</strong>
                     <small id="metric-sample">On later bouts with a forecast</small>
                 </article>
                 <article>
-                    <span>Upcoming picks</span><strong id="metric-predictions">-</strong>
+                    <span>Original upcoming picks</span><strong id="metric-predictions">-</strong>
                     <small id="metric-cards">From the published schedule</small>
                 </article>
             </div>
@@ -261,6 +273,7 @@
                     </div>
                 </div>
             </div>
+            <p class="ufc-new-link"><a id="new-ufc-pair" href="ufc_research.html#matchup">Try this matchup in the new predictor</a></p>
             <p id="cross-promotion-note" class="cross-promotion-note"></p>
 
             <div class="matchup-model-toolbar">
@@ -344,7 +357,7 @@
             </div>
 
             <p class="ufc-empty" id="fight-empty" hidden>No scheduled fights are included in this snapshot. Try a <a href="#matchup">hypothetical matchup</a> or browse the <a href="#leaderboard">fighter rankings</a>.</p>
-            <p class="ufc-schedule-note">Fight cards can change. Listings with no start time leave the upcoming view at midnight Eastern on the event date. Use “All published cards” to see the full snapshot.</p>
+            <p class="ufc-schedule-note">These are the original forecasts. <a href="ufc_research.html#cards">See the December 18 picks</a> for the updated schedule. Fight cards can change. Listings with no start time leave the upcoming view at midnight Eastern on the event date. Use “All published cards” to see the full snapshot.</p>
             <form id="fight-card-filters" class="fight-card-toolbar">
                 <label>
                     <span>Organizer</span>
@@ -449,6 +462,7 @@
                 <div>
                     <p class="dashboard-eyebrow">Inside the predictor</p>
                     <h2>Model Explorer</h2>
+                    <p class="ufc-new-link">Original model family. <a href="ufc_research.html#results">Compare the new results and uncertainty</a>.</p>
                 </div>
                 <label>
                     <span>Model focus</span>
@@ -503,7 +517,8 @@
             <div class="panel-heading">
                 <div>
                     <p class="dashboard-eyebrow">Model notes</p>
-                    <h2>How the model works</h2>
+                    <h2>How the original model works</h2>
+                    <p class="ufc-new-link"><a href="ufc_research.html#results">See the new model and validation method</a>.</p>
                 </div>
             </div>
 
@@ -578,9 +593,9 @@
         </section>
     </main>
     <footer><p>&copy; 2024 Richard Lavey</p></footer>
-    <script src="js/includeHeader.js?v=20261214e"></script>
+    <script src="js/includeHeader.js?v=20261218ufc"></script>
     <script src="js/vendor/chart.umd.min.js?v=4.5.1"></script>
     <script src="js/ufcModel.js?v=20261214"></script>
-    <script src="js/ufcDashboard.js?v=20261214e"></script>
+    <script src="js/ufcDashboard.js?v=20261218a"></script>
 </body>
 </html>

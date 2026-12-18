@@ -2216,3 +2216,42 @@ body:has(.ufc-dashboard) { background: var(--canvas); }
     .ufc-dashboard .metric-strip strong { font-size: 1.52rem; }
     .ufc-dashboard .analytics-disclaimer { display:grid; gap: 5px; }
 }
+
+/* The December 18 edition has its own dated forecasts. Keep the existing views available. */
+.ufc-new-study {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 14px 24px;
+    margin-bottom: 18px;
+    padding: 18px 20px;
+    border: 1px solid var(--line);
+    border-left: 4px solid var(--link);
+    border-radius: 12px;
+    background: var(--paper);
+    color: var(--ink);
+}
+.ufc-new-study > div:first-child { flex: 1 1 390px; }
+.ufc-new-study p, .ufc-new-link {
+    margin: 3px 0 0;
+    color: var(--ink-soft);
+    font-size: 0.97rem;
+    line-height: 1.5;
+}
+.ufc-study-links { display: flex; flex-wrap: wrap; gap: 8px; }
+.ufc-study-links a {
+    padding: 10px 14px;
+    font-size: 0.94rem;
+    line-height: 1.5;
+    font-weight: 740;
+    border-radius: 8px;
+    color: var(--link);
+    background: var(--blue-soft);
+}
+.ufc-study-links a:first-child { background: var(--cta); color: white; }
+.ufc-new-link a, .ufc-schedule-note a { font-weight: 700; text-decoration: underline; }
+@media (max-width: 500px) {
+    .ufc-new-study { padding: 15px; }
+    .ufc-study-links { width: 100%; }
+    .ufc-study-links a { text-align: center; flex: 1 1 auto; padding: 10px; }
+}

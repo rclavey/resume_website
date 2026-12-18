@@ -852,6 +852,12 @@ function renderMatchup() {
         setMatchupFighter('two', fighterTwo.name, false);
     }
 
+    // Carry only the pair into the separate study. Never rewrite the original card probability.
+    const studyLink = element('new-ufc-pair');
+    if (studyLink) {
+        const pair = new URLSearchParams({ a: fighterOne.name, b: fighterTwo.name });
+        studyLink.href = 'ufc_research.html?' + pair.toString() + '#matchup';
+    }
     const modelResult = dashboardState.modelEngine?.scoreMatchup(
         fighterOne.name,
         fighterTwo.name,
@@ -1852,7 +1858,7 @@ async function initializeDashboard() {
         element('snapshot-status').parentElement.classList.toggle('is-stale', stale);
         element('model-data-status').textContent = `Detailed stats through ${formatDate(modelBundle.meta.featuresAsOf)}. ${stale ? 'Later results and schedule changes may be missing. ' : ''}The model uses Elo when detailed stats are incomplete and skips unverified matchups.`;
         if (dashboardState.cardsOnly) {
-            element('snapshot-status').textContent = stale ? 'Older card snapshot' : 'Published picks';
+            element('snapshot-status').textContent = stale ? 'Older card snapshot' : 'Original picks';
             element('model-data-status').textContent = `Results through ${formatDate(data.meta.latestFightDate)}. Eligible upcoming fights show saved model forecasts. Other matchups use Elo only.${stale ? ' Recent results or card changes may be missing.' : ''}`;
         }
         const options = UFC_SCORE_KEYS.map(key => `<option value="${key}">${UFC_SCORE_LABELS[key]}</option>`).join('');

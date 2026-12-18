@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>UFC matchups, picks and accuracy | Lavey Lab</title>
+    <meta name="description" content="Compare two UFC fighters, explore dated card picks and see the model's historical accuracy and 95% intervals against pre-fight Elo and opening favorites.">
+    <link rel="canonical" href="https://rclavey.github.io/resume_website/ufc_research.html">
+    <link rel="icon" type="image/png" href="images/lavey-lab.png">
+    <link rel="stylesheet" href="css/styles.css?v=20261214e">
+    <link rel="stylesheet" href="css/ufc-research.css?v=20261218a">
+    <script defer src="js/includeHeader.js?v=20261218ufc"></script>
+    <script defer src="js/ufcResearch.js?v=20261218a"></script>
+</head>
+<body>
+<header></header>
+<main id="main-content" class="ufc-study" tabindex="-1">
+    <div class="study-brand">
+        <a href="lavey_lab.html"><img src="images/lavey-lab.png" alt="" width="48" height="48"> Lavey Lab</a>
+        <span>UFC &nbsp; / &nbsp; December 18, 2026</span>
+    </div>
+    <h1>UFC Fight Predictor</h1>
+    <p class="lead">How much should a win count against a stronger opponent? Compare two fighters using their earlier performances, strength of opposition and pre-fight Elo.</p>
+    <nav class="study-nav" aria-label="UFC predictor">
+        <a href="#matchup" data-tab="matchup">Matchup</a>
+        <a href="#cards" data-tab="cards">Card picks</a>
+        <a href="#results" data-tab="results">Test results</a>
+    </nav>
+    <p class="as-of">Results through Dec 12, 2026. Card details reflect the Dec 18 schedule. Later changes are not included.</p>
+    <div id="notice" role="status" aria-live="polite">Loading the dated forecasts…</div>
+    <section id="panel-matchup" aria-label="Matchup" hidden>
+        <form id="pair" class="study-box">
+            <div class="picker">
+                <div>
+                    <label for="red">First fighter</label>
+                    <input id="red" type="search" list="fighter-names" placeholder="Type a name" autocomplete="off" required>
+                </div>
+                <button id="switch" type="button" aria-label="Swap fighters" title="Swap fighters">&#8646;</button>
+                <div>
+                    <label for="blue">Second fighter</label>
+                    <input id="blue" type="search" list="fighter-names" placeholder="Type a name" autocomplete="off" required>
+                </div>
+                <button class="primary">Compare</button>
+            </div>
+            <datalist id="fighter-names"></datalist>
+            <p id="tips" class="hint"></p>
+            <p id="problem" class="warning" role="alert" hidden></p>
+        </form>
+        <div id="forecast" class="study-box" aria-live="polite" hidden>
+            <div class="row"><strong id="category" class="badge"></strong><span class="muted" id="asof"></span></div>
+            <div class="faces">
+                <div><h2 id="left-name"></h2><strong id="left-p"></strong></div>
+                <div><h2 id="right-name"></h2><strong id="right-p"></strong></div>
+            </div>
+            <div class="probability" aria-hidden="true"><i id="bar"></i><i></i></div>
+            <div class="row call"><strong id="pick"></strong><span id="difference"></span></div>
+            <p id="fit" class="message" hidden></p>
+            <div id="models" hidden></div>
+            <p class="hint" id="qualifier"></p>
+        </div>
+        <div class="study-box prose">
+            <h2>What goes into a pick?</h2>
+            <p>Both models compare earlier ratings, activity, striking, takedowns and control against the opposition each fighter faced. The broader model also looks at prior professional fights outside the UFC.</p>
+            <p>The final estimate gives 75% weight to that broader model and 25% to the version with less career detail. The model uses age and size estimates from earlier UFC appearances when available. It never uses betting lines.</p>
+            <a href="#results">See how we tested it</a>
+        </div>
+    </section>
+    <section id="panel-cards" aria-label="Dated card picks" hidden>
+        <div class="study-box">
+            <div class="row"><h2>Recorded card picks</h2><span class="badge" id="card-total"></span></div>
+            <p id="issued" class="hint"></p>
+            <div class="row filters">
+                <div><label for="event">Card</label><select id="event"></select></div>
+                <div><label for="scope">Show</label><select id="scope"><option value="future">Not yet started</option><option value="archive">All recorded matchups</option></select></div>
+            </div>
+            <p id="card-title" class="hint"></p>
+            <div id="cards-list" aria-live="polite"></div>
+        </div>
+        <div class="study-box prose">
+            <h2>Reading the card</h2>
+            <p>Select a fight to see both estimates and how the choice changes across different training samples. “Pro history only” means at least one fighter has earlier professional results and no matched appearance in the UFC archive.</p>
+            <p>The archive keeps the card's original date even when a bout starts after midnight UTC. A changed pairing would need a new forecast. Of the 66 picks, 58 meet the 55% cutoff. None has been graded in this snapshot.</p>
+            <a href="elo_project.html#cards">View the original forecasts separately</a>
+        </div>
+    </section>
+    <section id="panel-results" aria-label="Evaluation" hidden>
+        <div class="headline">
+            <div><span>Correct picks</span><strong id="accuracy"></strong><p id="count"></p></div>
+            <div><span>95% Wilson interval</span><strong id="wilson"></strong><p>Across the original 834 matchups</p></div>
+            <div><span>Change vs. original</span><strong id="gain"></strong><p id="paired"></p></div>
+        </div>
+        <div class="study-box prose">
+            <div class="row"><h2>Same fights, same scoring</h2><span class="badge">Historical replay</span></div>
+            <p>We chose the new model using 2018 to 2024, saved the predictions, then scored them on January 11, 2025 through December 12, 2026. The project already had these outcomes. We kept them out of model selection, but only future cards can test picks recorded in advance.</p>
+            <div id="comparison"></div>
+            <p id="paired-summary" class="message"></p>
+            <p>Each January we fit the model using earlier years. The 2026 fit could use 2025 fights. The 75/25 blend stayed fixed. It updates fighter histories only after finishing every pick on that date. Reversing the winners on a card changed none of its pre-fight Elo estimates.</p>
+        </div>
+        <div class="study-box prose">
+            <h2>Who gets counted?</h2>
+            <p>Of 1,051 fights with a winner, the old model picked 834. Its detailed statistics covered 563 and its Elo fallback covered 271. We keep those 834 as the main comparison.</p>
+            <div id="splits"></div>
+            <p>The broader replay adds 209 fights with missing UFC history under the old name keys. Eight unresolved matchups remain. In the full 1,051 only, we assign each of those eight an even probability with an alphabetical tiebreak.</p>
+        </div>
+        <div class="study-box prose">
+            <h2>How did opening favorites do?</h2>
+            <p>For 802 of the 834 fights, the archived opening prices identified a favorite. We excluded 22 tied prices and 10 missing or unusable pairs from both sides of this comparison.</p>
+            <div id="market"></div><p class="message" id="market-delta"></p>
+            <p>These are historical opening prices with no exact quote time. They do not represent every sportsbook. Picking winners by itself says nothing about profitability.</p>
+        </div>
+        <div class="study-box prose">
+            <h2>What if we only pick stronger favorites?</h2>
+            <p>Higher cutoffs leave out more difficult matchups. These four cutoffs were set before scoring. Each row is part of the 834 and overlaps the rows above it.</p>
+            <div id="cutoffs"></div>
+            <p class="hint">Each row has its own interval. At 55%, we skipped 155 fights and got 83 of those right. The retained group cleared a 66% lower limit across both years together, but its 2026 lower limit was 64.02%. Checking several groups makes a favorable result more likely.</p>
+        </div>
+        <div class="study-box prose">
+            <h2>What the interval means</h2>
+            <p>The 95% Wilson interval describes sampling uncertainty if fights are independent with a common success rate. We also resampled whole event dates 50,000 times for the difference in accuracy. Returning fighters can still link different cards.</p>
+            <p id="target"></p>
+            <p>Repeated testing can make earlier results look better. In a separate development check, choosing the settings each January using earlier years gave 1,298 correct calls in 1,996 fights from 2020 to 2024. Letting the selection see all five years added 11 correct picks.</p>
+            <a class="paper" href="ufc_research.pdf">Read the results and methods (PDF)</a>
+        </div>
+    </section>
+    <aside class="study-bottom">
+        <nav aria-label="Related UFC pages"><a href="elo_project.html#leaderboard">Fighter rankings</a><a href="elo_project.html#matchup">Elo history</a><a href="elo_project.html#models">Original models</a><a href="lavey_lab.html">Lavey Lab</a></nav>
+        <details><summary>Sources and limitations</summary>
+            <p>Independent estimates by Lavey Lab. The study uses archived UFCStats records, UFC results, Cage Nightly, ESPN schedules and earlier professional records via Jaden Pain’s <a href="https://github.com/Jadevit/fight-canon-db/releases/tag/db-2026-12-17-1713">Fight Canon archive</a>, including Sherdog histories and BestFightOdds opening prices. No provider endorsement is implied.</p>
+            <p>Fighter identities, profile values and past results may have been corrected after the event. Earlier UFC observations supply year-based age estimates and available height and reach. The model omits ambiguous identities. A dated history cannot account for every injury, late replacement or weight cut.</p>
+        </details>
+    </aside>
+</main>
+</body>
+</html>

@@ -1,0 +1,281 @@
+/* Independent December 18 forecasts. No changes to the earlier published record. */
+(function () {
+    'use strict';
+    const SHA = 'c7e4e8821869c7be543b95ebde327ad526d2f6277b449698eed3888688d22e29';
+    const pct = (p, places = 2) => (p * 100).toFixed(places) + '%';
+    const signed = x => (x >= 0 ? '+' : '') + (100 * x).toFixed(2);
+    const clean = name => String(name).normalize('NFKD').toLowerCase().replace(/[^\p{L}\p{N}]/gu, '');
+    const time = date => Date.parse(date);
+    const day = date => new Date(date + 'T12:00:00Z').toLocaleDateString('en-US', {
+        timeZone: 'UTC', year: 'numeric', month: 'short', day: 'numeric'
+    });
+    const valid = v => Number.isFinite(v) && v > 0 && v < 1;
+    const band = r => pct(r.lower) + ' to ' + pct(r.upper);
+    const oriented = (p, reverse) => reverse ? 1 - p : p;
+    function requireValue(test) {
+        if (!test) throw new Error('The forecast data failed a release check.');
+    }
+    function wilson(k, n) {
+        const z = 1.959963984540054;
+        const c = (k + z * z / 2) / (n + z * z);
+        const h = z * Math.sqrt(k * (1 - k / n) + z * z / 4) / (n + z * z);
+        return [k ? c - h : 0, k === n ? 1 : c + h];
+    }
+    function checkRate(r) {
+        requireValue(Number.isInteger(r.correct) && Number.isInteger(r.n) && r.n > 0 && r.correct >= 0 && r.correct <= r.n);
+        const [low, high] = wilson(r.correct, r.n);
+        requireValue(Math.abs(r.accuracy - r.correct / r.n) < 1e-12 &&
+            Math.abs(r.lower - low) < 1e-12 && Math.abs(r.upper - high) < 1e-12);
+    }
+    function indexData(data) {
+        requireValue(data.version === '2026-12-18.1' && data.through === '2026-12-12' && data.reference === '2027-01-16');
+        const names = new Map(), byPair = new Map(), seen = new Set();
+        requireValue(data.people.length === 2566 && data.cards.length === 6 && time(data.issued) > time(data.through));
+        const size = data.groups.length;
+        for (const row of data.groups) requireValue(row.length === size && row.every(i => Number.isInteger(i) && i >= 0 && i < size));
+        data.people.forEach(([name, mode, projections], idx) => {
+            requireValue(clean(name) && !names.has(clean(name)) && Number.isInteger(mode) && mode >= 0 && mode < size);
+            requireValue(projections.length === size && projections.every(a => a.length === 2 && a.every(valid)));
+            names.set(clean(name), idx);
+        });
+        for (const [name, idx] of Object.entries(data.aliases)) {
+            requireValue(!names.has(name) && Number.isInteger(idx) && !!data.people[idx]);
+            names.set(name, idx);
+        }
+        for (const card of data.cards) {
+            requireValue(time(card.day) > time(data.issued) && typeof card.event === 'string');
+            for (const fight of card.fights) {
+                const [a, b] = fight.pair;
+                requireValue(a !== b && [a,b].every(n => Number.isInteger(n) && data.people[n] && !seen.has(n)));
+                requireValue(time(fight.start) >= time(card.day) && time(fight.start) < time(card.day) + 2 * 86400000);
+                requireValue([fight.p, fight.ufc, fight.career, fight.low, fight.high].every(valid) &&
+                    fight.low <= fight.high && fight.changes >= 0 && fight.changes <= 1 &&
+                    (fight.previous === null || valid(fight.previous)) &&
+                    Math.abs(fight.p - (.75 * fight.career + .25 * fight.ufc)) < 1e-12);
+                seen.add(a); seen.add(b);
+                byPair.set(a + '/' + b, {card, fight, reversed:false});
+                byPair.set(b + '/' + a, {card, fight, reversed:true});
+            }
+        }
+        requireValue(seen.size === 132);
+        const {groups, market, thresholds} = data.results;
+        for (const row of Object.values(groups)) Object.values(row).forEach(checkRate);
+        thresholds.forEach(checkRate);
+        checkRate(market.primary); checkRate(market.open);
+        requireValue(groups.covered.primary.n === 834 && groups.covered.previous.n === 834 &&
+            market.primary.n === market.open.n && market.open.n === 802 && thresholds.length === 4);
+        return {data, names, byPair};
+    }
+    function estimate(book, a, b) {
+        const {people, groups, reference} = book.data;
+        if (a === b || !Number.isInteger(a) || !Number.isInteger(b) || !people[a] || !people[b]) return null;
+        const stored = book.byPair.get(a + '/' + b);
+        if (stored) {
+            const {fight,card,reversed} = stored;
+            const orient = p => oriented(p, reversed);
+            return {planned:true, date:card.day, event:card.event, start:fight.start,
+                p:orient(fight.p), career:orient(fight.career), ufc:orient(fight.ufc),
+                previous:valid(fight.previous) ? orient(fight.previous) : null,
+                low:orient(reversed ? fight.high : fight.low), high:orient(reversed ? fight.low : fight.high),
+                changes:fight.changes, newcomer:fight.new};
+        }
+        // Neutral-opponent projections in the common comparison group.
+        // The ratio of the two odds cancels the reference opponent.
+        const x = people[a], y = people[b], type = groups[x[1]][y[1]];
+        function pair(i) {
+            const u = x[2][type][i], v = y[2][type][i];
+            const first = u * (1 - v), second = (1 - u) * v;
+            return first / (first + second);
+        }
+        const career = pair(0), ufc = pair(1);
+        return {planned:false, date:reference, p:.75 * career + .25 * ufc, career, ufc};
+    }
+    if (typeof module !== 'undefined' && module.exports) {
+        module.exports = {SHA, clean, indexData, estimate, wilson};
+        return;
+    }
+    const $ = id => document.getElementById(id);
+    const text = (id, s) => { $(id).textContent = s; };
+    function el(tag, value, cls) {
+        const n = document.createElement(tag);
+        if (value !== undefined) n.textContent = value;
+        if (cls) n.className = cls;
+        return n;
+    }
+    function table(id, headers, rows, highlight = -1) {
+        const t = el('table'), head = t.createTHead().insertRow(), body = t.createTBody();
+        for (const label of headers) {
+            const cell = el('th', label);
+            cell.scope = 'col'; head.append(cell);
+        }
+        rows.forEach((values, r) => {
+            const row = body.insertRow();
+            if (r === highlight) row.className = 'highlight';
+            values.forEach((value,i) => {
+                const cell = row.insertCell();
+                cell.textContent = value; cell.dataset.label = headers[i];
+            });
+        });
+        const box = el('div', undefined, 'table-wrap');
+        box.append(t);
+        $(id).replaceChildren(box); $(id).hidden = false;
+    }
+    function results(data) {
+        const {groups, paired, market, thresholds} = data.results;
+        const m = groups.covered, s = m.primary;
+        text('accuracy', pct(s.accuracy));
+        text('count', s.correct + ' correct in ' + s.n + ' fights');
+        text('wilson', band(s));
+        text('gain', signed(paired.change) + ' pts');
+        text('paired', (s.correct - m.previous.correct) + ' additional winners');
+        const columns = ['Model','Correct','Accuracy','95% Wilson interval','Brier score'];
+        const metrics = (name, r) => [name, r.correct + ' / ' + r.n, pct(r.accuracy), band(r), r.brier.toFixed(4)];
+        table('comparison', columns, [metrics('New predictor', s), metrics('Original system', m.previous), metrics('Original Elo', m.elo)], 0);
+        text('paired-summary', 'The new model fixed ' + paired.gained + ' misses and lost ' + paired.lost + ' previous hits. The paired 95% range for the gain was ' +
+            signed(paired.paired_lo) + ' to ' + signed(paired.paired_hi) + ' percentage points. A lower Brier score means smaller squared probability errors.');
+        const labels = [['2025','2025'],['2026','2026'],['Detailed group','detailed'],['Elo fallback group','fallback'],
+            ['Added fights','no_history'],['All resolved','resolved'],['Full sample with ties','all']];
+        table('splits', ['Sample', ...columns.slice(1)], labels.map(([t,k]) => metrics(t, groups[k].primary)));
+        table('market', columns, [metrics('New predictor', market.primary), metrics('Opening favorite', market.open)], 0);
+        text('market-delta', 'The model led by ' + pct(market.paired.change).slice(0,-1) +
+            ' percentage points. The paired 95% interval ran from ' + signed(market.paired.paired_lo) + ' to ' +
+            signed(market.paired.paired_hi) + ' points, including zero. These results do not establish an edge over sportsbooks.');
+        table('cutoffs', ['Minimum estimate','Coverage','Correct','Accuracy','95% Wilson interval'],
+            thresholds.map(t => [pct(t.cutoff,0), pct(t.n/s.n), t.correct + ' / ' + t.n, pct(t.accuracy), band(t)]));
+        const goal = data.results.target;
+        const need = Math.ceil(s.n * goal + 1.959963984540054 * Math.sqrt(s.n * goal * (1 - goal)));
+        text('target', 'We wanted the lower end to reach 66%. That required ' + need + ' correct winners out of ' +
+            s.n + '. We finished ' + (need-s.correct) + ' short. Reaching that limit on a smaller subset answers a different question.');
+    }
+    function install(book) {
+        const {data, names} = book, {people, cards} = data;
+        const name = i => people[i][0];
+        const nav = document.querySelectorAll('[data-tab]');
+        let panel;
+        const hash = () => ['matchup','cards','results'].includes(location.hash.slice(1)) ? location.hash.slice(1) : 'matchup';
+        function selectTab() {
+            if (location.hash === '#main-content' && panel) return;
+            panel = hash();
+            for (const a of nav) {
+                const on = a.dataset.tab === panel;
+                if (on) a.setAttribute('aria-current','page'); else a.removeAttribute('aria-current');
+                $('panel-' + a.dataset.tab).hidden = !on;
+            }
+            if (panel === 'cards') showCard();
+        }
+        function match() {
+            const a = names.get(clean($('red').value)), b = names.get(clean($('blue').value));
+            const f = estimate(book,a,b);
+            $('forecast').hidden = !f;
+            $('problem').hidden = !!f;
+            if (!f) {
+                text('problem', a !== undefined && a === b ? 'Those names resolve to one person. Choose two different fighters.' :
+                    'Choose two exact roster names. Specify a birth year for Bruno Silva. Fighters with unresolved identities have no estimate.');
+                return;
+            }
+            $('red').value = name(a); $('blue').value = name(b);
+            text('left-name',name(a)); text('right-name',name(b));
+            text('left-p',pct(f.p,1)); text('right-p',pct(1-f.p,1));
+            $('bar').style.width = pct(f.p,6);
+            text('category', f.planned ? 'Recorded card pick' : 'Hypothetical matchup');
+            text('asof', (f.planned ? f.event + ' · ' : 'Reference date · ') + day(f.date));
+            const close = Math.abs(f.p-.5) < .0005;
+            text('pick', close ? 'Too close to separate at this precision' : name(f.p > .5 ? a : b) + ' favored');
+            text('difference', Math.max(f.p,1-f.p) < .55 ? 'Below the 55% cutoff' : 'Meets the 55% cutoff');
+            $('fit').hidden = !f.planned;
+            if (f.planned) {
+                text('fit', 'Across 8,192 training samples, the middle 95% of estimates for ' + name(a) + ' ran from ' +
+                    pct(f.low,1) + ' to ' + pct(f.high,1) + '. The pick switched in ' + pct(f.changes,1) +
+                    ' of refits. This measures sensitivity to the training sample, separate from the accuracy interval.');
+            }
+            const row = (label,p) => [label,pct(p,1),pct(1-p,1)];
+            const rows = [row('New predictor',f.p),row('Broader career model',f.career),row('UFC-focused model',f.ufc)];
+            if (valid(f.previous)) rows.push(row('Earlier card pick',f.previous));
+            table('models',['Estimate','First fighter','Second fighter'],rows,0);
+            text('qualifier', f.planned ?
+                (f.newcomer ? 'An entrant has earlier professional history but no matched previous UFC appearance. ' : '') +
+                'This forecast belongs only to the recorded pairing. It stays on file if the card changes.' :
+                'This scenario uses the January 16 reference date with no intervening results. It does not imply that a fight is booked or that the athletes compete in the same division.');
+        }
+        function pair(a,b) { $('red').value=name(a); $('blue').value=name(b); match(); }
+        function updateLocation(addHistory = false) {
+            const url = new URL(location.href);
+            url.search = new URLSearchParams({a:$('red').value,b:$('blue').value}).toString();
+            url.hash='matchup';
+            if (addHistory) history.pushState(null,'',url);
+            else history.replaceState(null,'',url);
+        }
+        function go(f) {
+            pair(...f.pair);
+            updateLocation(true);
+            selectTab(); $('switch').focus({preventScroll:true}); $('pair').scrollIntoView({block:'center'});
+        }
+        function showCard() {
+            const card = cards[Number($('event').value)];
+            const box = $('cards-list'); box.replaceChildren();
+            const showAll = $('scope').value === 'archive';
+            const fights = card.fights.filter(f => showAll || time(f.start) > Date.now());
+            text('card-title',card.event + ' · ' + fights.length + (fights.length === 1 ? ' matchup' : ' matchups'));
+            if (!fights.length) box.append(el('p','No unstarted fights remain on this card. Select All recorded matchups to see the archived picks.'));
+            for (const f of fights) {
+                const [a,b] = f.pair;
+                const button = el('button', undefined, 'pick-row');
+                button.type='button';
+                const matchup=el('span'), chance=el('span');
+                matchup.append(el('b',name(a)),el('small','vs. '+name(b)));
+                chance.append(el('b',name(f.p >= .5 ? a : b)),el('small',f.new ? 'Pro history only' : 'Predicted winner'));
+                button.append(matchup,chance,el('strong',pct(Math.max(f.p,1-f.p),1)+' ›'));
+                button.onclick=()=>go(f);
+                box.append(button);
+            }
+        }
+        function loadPair() {
+            const params = new URLSearchParams(location.search);
+            if (params.has('a') || params.has('b')) {
+                $('red').value=params.get('a') || ''; $('blue').value=params.get('b') || '';
+                match();
+            } else {
+                const opener=cards[0].fights.find(f=>f.pair.some(i=>name(i)==='Yair Rodriguez')) || cards[0].fights[0];
+                pair(...opener.pair);
+            }
+        }
+        const roster=people.map(row=>row[0]).sort((a,b)=>a.localeCompare(b));
+        for (const person of roster) {
+            const option=el('option');option.value=person;$('fighter-names').append(option);
+        }
+        text('tips', people.length.toLocaleString('en-US') + ' fighters. Pick two names from the list. Listed opponents bring up the recorded card estimate.');
+        text('card-total', cards.reduce((n,c)=>n+c.fights.length,0)+' picks on '+cards.length+' cards');
+        text('issued','Recorded '+day(data.issued.slice(0,10))+'. Each percentage is the predicted winner’s chance of winning. Matchups may change.');
+        for (let i=0;i<cards.length;i++) {
+            const option=el('option',day(cards[i].day)+' · '+cards[i].event);option.value=String(i);
+            $('event').append(option);
+        }
+        const next=cards.findIndex(c=>c.fights.some(f=>time(f.start)>Date.now()));
+        if (next>=0) $('event').value=String(next); else $('scope').value='archive';
+        for (const id of ['scope','event']) $(id).onchange=showCard;
+        for (const id of ['red','blue']) $(id).oninput=()=>{ $('forecast').hidden=true; $('problem').hidden=true; };
+        $('pair').onsubmit=e=>{e.preventDefault();match();if (!$('forecast').hidden) updateLocation();};
+        $('switch').onclick=()=>{const a=$('red').value;$('red').value=$('blue').value;$('blue').value=a;match();if (!$('forecast').hidden) updateLocation();};
+        window.addEventListener('hashchange',selectTab);
+        window.addEventListener('popstate',()=>{selectTab();if(panel==='matchup')loadPair();});
+        document.addEventListener('visibilitychange',()=>{if(!document.hidden&&panel==='cards')showCard();});
+        window.setInterval(()=>{if(panel==='cards'&&$('scope').value==='future'&&!document.hidden&&!$('cards-list').contains(document.activeElement))showCard();},60000);
+        results(data);loadPair();selectTab();$('notice').hidden=true;
+    }
+    async function load() {
+        const res=await fetch('data/ufc-research.json?v=20261218a',{cache:'no-cache'});
+        requireValue(res.ok);
+        const bytes=await res.arrayBuffer();
+        if (globalThis.crypto?.subtle) {
+            const digest=await crypto.subtle.digest('SHA-256',bytes);
+            requireValue(Array.from(new Uint8Array(digest),b=>b.toString(16).padStart(2,'0')).join('')===SHA);
+        }
+        install(indexData(JSON.parse(new TextDecoder().decode(bytes))));
+    }
+    load().catch(err=>{
+        console.error(err);
+        text('notice','This forecast file could not be verified. Refresh the page or open the original models below.');
+        $('notice').hidden=false;
+        for(const id of ['matchup','cards','results']) $('panel-'+id).hidden=true;
+    });
+})();

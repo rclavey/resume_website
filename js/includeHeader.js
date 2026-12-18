@@ -31,7 +31,7 @@ const siteAppearance = (() => {
 })();
 
 function includeHeader() {
-    fetch('header.html?v=20261218b', { cache: 'no-cache' })
+    fetch('header.html?v=20261218ufc', { cache: 'no-cache' })
         .then(response => {
             if (!response.ok) {
                 throw new Error(`Header request failed: ${response.status}`);
