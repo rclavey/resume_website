@@ -52,7 +52,11 @@ function hpLeagueOptions(selected) {
 function hpSetLeague(key, view = hpState.view) {
     if (!hpState.data.leagues[key]) return;
     hpStopRun();
-    hpState.fixture = null;
+    hpLeaveFixture();
+    if (view === 'upcoming' && key !== 'NHL') {
+        view = 'dashboard';
+        history.replaceState(null, '', '#dashboard');
+    }
     hpState.league = key;
     hpState.customSimulation = null;
     hp('hp-league').value = key;
@@ -62,6 +66,7 @@ function hpSetLeague(key, view = hpState.view) {
 
 function hpShowView(view) {
     hpState.view = view;
+    if (view === 'upcoming' || view === 'dashboard') hpState.picks.refresh();
     document.querySelectorAll('[data-hp-view]').forEach((button) => {
         if (button.getAttribute('role') === 'tab') {
             button.setAttribute('aria-selected', String(button.dataset.hpView === view));
@@ -149,8 +154,7 @@ function hpRenderDashboard() {
     if (update) {
         extra.textContent = `December results update · ${hpFormat(update.added)} additions. The archive now has ${hpFormat(update.finalGames)} games through ${hpDate(update.through)}. The combined replay picked ${hpFormat(update.combined.correct)} of ${hpFormat(update.evaluated)} decisive games (${hpPercent(update.combined.accuracy, 2)}). It can use actual game-day players and minutes.${hpState.league === 'CHL' ? ' The additions cover Swedish clubs only.' : ''} The ratings, lineup and simulated season below retain their earlier cutoff.`;
     }
-    hp('hp-upcoming-card').hidden = !current;
-    if (current) hpUpcoming(true);
+    hp('hp-picks-preview').hidden = !current;
 }
 
 function hpFillTeamSelect(leagueKey, select, preferred, fallbackIndex = 0) {
@@ -172,7 +176,7 @@ function hpTeamCard(team, shift, probability) {
     const rating = hpState.rosters?.currentRatings?.[team.abbrev];
     const lineup = Number.isFinite(rating) ? hpFormat(rating, 1) : 'Unavailable';
     return `<article class="hp-team-profile">
-        <header><h3>${hpEscape(team.name)}</h3><span>${hpPercent(probability)} win chance</span></header>
+        <header><h3>${hpEscape(team.name)}</h3><span>${hpPercent(probability, 2)} win chance</span></header>
         <dl><div><dt>Team Elo</dt><dd>${hpFormat(base, 1)}</dd></div>
         <div><dt>Scenario Elo</dt><dd>${hpFormat(base + shift, 1)}</dd></div>
         ${hpLeague().activeModel ? `<div><dt>Original lineup</dt><dd>${lineup}</dd></div>` : `<div><dt>Rated players</dt><dd>${hpFormat(team.roster_players || 0)}</dd></div>`}</dl>
@@ -225,11 +229,11 @@ function hpRenderMatchup() {
     hpBoardOdds(a,b,p,before);
     hp('hp-prob-a').style.width = `${p * 100}%`;
     hp('hp-prob-b').style.width = `${(1 - p) * 100}%`;
-    hp('hp-prob-a').querySelector('span').textContent = hpPercent(p);
-    hp('hp-prob-b').querySelector('span').textContent = hpPercent(1 - p);
+    hp('hp-prob-a').querySelector('span').textContent = hpPercent(p, 2);
+    hp('hp-prob-b').querySelector('span').textContent = hpPercent(1 - p, 2);
     hp('hp-matchup-pick').textContent = p === .5 ? 'Even matchup' : p > .5 ? a.name : b.name;
-    hp('hp-matchup-probability').textContent = `${hpPercent(Math.max(p, 1 - p))} ${adjusted ? 'with changes' : 'win chance'}`;
-    hp('hp-comparison').textContent = `${a.abbrev} ${hpPercent(before)} → ${hpPercent(p)} (${hpSigned((p - before) * 100)} points)  ·  ${b.abbrev} ${hpPercent(1 - before)} → ${hpPercent(1 - p)} (${hpSigned((before - p) * 100)} points)`;
+    hp('hp-matchup-probability').textContent = `${hpPercent(Math.max(p, 1 - p), 2)} ${adjusted ? 'with changes' : 'win chance'}`;
+    hp('hp-comparison').textContent = `${a.abbrev} ${hpPercent(before, 2)} → ${hpPercent(p, 2)} (${hpSigned((p - before) * 100)} points)  ·  ${b.abbrev} ${hpPercent(1 - before, 2)} → ${hpPercent(1 - p, 2)} (${hpSigned((before - p) * 100)} points)`;
     const venueText = venue === 'neutral' ? 'Neutral ice' : `${venue === 'a' ? a.name : b.name} home ice`;
     const context = scheduled ? `${hpDate(game.date)} fixture` : active ? 'Equal-rest rating estimate' : hpModelName(hpState.model);
     hp('hp-matchup-detail').textContent = `${venueText} · ${context} · results through ${hpDate(league.sourceLastGame)}`;

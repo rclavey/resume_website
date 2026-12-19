@@ -1,0 +1,151 @@
+/* The same game links appear on the dashboard and in the full NHL schedule. */
+.hp-picks-preview { margin-bottom: 16px; }
+.hp-picks-preview > header { margin-bottom: 10px; }
+.hp-picks-preview .hp-pick-row { border-top: 1px solid var(--line); }
+.hp-picks-heading,
+.hp-picks-main,
+.hp-picks-summary,
+.hp-pick-hint,
+#hp-picked-game { display: flex; align-items: center; justify-content: space-between; gap: 10px 18px; flex-wrap: wrap; }
+.hp-picks-heading { margin-bottom: 18px; }
+.hp-picks-heading .hp-kicker { margin-bottom: 4px !important; }
+.hp-app #hp-picks-edition { font-size: .94rem; color: var(--muted); margin: 0 !important; }
+.hp-app #hp-pick-missing { color: var(--warning); background: var(--warning-soft); border-radius: 8px; padding: 10px 16px; }
+.hp-app .hp-pick-tools { border-radius: 12px; padding: 16px 18px 9px; }
+.hp-app .hp-pick-tools label { font-size: .86rem; text-transform: none; color: var(--ink-soft); font-weight: 680; gap: 4px; }
+.hp-app .hp-pick-tools :is(input, select) {
+    display: block; width: 100%; min-width: 0; min-height: 44px; padding: 8px 10px;
+    color: var(--ink); background: var(--paper); border: 1px solid var(--line-strong); border-radius: 7px;
+    font: inherit; font-size: 1rem; font-weight: 540; line-height: 1.4;
+}
+.hp-app .hp-pick-tools :is(input, select):focus { outline: 2px solid var(--focus); outline-offset: 1px; }
+.hp-app .hp-pick-tools select { cursor: pointer; }
+.hp-app .hp-pick-tools .hp-picks-search { position: relative; flex: 1; }
+.hp-picks-search svg { position: absolute; left: 14px; top: calc(50% - 10px); color: var(--muted); }
+.hp-app .hp-pick-tools #hp-upcoming-search { padding-left: 43px; height: 46px; background: var(--canvas); }
+.hp-picks-scope { display: flex; gap: 3px; padding: 4px; background: var(--surface); border-radius: 9px; }
+.hp-picks-scope button, .hp-filter-toggle {
+    padding: 6px 16px; min-height: 38px; color: var(--ink-soft); cursor: pointer; background: transparent; border: 0;
+    border-radius: 6px; font-size: .94rem; font-weight: 740; line-height: 1.3;
+}
+.hp-picks-scope button[aria-pressed=true] { background: var(--cta); color: #fff; }
+.hp-picks-scope button:hover:not([aria-pressed=true]) { color: var(--link); }
+.hp-filter-toggle { display: none; }
+.hp-pick-filters { display: grid; grid-template-columns: 1.5fr 1.06fr 1fr .97fr 1fr 1.06fr; gap: 12px; margin-top: 13px; }
+.hp-picks-summary { margin-top: 10px; color: var(--ink-soft); font-size: .93rem; }
+.hp-picks-summary button, .hp-pick-labels button { padding-inline: 3px; min-height: 35px; }
+.hp-text-button:hover { text-decoration: underline; text-underline-offset: 3px; }
+.hp-pick-hint { color: var(--muted); font-size: .9rem; line-height: 1.4; margin: 15px 2px 12px; }
+.hp-pick-hint strong { color: var(--ink-soft); }
+.hp-picks-board { background: var(--paper); border: 1px solid var(--line); border-radius: 12px; box-shadow: var(--soft-shadow); }
+.hp-pick-grid {
+    display: grid; grid-template-columns: 8.2rem repeat(2,minmax(0,1.3fr)) minmax(0,1fr) minmax(5.25rem,.5fr) 7.5rem;
+    align-items: center; padding: 12px 18px; gap: 16px; line-height: 1.35;
+}
+.hp-pick-labels {
+    padding-block: 4px; position: sticky; top: 131px; z-index: 3; background: var(--surface); border-radius: 11px 11px 0 0;
+    font-size: .8rem; font-weight: 800; letter-spacing: .055em; color: var(--ink-soft); text-transform: uppercase;
+}
+.hp-pick-labels button, .hp-pick-link { justify-self: end; }
+.hp-app .hp-pick-row {
+    color: var(--ink); background: var(--paper); border-top: 1px solid var(--line);
+    font-size: .96rem; font-weight: 680; text-decoration: none; scroll-margin-top: 110px;
+}
+.hp-pick-row:last-child { border-radius: 0 0 11px 11px; }
+.hp-app .hp-pick-row:is(:hover,:focus-visible) { color: var(--ink); background: var(--blue-soft); }
+.hp-app .hp-pick-row:focus-visible { outline-offset: -3px; }
+.hp-pick-row small { display: block; color: var(--muted); font-size: .85rem; font-weight: 540; margin-top: 3px; }
+.hp-pick-row time { font-size: .91rem; }
+.hp-pick-row .hp-past-start { color: var(--warning); font-size: .8rem; }
+.hp-pick-club { display: flex; align-items: center; gap: 10px; }
+.hp-pick-club > span:last-child, .hp-pick-team { overflow-wrap: anywhere; }
+.hp-club-code {
+    flex: 0 0 3.05rem; padding: 5px 2px; font-size: .8rem; font-weight: 800; letter-spacing: .02em;
+    color: var(--ink-soft); text-align: center; border-radius: 5px; border-left: 4px solid var(--club); background: var(--surface);
+}
+.hp-pick-choice { color: var(--teal); }
+.hp-pick-choice small { display: none; }
+@media (min-width: 881px) {
+    #hp-next-picks .hp-pick-choice small { display: block; font-weight: 700; font-size: .8rem; }
+}
+.hp-pick-value { display: grid; gap: 5px; color: var(--teal); font-size: 1rem; }
+.hp-pick-value > span, .hp-pick-value i { height: 5px; border-radius: 4px; display: block; background: var(--well); }
+.hp-pick-value i { background: var(--teal); }
+.hp-pick-link { color: var(--link); font-size: .9rem; font-weight: 720; }
+.hp-pick-row:is(:hover,:focus-visible) .hp-pick-link { text-decoration: underline; text-underline-offset: 4px; }
+.hp-app .hp-picks-end { text-align: center; margin: 20px 0 !important; }
+.hp-picks-end a { color: var(--link); font-weight: 700; }
+.hp-app #hp-pick-empty { padding: 36px 12px !important; }
+#hp-pick-empty p { margin: 6px 0 16px !important; }
+#hp-picked-game { padding: 11px 16px; border: 1px solid var(--line); background: var(--blue-soft); border-radius: 9px; margin-bottom: 15px; font-size: .96rem; }
+#hp-picked-game button { padding: 4px 0; font-size: .94rem; }
+#hp-picked-info { font-weight: 680; }
+#hp-picked-baseline { color: var(--teal); }
+#hp-matchup-heading:focus, #hp-board:focus { outline: none; }
+#hp-board { scroll-margin-top: 66px; }
+/* Keep the two live win chances visible below the site header and predictor tabs. */
+.hp-app #ll-running { top: 131px; }
+.hp-app .ll-player { scroll-margin-top: 125px; }
+@media (max-width: 1180px) {
+    .hp-pick-filters { grid-template-columns: 1.2fr 1fr 1fr; }
+    .hp-pick-grid { gap: 12px; padding-inline: 13px; grid-template-columns: 7rem repeat(2,minmax(0,1.28fr)) minmax(0,1fr) 5.6rem 7rem; }
+    .hp-club-code { display: none; }
+    .hp-pick-hint { gap: 4px 15px; }
+}
+@media (max-width: 880px) {
+    .hp-pick-grid { grid-template-columns: minmax(0,1fr) auto; gap: 8px 12px; }
+    .hp-pick-labels { display: none; }
+    .hp-pick-row { padding: 14px; }
+    .hp-pick-row:first-child { border-radius: 11px 11px 0 0; border-top: 0; }
+    .hp-pick-row time { font-size: .85rem; color: var(--muted); }
+    .hp-pick-row time small { display: inline; font-size: inherit; }
+    .hp-pick-row time .hp-past-start { display: block; }
+    .hp-pick-link { grid-area: 1 / 2; font-size: .85rem; }
+    .hp-pick-club { grid-column: 1 / -1; }
+    .hp-club-code { display: block; }
+    .hp-pick-club > span:last-child { flex: 1; display: flex; gap: 6px; align-items: center; justify-content: space-between; }
+    .hp-pick-club small { margin: 0; min-width: fit-content; }
+    .hp-pick-choice, .hp-pick-value { padding-top: 6px; border-top: 1px solid var(--line); align-self: stretch; display: flex; gap: 7px; align-items: center; }
+    .hp-pick-choice small { display: inline; margin: 0; color: var(--teal); }
+    .hp-pick-value { justify-content: flex-end; }
+    .hp-pick-value > span { display: none; }
+    .hp-picks-heading { gap: 7px; }
+}
+@media (max-width: 760px) {
+    .hp-app .hp-pick-tools { padding: 12px 12px 6px; }
+    .hp-picks-main { gap: 9px; }
+    .hp-app .hp-pick-tools .hp-picks-search { flex: 1 1 100%; }
+    .hp-picks-scope { flex: 1; }
+    .hp-picks-scope button { flex: 1; padding: 6px 8px; font-size: .875rem; white-space: nowrap; }
+    .hp-filter-toggle { display: block; font-size: .87rem; min-height: 44px; padding: 7px 10px; border: 1px solid var(--line-strong); color: var(--link); }
+    .hp-filter-toggle[aria-expanded=true] { background: var(--blue-soft); }
+    .hp-pick-filters { grid-template-columns: repeat(2,minmax(0,1fr)); gap: 9px; }
+    .hp-pick-filters:not(.hp-show-filters) { display: none; }
+    .hp-app .hp-pick-tools :is(input,select) { padding-inline: 6px; }
+    .hp-picks-summary { margin-top: 6px; }
+    .hp-app .hp-picks-summary, .hp-app #hp-picks-edition, .hp-pick-hint { font-size: .86rem; }
+    .hp-picks-preview { padding: 12px 0 0; }
+    .hp-picks-preview > header { padding-inline: 12px; gap: 5px; }
+    #hp-picked-game { display: grid; grid-template-columns: 1fr auto; padding: 9px 12px; font-size: .91rem; gap: 4px; }
+    #hp-picked-info, #hp-picked-baseline { grid-column: 1 / -1; }
+    #hp-picked-game #hp-edit-lines { grid-area: 1 / 2; justify-self: end; }
+    .hp-app #ll-running { top: 120px; }
+    .hp-app .ll-player { scroll-margin-top: 140px; }
+    #hp-picked-game button { justify-self: start; }
+}
+@media (max-width: 490px) {
+    .hp-club-code { display: none; }
+    .hp-pick-grid { padding-inline: 12px; gap: 9px 6px; }
+    .hp-pick-link { font-size: .82rem; }
+    .hp-pick-club small { font-size: .81rem; }
+    .hp-pick-row time { font-size: .81rem; }
+    .hp-pick-row { font-size: .91rem; }
+    .hp-picks-heading { margin-bottom: 12px; }
+}
+@media (max-width: 375px) {
+    .hp-pick-filters { grid-template-columns: minmax(0,1fr); }
+    .hp-picks-scope button { padding-inline: 4px; font-size: .8rem; }
+    .hp-app .hp-pick-tools #hp-upcoming-search { padding-left: 34px; }
+    .hp-picks-search svg { left: 8px; }
+    .hp-app .hp-pick-row { font-size: .87rem; }
+}

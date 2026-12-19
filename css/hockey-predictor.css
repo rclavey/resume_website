@@ -305,7 +305,7 @@
 .hp-context-note { grid-column-end: -1; }
 .hp-app :is(label, select, article, fieldset, .hp-context-note) { min-width: 0; }
 .hp-tabs { top: 75px; margin-bottom: 22px; }
-.hp-panel, #history, #hp-upcoming-card { scroll-margin-top: 145px; }
+.hp-panel, #history { scroll-margin-top: 64px; }
 .hp-winner-primary, .hp-matchup-result { background: linear-gradient(115deg, #0b2142, #153c76) !important; }
 .hp-app .hp-matchup-result p { color: #d8eaff; margin: 7px 0 0 !important; }
 .hp-matchup-summary { flex-wrap: wrap; }
@@ -325,11 +325,8 @@
 .hp-app .hp-bar-label, .hp-app .hp-bar-value, .hp-table-wrap table { font-size: 0.9375rem; }
 .hp-app .hp-table-wrap th { font-size: 0.875rem; }
 .hp-app .hp-table-wrap :is(td,th) { padding: 11px 10px; }
-#hp-upcoming-card { margin-bottom: 16px; }
-#hp-upcoming-card .hp-table-wrap { max-height: 552px; }
 .hp-table-wrap th { position: sticky; top: 0; z-index: 1; background: var(--surface); }
-.hp-fixtures { display: grid; align-items: center; grid-template-columns: minmax(0,1fr) minmax(0,1fr) 2fr; gap: 16px; margin-bottom: 16px; }
-.hp-fixtures p, #hp-run-note, #hp-changes p, #hp-history-note, #hp-reading, .hp-injury p, .hp-venue-control p {
+#hp-run-note, #hp-changes p, #hp-history-note, #hp-reading, .hp-injury p, .hp-venue-control p {
     color: var(--hp-muted);
     font-size: 0.9375rem;
     margin: 0 !important;
@@ -400,8 +397,6 @@
     .hp-context-note { grid-column: 1 / -1; }
     .hp-context label:first-child { grid-column: 1 / -1; }
     .hp-context:has(#hp-model-controls[hidden]) { grid-template-columns: 1fr; }
-    .hp-fixtures { grid-template-columns: 1fr 1fr; }
-    .hp-fixtures p { grid-column: 1 / -1; }
     .hp-injury { grid-template-columns: minmax(0,1fr) 86px; }
     #hp-changes dl { grid-template-columns: repeat(2,minmax(0,1fr)); }
 }
@@ -422,7 +417,6 @@
     .hp-app .hp-matchup-picker article { padding: 14px; }
     .hp-bar { grid-template-columns: minmax(100px, 1.3fr) minmax(18px, 1fr) 48px; }
     #hp-readout strong { font-size: .92rem; }
-    .hp-fixtures { grid-template-columns: 1fr; }
     .hp-app .hp-table-wrap th, .hp-app .hp-table-wrap td { padding: 9px 8px; }
     .hp-app .hp-table-wrap table { font-size: 0.9375rem; }
 }

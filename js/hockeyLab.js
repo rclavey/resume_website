@@ -20,40 +20,28 @@ function hpNavigate(view) {
 
 function hpRoute() {
     const hash = location.hash.slice(1);
-    const active = ['dashboard', 'simulation', 'model', 'matchup', 'rosters'].includes(hash) ? hash
-        : hash === 'history' ? 'matchup' : 'dashboard';
+    const game = /^matchup\/([0-9]+)$/.exec(hash);
+    if (game || hash === 'upcoming') {
+        if (!hpLeague().activeModel) hpSetLeague('NHL', 'dashboard');
+    }
+    let active = ['dashboard', 'upcoming', 'simulation', 'model', 'matchup', 'rosters'].includes(hash) ? hash
+        : hash === 'history' || game ? 'matchup' : 'dashboard';
+    hp('hp-pick-missing').hidden = true;
+    if (game && !hpState.picks.select(Number(game[1]))) {
+        active = 'upcoming';
+        hp('hp-pick-missing').hidden = false;
+    }
     hpShowView(active);
     if (!hash || hash === 'main-content') return;
-    const target = hash === 'upcoming' ? hp('hp-upcoming-card') : hash === 'history' ? hp('history')
-        : document.querySelector('[data-hp-panel="' + active + '"]');
-    if (!target.hidden) target.scrollIntoView({block: 'start'});
+    const target = hash === 'history' ? hp('history') : document.querySelector('[data-hp-panel="' + active + '"]');
+    if (game && active === 'matchup') hp('hp-matchup-heading').focus({preventScroll:true});
+    if (!target.hidden) target.scrollIntoView({block:'start',behavior:'instant'});
 }
 
-function hpUpcoming(reset) {
-    const club = hp('hp-upcoming-team'), month = hp('hp-upcoming-month');
-    const games = hpLeague().upcoming.filter(g =>
-        Date.parse(g.startTimeUTC) > Date.now() && g.state !== 'LIVE' && g.state !== 'CRIT'
-    ).sort((a, b) => Date.parse(a.startTimeUTC) - Date.parse(b.startTimeUTC));
-    if (reset) {
-        club.innerHTML = '<option value="">All clubs</option>' + [...hpLeague().teams].sort((a, b) => a.name.localeCompare(b.name))
-            .map(t => `<option value="${hpEscape(t.abbrev)}">${hpEscape(t.name)}</option>`).join('');
-        const months = [...new Set(games.map(g => g.date.slice(0, 7)))];
-        month.innerHTML = '<option value="next">Next 10 games</option>' + months.map(m =>
-            `<option value="${hpEscape(m)}">${new Date(m + '-01T12:00:00').toLocaleDateString('en-US', {month:'long',year:'numeric'})}</option>`
-        ).join('') + '<option value="">All remaining games</option>';
-    }
-    const filtered = games.filter(g => !club.value || g.home === club.value || g.away === club.value);
-    const rows = month.value === 'next' ? filtered.slice(0, 10) : filtered.filter(g => g.date.startsWith(month.value));
-    hp('hp-upcoming-period').textContent = `${rows.length} of ${filtered.length} games · results through ${hpDate(hpLeague().sourceLastGame)}`;
-    const stamp = new Intl.DateTimeFormat('en-US', {timeZone:'America/New_York',month:'short',day:'numeric',year:'numeric',hour:'numeric',minute:'2-digit'});
-    hp('hp-upcoming-table').innerHTML = rows.map(g => {
-        const home = g.homeProbability >= .5;
-        const name = hpEscape(g.awayName + (g.neutral ? ' vs. ' : ' at ') + g.homeName);
-        return `<tr><td>${stamp.format(new Date(g.startTimeUTC))} ET</td><td class="hp-team-cell">${name}</td>
-            <td>${hpPercent(g.homeProbability)}</td><td>${hpEscape(home ? g.homeName : g.awayName)}</td>
-            <td>${hpPercent(Math.max(g.homeProbability, 1 - g.homeProbability))}</td>
-            <td><button class="hp-text-button" type="button" aria-label="Test ${name}" data-game="${Number(g.id)}">Test lineup →</button></td></tr>`;
-    }).join('') || '<tr><td colspan="6">No future games in this selection.</td></tr>';
+function hpLeaveFixture() {
+    hpState.fixture = null;
+    hp('hp-picked-game').hidden = true;
+    if (location.hash.startsWith('#matchup/')) history.replaceState(null, '', '#matchup');
 }
 
 function hpSelectedTeams() {
@@ -207,21 +195,10 @@ function hpRenderDifferences(result) {
 function hpBindLab() {
     hpBindBoard();
     window.addEventListener('hashchange', hpRoute);
-    hp('hp-upcoming-team').addEventListener('change', () => hpUpcoming(false));
-    hp('hp-upcoming-month').addEventListener('change', () => hpUpcoming(false));
-    hp('hp-upcoming-table').addEventListener('click', e => {
-        const button = e.target.closest('[data-game]');
-        if (!button) return;
-        const game = hpLeague().upcoming.find(g => g.id === Number(button.dataset.game));
-        hpChooseTeams(game.awayName, game.homeName);
-        hpState.fixture = game;
-        hp('hp-venue').value = game.neutral ? 'neutral' : 'b';
-        hpInvalidate();
-        hpNavigate('matchup');
-    });
+    hpState.picks = hpCreatePicks(hpState.data.leagues.NHL);
     hpSides.forEach(side => {
         hp('hp-team-' + side).addEventListener('change', () => {
-            hpState.fixture = null;
+            hpLeaveFixture();
             hpFillPlayers(side);
             hpInvalidate(true);
         });
@@ -248,7 +225,7 @@ function hpBindLab() {
         venue.value = {a:'b', b:'a', neutral:'neutral'}[venue.value];
         hpInvalidate(true);
     });
-    hp('hp-venue').addEventListener('change', () => { hpState.fixture = null; hpRenderMatchup(); });
+    hp('hp-venue').addEventListener('change', () => { hpLeaveFixture(); hpRenderMatchup(); });
     hp('hp-runs').addEventListener('change', () => hpInvalidate());
     hp('hp-run-simulation').addEventListener('click', hpRunScenario);
     hp('hp-reset').addEventListener('click', () => {

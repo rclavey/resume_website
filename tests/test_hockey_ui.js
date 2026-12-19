@@ -65,7 +65,8 @@ async function exercise(page, url) {
     assert.equal(league.simulations.combined.games,remaining);
     assert.equal(completed+remaining,1344);
     assert.equal(league.upcoming.length,remaining);
-    const fixtureValues = rows => rows.map(g=>[g.id,g.home,g.away,g.startTimeUTC,g.homeProbability]);
+    const fixtureValues = rows => rows.map(g=>[g.id,g.home,g.away,g.homeName,g.awayName,g.date,
+        g.startTimeUTC,g.neutral,g.homeProbability]);
     assert.deepEqual(fixtureValues(league.upcoming),fixtureValues(expected.upcoming));
     const el = selector => page.locator(selector);
     const text = selector => el(selector).innerText();
@@ -190,14 +191,86 @@ async function exercise(page, url) {
         regular: await text('#hp-regular-winner-odds'), date: day
     };
     console.log('League selectors passed for',payload.leagueOrder.length,'organizations.',snapshot);
-    await choose('#hp-upcoming-month','');
+    await tab('upcoming');
     const games = league.upcoming.filter(g=>Date.parse(g.startTimeUTC)>Date.parse(captured) &&
         !['LIVE','CRIT'].includes(g.state));
     assert.equal(games.length,remaining,'The full dated schedule should be available before the first start.');
-    assert.equal(await el('#hp-upcoming-table [data-game]').count(),games.length);
-    const first = games.find(g=>g.home==='EDM'&&!g.neutral) || games[0];
-    await click('#hp-upcoming-table [data-game="'+first.id+'"]');
+    const byId = new Map(games.map(g=>[g.id,g]));
+    const prob = g => Math.max(g.homeProbability,1-g.homeProbability);
+    const winner = g => g.homeProbability>=.5 ? g.homeName : g.awayName;
+    const involves = team => g => g.home===team || g.away===team;
+    const picks = el('#hp-upcoming-table [data-game]');
+    const search = el('#hp-upcoming-search');
+    const open = game => click('#hp-upcoming-table [data-game="'+game.id+'"]');
+    const resetPicks = () => click('#hp-upcoming-clear');
+    const checkRows = async (expectedRows, sort='time') => {
+        const ids = await picks.evaluateAll(rows=>rows.map(row=>Number(row.dataset.game)));
+        assert.deepEqual([...ids].sort(),expectedRows.map(g=>g.id).sort(),'Filtered fixtures');
+        const values = ids.map(id=>byId.get(id)).map(g=>sort==='time' ? Date.parse(g.startTimeUTC)
+            : sort==='strongest' ? -prob(g) : prob(g));
+        assert.deepEqual(values,[...values].sort((a,b)=>a-b),sort+' order');
+    };
+    await checkRows(games);
+    const cards = await picks.evaluateAll(rows=>rows.map(row=>({
+        id:Number(row.dataset.game), label:row.innerText,
+        pick:row.querySelector('.hp-pick-team').innerText.trim(),
+        chance:row.querySelector('.hp-pick-pct').innerText.trim()
+    })));
+    for (const card of cards) {
+        const g=byId.get(card.id);
+        assert.ok(card.label.includes(g.awayName) && card.label.includes(g.homeName),'Matchup '+g.id);
+        assert.equal(card.pick,winner(g),'Pick '+g.id);
+        assert.equal(card.chance,percent(prob(g)),'Win probability '+g.id);
+    }
+    await search.fill('montreal');
+    await checkRows(games.filter(involves('MTL')));
+    await search.fill('BOS TOR');
+    await checkRows(games.filter(involves('BOS')).filter(involves('TOR')));
+    await search.fill('no-such-team-12345');
+    await checkRows([]);
+    await resetPicks();
+    assert.equal(await search.inputValue(),'');
+    await checkRows(games);
+
+    const date=games[0].date;
+    await el('#hp-upcoming-date').fill(date);
+    await checkRows(games.filter(g=>g.date===date));
+    await resetPicks();
+    await choose('#hp-upcoming-side','neutral');
+    await checkRows(games.filter(g=>g.neutral));
+    await choose('#hp-upcoming-side','home');
+    await checkRows(games.filter(g=>!g.neutral && g.homeProbability>=.5));
+    await choose('#hp-upcoming-side','away');
+    await checkRows(games.filter(g=>!g.neutral && g.homeProbability<.5));
+    await choose('#hp-upcoming-side','');
+    await choose('#hp-upcoming-chance','60');
+    const confident=games.filter(g=>prob(g)>=.60);
+    await checkRows(confident);
+    await choose('#hp-upcoming-sort','strongest');
+    await checkRows(confident,'strongest');
+    await choose('#hp-upcoming-sort','closest');
+    await checkRows(confident,'closest');
+    await resetPicks();
+    await checkRows(games);
+    console.log('Every displayed pick, probability, game filter, search and sort passed.');
+
+    // Keep an Edmonton filter while editing, then open another game with the
+    // same team. A scratch or manual adjustment must not leak into that game.
+    const edmonton=games.filter(involves('EDM'));
+    const first=edmonton.find(g=>g.home==='EDM'&&!g.neutral) || games[0];
+    const month=first.date.slice(0,7);
+    const club=first.home;
+    const matching=games.filter(involves(club)).filter(g=>g.date.startsWith(month));
+    await choose('#hp-upcoming-team',club);
+    await checkRows(games.filter(involves(club)));
+    await choose('#hp-upcoming-month',month);
+    await checkRows(matching);
+    await open(first);
     await el('[data-hp-panel="matchup"]').waitFor();
+    assert.ok(page.url().endsWith('#matchup/'+first.id));
+    assert.ok((await text('#hp-picked-baseline')).includes(percent(prob(first))));
+    await click('#hp-edit-lines');
+    assert.equal(await page.evaluate(()=>document.activeElement.id),'hp-board');
     approx(await chance('b'),first.homeProbability);
     assert.equal(await el('#hp-team-a').inputValue(),first.awayName);
     assert.equal(await el('#hp-team-b').inputValue(),first.homeName);
@@ -216,7 +289,30 @@ async function exercise(page, url) {
     approx(await chance('b'),first.homeProbability);
     await click('#hp-swap');
     approx(await chance('a'),first.homeProbability);
-    await tab('dashboard');
+    const second=matching.find(g=>g.id!==first.id);
+    if (second) {
+        await el('#hp-shift-a').fill('24');
+        await el('#hp-shift-a').press('Tab');
+        if (first.home==='EDM') {
+            await mcdavid.click();
+            await click('#ll-out');
+            assert.match(await text('#ll-summary'),/McDavid/);
+        }
+        await click('#hp-picks-back');
+        assert.equal(await el('#hp-upcoming-team').inputValue(),club);
+        assert.equal(await el('#hp-upcoming-month').inputValue(),month);
+        await checkRows(matching);
+        await open(second);
+        await el('[data-hp-panel="matchup"]').waitFor();
+        assert.equal(await el('#hp-shift-a').inputValue(),'0');
+        assert.equal(await el('#hp-shift-b').inputValue(),'0');
+        assert.equal(await el('#ll-cards .ll-changed').count(),0);
+        assert.ok(await el('#ll-undo').isDisabled());
+        approx(await chance('b'),second.homeProbability);
+    }
+    await click('#hp-picks-back');
+    await resetPicks();
+    await checkRows(games);
 
     // Use DOM click events for the complete table. No internal application methods,
     // mocked elements, simulated worker replies or substituted data.
@@ -224,7 +320,7 @@ async function exercise(page, url) {
         const get=id=>document.getElementById(id);
         const home=()=>parseFloat(get('hp-prob-b').style.width)/100;
         const errors=[];
-        const board=document.querySelector('[role=tab][data-hp-view=dashboard]');
+        const board=document.querySelector('[role=tab][data-hp-view=upcoming]');
         for(const g of fixtures){
             const link=get('hp-upcoming-table').querySelector('[data-game="'+g.id+'"]');
             if(!link) throw Error('Missing game '+g.id);
@@ -238,6 +334,24 @@ async function exercise(page, url) {
     },games);
     assert.deepEqual(mismatches.slice(0,5),[],mismatches.length+' fixture links have inconsistent odds or teams');
     console.log('Fixture parity passed for',games.length,'games.');
+    // Keep the published picks available even after one or more games start.
+    const start = Math.min(...games.map(g=>Date.parse(g.startTimeUTC)));
+    const earliest = games.find(g=>Date.parse(g.startTimeUTC)===start);
+    await page.clock.setFixedTime(new Date(start));
+    await page.goto(url+'#upcoming');
+    await page.reload();
+    await el('#hp-loading').waitFor({state:'hidden'});
+    await checkRows(games.filter(g=>Date.parse(g.startTimeUTC)>start));
+    await click('[data-picks-scope="all"]');
+    await checkRows(games);
+    assert.equal(await el('#hp-upcoming-table .hp-past-start').count(),
+                 games.filter(g=>Date.parse(g.startTimeUTC)<=start).length);
+    await open(earliest);
+    await page.reload();
+    await el('#hp-picked-game').waitFor();
+    approx(await chance('b'),earliest.homeProbability);
+    assert.equal(await el('#hp-venue').inputValue(),earliest.neutral?'neutral':'b');
+    console.log('Passed start-time cutoff, full forecast and direct matchup links.');
     assert.deepEqual(errors,[]);
     assert.equal(snapshot.games,'1,312');
     assert.equal(snapshot.accuracy,'54.42%');

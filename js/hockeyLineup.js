@@ -74,7 +74,7 @@ function hpDrawBoards() {
 function hpBoardOdds(a,b,p,before) {
     if (!hpLeague().activeModel) return;
     hp('ll-running').innerHTML = [[a,p,before],[b,1-p,1-before]].map(([t,now,base])=>
-        '<div><strong>'+t.abbrev+' '+hpPercent(now)+'</strong><span>'+hpSigned(100*(now-base),1)+' pp</span></div>').join('');
+        '<div><strong>'+t.abbrev+' '+hpPercent(now,2)+'</strong><span>'+hpSigned(100*(now-base),1)+' pp</span></div>').join('');
     hp('ll-running').hidden = hpState.view === 'simulation' || a.name===b.name;
 }
 

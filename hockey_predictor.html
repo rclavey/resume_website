@@ -4,9 +4,10 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Hockey Predictor | Lavey Lab</title>
-    <meta name="description" content="NHL statistical forecasts with dated official inputs, transparent chronological evaluation, upcoming games and reproducible playoff simulations. Historical multi-league research is labeled separately.">
+    <meta name="description" content="Find a prediction for every remaining NHL regular-season game. Search by team or date, compare win chances and try lineup changes in the Matchup Lab.">
     <link rel="stylesheet" href="css/styles.css?v=20261214e">
-    <link rel="stylesheet" href="css/hockey-predictor.css?v=20261218">
+    <link rel="stylesheet" href="css/hockey-predictor.css?v=20261218g">
+    <link rel="stylesheet" href="css/hockey-picks.css?v=20261218g">
     <link rel="icon" type="image/png" href="images/lavey-lab.png">
     <link rel="stylesheet" href="css/hockey-lineup.css?v=20261214k">
 </head>
@@ -17,7 +18,7 @@
             <div class="hp-hero-copy">
                 <p class="hp-kicker"><a href="lavey_lab.html">Lavey Lab</a> &nbsp; / &nbsp; Hockey</p>
                 <h1 id="hp-title">Hockey Predictor</h1>
-                <p>Explore the Presidents’ Trophy and Stanley Cup races, then test a lineup change.</p>
+                <p>Find a pick for every NHL game, test lineup changes and follow both trophy races.</p>
             </div>
             <dl class="hp-meta">
                 <div><dt>Results through</dt><dd id="hp-generated">Loading</dd></div>
@@ -32,6 +33,7 @@
         </aside>
 
         <nav class="hp-forecast-links" aria-label="NHL forecast resources">
+            <a href="#upcoming">All NHL game picks</a>
             <a href="nhl_cup.html">Projected standings &amp; both trophies →</a>
             <a href="nhl_models.html">How the game models work</a>
             <a href="cup_history.html">Historical Elo tests</a>
@@ -56,6 +58,7 @@
 
         <nav class="hp-tabs" role="tablist" aria-label="Hockey Predictor sections">
             <button type="button" role="tab" aria-selected="true" data-hp-view="dashboard">Dashboard</button>
+            <button type="button" role="tab" aria-selected="false" data-hp-view="upcoming">NHL Game Picks</button>
             <button type="button" role="tab" aria-selected="false" data-hp-view="matchup">Matchup Lab</button>
             <button type="button" role="tab" aria-selected="false" data-hp-view="simulation">Season Simulation</button>
             <button type="button" role="tab" aria-selected="false" data-hp-view="rosters">Rosters &amp; Ratings</button>
@@ -93,14 +96,12 @@
                     <span id="hp-simulation-basis">—</span>
                 </article>
             </section>
-            <article class="hp-card hp-table-card" id="hp-upcoming-card">
-                <header><div><p class="hp-kicker">Schedule</p><h3>Upcoming NHL Games</h3></div><span id="hp-upcoming-period"></span></header>
-                <div class="hp-fixtures">
-                    <label>Team<select id="hp-upcoming-team"></select></label>
-                    <label>Period<select id="hp-upcoming-month"></select></label>
-                    <p>December 17 snapshot, with results through December 16. Each matchup includes scheduled rest and venue. Later dates are projections, and start times can change.</p>
-                </div>
-                <div class="hp-table-wrap"><table><thead><tr><th>Start (Eastern)</th><th>Matchup</th><th>Home win</th><th>Favorite</th><th>Model chance</th><th>Scenario</th></tr></thead><tbody id="hp-upcoming-table"></tbody></table></div>
+            <article class="hp-card hp-picks-preview" id="hp-picks-preview">
+                <header>
+                    <div><p class="hp-kicker">Game picks</p><h3>Next on the NHL schedule</h3></div>
+                    <button class="hp-text-button" id="hp-all-games" type="button" data-hp-view="upcoming">Search all games →</button>
+                </header>
+                <div id="hp-next-picks"></div>
             </article>
             <div class="hp-grid hp-overview-grid">
                 <article class="hp-card hp-span-7">
@@ -119,11 +120,85 @@
 
         </section>
 
+        <section class="hp-panel" data-hp-panel="upcoming" role="tabpanel" id="hp-upcoming-card" aria-labelledby="hp-picks-title" hidden>
+            <header class="hp-picks-heading">
+                <div>
+                    <p class="hp-kicker" id="hp-picks-season">NHL regular season</p>
+                    <h2 id="hp-picks-title">Game picks</h2>
+                </div>
+                <p id="hp-picks-edition"></p>
+            </header>
+            <p id="hp-pick-missing" role="status" hidden>This game is outside the current forecast. Choose a game below.</p>
+            <div class="hp-card hp-pick-tools">
+                <div class="hp-picks-main">
+                    <label class="hp-picks-search"><span class="sr-only">Search teams or matchups</span>
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg>
+                        <input type="search" id="hp-upcoming-search" autocomplete="off" placeholder="Search teams, e.g. BOS TOR">
+                    </label>
+                    <div class="hp-picks-scope" role="group" aria-label="Schedule">
+                        <button type="button" data-picks-scope="future" aria-pressed="true">Upcoming</button>
+                        <button type="button" data-picks-scope="all" aria-pressed="false">Full forecast</button>
+                    </div>
+                    <button type="button" class="hp-filter-toggle" id="hp-toggle-filters" aria-controls="hp-pick-filters" aria-expanded="false">Filters</button>
+                </div>
+                <div class="hp-pick-filters" id="hp-pick-filters">
+                    <label>Team<select id="hp-upcoming-team"></select></label>
+                    <label>Month<select id="hp-upcoming-month"></select></label>
+                    <label>Game date<input type="date" id="hp-upcoming-date"></label>
+                    <label>Pick<select id="hp-upcoming-side">
+                        <option value="">All picks</option>
+                        <option value="home">Home picks</option>
+                        <option value="away">Away picks</option>
+                        <option value="neutral">Neutral ice</option>
+                    </select></label>
+                    <label>Win chance<select id="hp-upcoming-chance">
+                        <option value="">Any chance</option>
+                        <option value="55">55% or more</option>
+                        <option value="60">60% or more</option>
+                        <option value="65">65% or more</option>
+                        <option value="70">70% or more</option>
+                    </select></label>
+                    <label>Sort by<select id="hp-upcoming-sort">
+                        <option value="time">Earliest first</option>
+                        <option value="strongest">Strongest picks</option>
+                        <option value="closest">Closest games</option>
+                    </select></label>
+                </div>
+                <div class="hp-picks-summary">
+                    <strong id="hp-upcoming-period" role="status" aria-live="polite"></strong>
+                    <button class="hp-text-button" type="button" id="hp-upcoming-clear">Clear filters</button>
+                </div>
+            </div>
+            <div class="hp-pick-hint">
+                <span>Choose a game to edit rosters in <strong>Matchup Lab</strong>. Each game starts with the published odds.</span>
+                <span>Includes OT and shootouts · Times in ET</span>
+            </div>
+            <div class="hp-picks-board">
+                <div class="hp-pick-grid hp-pick-labels">
+                    <span>Start (ET)</span><span>Away</span><span>Home</span><span>Model pick</span><span>Win chance</span>
+                    <button type="button" class="hp-text-button" id="hp-edit-filters">Filters ↑</button>
+                </div>
+                <div id="hp-upcoming-table"></div>
+                <div id="hp-pick-empty" class="hp-empty" hidden>
+                    <strong>No games match these filters.</strong>
+                    <p id="hp-pick-empty-note"></p>
+                    <button type="button" class="hp-primary" id="hp-picks-show-all">Show full forecast</button>
+                </div>
+            </div>
+            <p class="hp-picks-end"><a href="#upcoming" id="hp-picks-top">Back to search ↑</a></p>
+        </section>
+
         <section class="hp-panel" data-hp-panel="matchup" role="tabpanel" aria-labelledby="hp-matchup-heading" hidden>
             <header class="hp-section-heading">
-                <div><p class="hp-kicker">Single game</p><h2 id="hp-matchup-heading">Matchup Lab</h2></div>
+                <div><p class="hp-kicker">Single game</p><h2 id="hp-matchup-heading" tabindex="-1">Matchup Lab</h2></div>
                 <a class="hp-text-button" href="#history" id="hp-chart-jump">Compare Elo history ↓</a>
             </header>
+            <div id="hp-picked-game" hidden>
+                <button id="hp-picks-back" class="hp-text-button" type="button">← Back to picks</button>
+                <span id="hp-picked-info"></span>
+                <strong id="hp-picked-baseline"></strong>
+                <button type="button" id="hp-edit-lines" class="hp-text-button" aria-controls="hp-board">Edit lineups ↓</button>
+            </div>
             <div id="hp-matchup-controls">
                 <div id="hp-scenario">
                     <div class="hp-tools" id="hp-tools">
@@ -147,7 +222,7 @@
                         </div>
                     </article>
                     </div>
-                    <section id="hp-board" class="ll-editor" aria-label="Edit NHL lineups">
+                    <section id="hp-board" tabindex="-1" class="ll-editor" aria-label="Edit NHL lineups">
                         <div class="ll-heading">
                             <div><h3>Projected lineups</h3>
                             <p>Pick a player on the ice or search all 32 teams to edit a lineup.</p></div>
@@ -334,11 +409,12 @@
     </main>
     <footer><p>&copy; 2026 Richard Lavey. All rights reserved.</p></footer>
     <script src="js/includeHeader.js?v=20261214e"></script>
-    <script src="js/hockeyPredictor.js?v=20261218"></script>
+    <script src="js/hockeyPredictor.js?v=20261218g"></script>
     <script src="js/hockeyArchives.js?v=20261214j"></script>
     <script src="js/hockeyLineupModel.js?v=20261214k"></script>
-    <script src="js/hockeyLineup.js?v=20261214l"></script>
-    <script src="js/hockeyLab.js?v=20261218"></script>
+    <script src="js/hockeyLineup.js?v=20261218g"></script>
+    <script src="js/hockeyPicks.js?v=20261218g"></script>
+    <script src="js/hockeyLab.js?v=20261218g"></script>
 
 </body>
 </html>
