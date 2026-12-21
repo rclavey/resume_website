@@ -19,41 +19,41 @@
     "stats": "2026-12-12"
   },
   "nhl": {
-    "through": "2026-12-19",
-    "built": "2026-12-21T04:37:42.658230+00:00",
+    "through": "2026-12-20",
+    "built": "2026-12-21T13:04:14.536852+00:00",
     "leaders": [
       [
         "Carolina Hurricanes",
-        0.3247413333333333
+        0.321904
       ],
       [
         "Colorado Avalanche",
-        0.110588
+        0.125612
       ],
       [
         "Minnesota Wild",
-        0.07674666666666667
+        0.07547733333333333
       ]
     ],
     "runs": 750000,
-    "forecastDate": "2026-12-20",
+    "forecastDate": "2026-12-21",
     "presidents": [
       [
         "Carolina Hurricanes",
-        0.6869693333333333,
-        130.082816
+        0.684024,
+        129.97817333333333
       ],
       [
         "New Jersey Devils",
-        0.09266533333333334,
-        115.83269733333333
+        0.07462266666666667,
+        114.830676
       ],
       [
-        "Minnesota Wild",
-        0.06654533333333333,
-        115.13884133333333
+        "Colorado Avalanche",
+        0.069616,
+        115.85397333333333
       ]
     ],
-    "forecastStatus": "reconstruction"
+    "forecastStatus": "pregame"
   }
 }
