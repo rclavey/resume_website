@@ -43,7 +43,8 @@ function hpCreatePicks(league) {
     }
     if (matchMedia('(max-width: 490px)').matches) search.placeholder = 'Try Bruins or BOS TOR';
     hp('hp-picks-season').textContent = `NHL · ${league.season} regular season`;
-    hp('hp-picks-edition').textContent = `${hpDate(league.forecastDate)} forecast · Results through ${hpDate(league.sourceLastGame)}`;
+    const edition = nhlEdition(league);
+    hp('hp-picks-edition').textContent = `${edition.stale ? 'Older snapshot · ' : ''}${edition.label} · ${hpDate(league.forecastDate)} · Results through ${hpDate(league.sourceLastGame)}`;
 
     function isUpcoming(entry, now) {
         return entry.start > now && !entry.g.completed && !['LIVE','CRIT','OFF','FINAL'].includes(entry.g.state);
@@ -130,7 +131,8 @@ function hpCreatePicks(league) {
         hp('hp-venue').value = entry.g.neutral ? 'neutral' : 'b';
         hpInvalidate();
         hp('hp-picked-info').textContent = `${entry.day} · ${entry.time} ET · ${entry.g.away} ${entry.g.neutral?'vs.':'at'} ${entry.g.home}${entry.g.neutral?' · Neutral ice':''}`;
-        hp('hp-picked-baseline').textContent = `Original pick · ${entry.winner} ${format.format(entry.p)}`;
+        const baseline = league.forecastStatus === 'reconstruction' ? 'Rebuilt after play began' : 'Original pick';
+        hp('hp-picked-baseline').textContent = `${baseline} · ${entry.winner} ${format.format(entry.p)}`;
         hp('hp-picked-game').hidden = false;
     }
     function navigate(event) {

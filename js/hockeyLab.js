@@ -8,7 +8,9 @@ const hpSigned = (number, digits = 1) => {
 };
 
 async function hpJSON(file) {
-    const response = await fetch('data/' + file + '.json' + (file === 'nhl-source-snapshot' || file === 'nhl-backtest-predictions' ? '?v=20261218' : ''), {cache: 'no-cache'});
+    const daily = file === 'nhl-source-snapshot' || file === 'nhl-backtest-predictions';
+    const version = daily ? '?v=' + encodeURIComponent(hpState.data.leagues.NHL.activeModel) : '';
+    const response = await fetch('data/' + file + '.json' + version, {cache: 'no-cache'});
     if (!response.ok) throw Error('Could not load ' + file + '.');
     return response.json();
 }

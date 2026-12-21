@@ -133,8 +133,8 @@ function hpRenderDashboard() {
     hp('hp-simulation-basis').textContent = `${hpFormat(simulation.runs)} runs · ${simulation.playoffTeams}-team playoff · best of ${simulation.bestOf}`;
 
     hp('hp-data-tier').innerHTML = `
-        <span class="${current ? 'is-current' : 'is-limited'}">${current ? hpDate(league.forecastDate) + ' projection' : 'Archived research'}</span>
-        <span class="is-limited">Games through ${hpEscape(league.sourceLastGame)}</span>`;
+        <span class="${current && !nhlEdition(league).stale ? 'is-current' : 'is-limited'}">${current ? nhlEdition(league).label + ' · ' + hpDate(league.forecastDate) : 'Archived research'}</span>
+        <span class="is-limited">Games through ${hpDate(league.sourceLastGame)}</span>`;
 
     const teamRatings = [...league.teams].sort((a, b) => b[`${hpState.model}_elo`] - a[`${hpState.model}_elo`]);
     const ratingValues = teamRatings.map((team) => team[`${hpState.model}_elo`]);
@@ -330,7 +330,7 @@ function hpRenderModel() {
     const comparison = current ? league.evaluation.eloBenchmark : league.metrics.league;
     hp('hp-combined-label').textContent = current ? league.evaluation.primaryLabel : 'Archived combined accuracy';
     hp('hp-league-label').textContent = current ? 'Original Elo, same 1,312 games' : 'Archived league-only accuracy';
-    hp('hp-recommendation-label').textContent = current ? '2026–27 replay through ' + hpDate(league.sourceLastGame) : 'Archived model comparison';
+    hp('hp-recommendation-label').textContent = current ? '2026–27 replay through ' + hpDate(league.evaluation.currentSeason.last_date) : 'Archived model comparison';
     hp('hp-combined-accuracy').textContent = hpPercent(primary.accuracy, 2);
     hp('hp-combined-loss').textContent = `${hpFormat(primary.games)} games · ${primary.log_loss.toFixed(4)} log loss · ${primary.brier.toFixed(4)} Brier`;
     hp('hp-league-accuracy').textContent = hpPercent(comparison.accuracy, 2);
@@ -358,8 +358,9 @@ function hpRenderModel() {
         const active = Boolean(item.activeModel);
         const stats = item.resultsUpdate || item.metrics;
         const status = active ? 'NHL blend' : item.resultsUpdate ? 'Updated replay' : 'Research archive';
-        const scope = active ? 'Pregame estimates' : key === 'CHL' ? 'Includes Swedish fixtures' : 'Historical results';
-        return `<tr class="hp-model-row ${key === hpState.league ? 'is-active' : ''}" data-league-key="${hpEscape(key)}"><td class="hp-team-cell">${hpEscape(item.name)}</td><td>${hpFormat(stats.combined.games)}</td><td>${hpPercent(stats.combined.accuracy, 2)}</td><td>${hpPercent(active ? item.evaluation.eloBenchmark.accuracy : stats.league.accuracy, 2)}</td><td>${status}</td><td>${scope}</td><td>${hpDate(stats.through || item.sourceLastGame)}</td></tr>`;
+        const scope = active ? '2025–26 replay' : key === 'CHL' ? 'Includes Swedish fixtures' : 'Historical results';
+        const lastGame = active ? item.evaluation.holdout.last_date : stats.through || item.sourceLastGame;
+        return `<tr class="hp-model-row ${key === hpState.league ? 'is-active' : ''}" data-league-key="${hpEscape(key)}"><td class="hp-team-cell">${hpEscape(item.name)}</td><td>${hpFormat(stats.combined.games)}</td><td>${hpPercent(stats.combined.accuracy, 2)}</td><td>${hpPercent(active ? item.evaluation.eloBenchmark.accuracy : stats.league.accuracy, 2)}</td><td>${status}</td><td>${scope}</td><td>${hpDate(lastGame)}</td></tr>`;
     }).join('');
 }
 
@@ -370,10 +371,10 @@ function hpRenderLeague() {
     hp('hp-generated').textContent = hpDate(league.sourceLastGame);
     hp('hp-history-games').textContent = hpFormat(league.coverage.games);
     hp('hp-season').textContent = league.season;
-    const daysOld = Math.floor((Date.now() - new Date(`${league.sourceLastGame}T12:00:00Z`).getTime()) / 86400000);
-    hp('hp-status-title').textContent = current ? hpDate(league.forecastDate) + ' forecast' : 'Archived research';
+    const edition = current && nhlEdition(league);
+    hp('hp-status-title').textContent = current ? edition.label + ' · ' + hpDate(league.forecastDate) : 'Archived research';
     hp('hp-freshness-note').textContent = current
-        ? `Results through ${hpDate(league.sourceLastGame)}. ${league.evaluation.performanceNote} ${daysOld > 2 ? 'This snapshot excludes later games and lineup changes.' : 'Lineup edits are hypothetical.'}`
+        ? `Results through ${hpDate(league.sourceLastGame)}. ${!league.upcoming.length ? 'All regular-season games are final.' : edition.stale ? 'This older snapshot excludes later results and lineup changes.' : 'The model updates each morning once game reports are available.'} Lineup edits are hypothetical.`
         : `Ratings and season scenarios through ${hpDate(league.sourceLastGame)}.${league.resultsUpdate ? ' Updated results appear separately on the dashboard and in Model Quality.' : ''}`;
     hp('hp-model-badge').textContent = hpModelName(hpState.model);
     hp('hp-model-help').textContent = current ? 'Four game forecasts set team strength. Elo updates it during simulated seasons.' : 'Historical research. Cross-league probabilities are disabled.';
@@ -405,7 +406,7 @@ function hpBindEvents() {
 
 async function hpInitialize() {
     try {
-        const response = await fetch('data/hockey-predictor.json?v=20261218', { cache: 'no-cache' });
+        const response = await fetch('data/hockey-predictor.json', { cache: 'no-cache' });
         if (!response.ok) throw new Error(`HTTP ${response.status}`);
         hpState.data = await response.json();
         hp('hp-generated').textContent = hpDate(hpState.data.meta.asOf);

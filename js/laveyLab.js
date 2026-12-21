@@ -27,8 +27,10 @@ function renderLabSport(sport, summary, now = Date.now()) {
     const panel = document.getElementById(sport);
     const date = panel.querySelector('.lab-date');
     const daysSince = Math.floor(now / 86400000) - Date.parse(summary.through) / 86400000;
-    const stale = daysSince > (sport === 'nhl' ? 2 : 8);
-    date.textContent = (stale ? 'Older snapshot · ' : '') + 'Results through ' + labDate(summary.through);
+    const edition = sport === 'nhl' ? nhlEdition(summary, now) : null;
+    const stale = edition ? edition.stale : daysSince > 8;
+    date.textContent = (stale ? 'Older snapshot · ' : '') + (edition ? edition.label + ' · ' : '') +
+        'Results through ' + labDate(summary.through);
     if (sport === 'ufc' && summary.stats !== summary.through) {
         date.textContent += ' · Detailed stats through ' + labDate(summary.stats);
     }
@@ -60,7 +62,7 @@ function renderLabSport(sport, summary, now = Date.now()) {
 async function loadLab() {
     // A missing summary must never prevent access to either predictor.
     try {
-        const response = await fetch('data/lab-snapshot.json?v=20261218', { cache: 'no-cache' });
+        const response = await fetch('data/lab-snapshot.json', { cache: 'no-cache' });
         if (!response.ok) return;
         const digest = await response.json();
         for (const sport of ['ufc', 'nhl']) {

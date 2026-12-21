@@ -63,7 +63,8 @@ function mount(input) {
     const values = (code, s) => scenarios.map((_, m) => count(code, m, s))
     const spread = (code, s) => Math.max(...values(code, s)) - Math.min(...values(code, s))
     const rank = (code, m, s) => 1 + names.filter(other => count(other, m, s) > count(code, m, s)).length
-    const ordered = (m, s) => names.slice().sort((a, b) => count(b, m, s) - count(a, m, s) || a.localeCompare(b))
+    const ordered = (m, s) => names.slice().sort((a, b) => count(b, m, s) - count(a, m, s) ||
+        records[m][b].averagePoints - records[m][a].averagePoints || a.localeCompare(b))
     const comma = n => n.toLocaleString('en-US')
     const rate = (n, s, total = paths) => {
         if (!total) return 'No simulations'
@@ -89,7 +90,10 @@ function mount(input) {
             byId(id).dateTime = value
             byId(id).textContent = date(value)
         }
-        byId('forecast-summary').textContent = comma(played) + ' games through ' + date(through) + ' · ' + comma(remaining) + ' regular-season games left'
+        const edition = nhlEdition(input)
+        const label = archived ? 'Archived projection' : (edition.stale ? 'Older snapshot · ' : '') + edition.label
+        byId('forecast-summary').textContent = label + ' · ' + comma(played) + ' games through ' + date(through) +
+            ' · ' + comma(remaining) + ' regular-season games to simulate'
         byId('run-count').textContent = byId('total-paths').textContent = comma(paths)
         byId('run-count').parentElement.hidden = false
         byId('games-left').textContent = comma(remaining)
@@ -98,7 +102,7 @@ function mount(input) {
             byId('other-date').href = 'nhl_cup.html'
             byId('other-date').textContent = 'Latest projection'
         }
-        byId('download-standings').href = 'data/nhl-standings' + suffix + '.csv?v=20261218b'
+        byId('download-standings').href = 'data/nhl-standings' + suffix + '.csv?v=' + encodeURIComponent(forecastDate)
         byId('download-standings').textContent = 'Download ' + date(forecastDate, false) + ' rolling blend CSV'
         byId('source-nhl').href = 'https://www.nhl.com/standings/' + through
     }
@@ -267,7 +271,7 @@ function mount(input) {
 }
 
 status.textContent = 'Loading season projections…'
-fetch('data/nhl-season' + suffix + '.json?v=20261218b')
+fetch('data/nhl-season' + suffix + '.json', {cache: 'no-cache'})
     .then(response => {
         if (!response.ok) throw new Error('Season projection unavailable')
         return response.json()
