@@ -1,0 +1,35 @@
+/* Keep the notice in view when someone opens a game or an archived forecast directly. */
+:root {
+    --notice-height: 1.75rem;
+    --nav-bottom: calc(75px + var(--notice-height));
+    scroll-padding-top: calc(5.5rem + var(--notice-height));
+}
+body > .forecast-notice {
+    position: sticky;
+    top: 0;
+    z-index: 21;
+    min-height: var(--notice-height);
+    padding-inline: 8px;
+    background: var(--hero);
+    color: #fff;
+    text-align: center;
+    font-size: .875rem;
+    font-weight: 650;
+    line-height: var(--notice-height);
+}
+body > header { top: var(--notice-height); }
+body main :is(.hp-tabs, .dashboard-tabs, .mm-tabs) { top: var(--nav-bottom); }
+.hp-app :is(#ll-running, .hp-pick-labels) { top: calc(var(--nav-bottom) + 56px); }
+.ufc-dashboard .fight-detail { top: calc(var(--nav-bottom) + 67px); }
+.models .model-combined { top: calc(var(--nav-bottom) + 7px); }
+.race .team { top: calc(var(--nav-bottom) + 15px); }
+@media (max-height: 860px) and (min-width: 851px) {
+    .race .team { max-height: calc(100dvh - var(--nav-bottom) - 25px); overflow: auto; }
+}
+@media (max-width: 1010px) {
+    :root { --nav-bottom: calc(65px + var(--notice-height)); }
+    nav .nav-menu.is-open { max-height: calc(100dvh - var(--nav-bottom) - 11px); }
+}
+@media print {
+    body > .forecast-notice { position: static; color: #000; background: none; }
+}
