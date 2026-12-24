@@ -61,14 +61,24 @@ for (const card of data.cards) for (const f of card.fights) {
     if (Math.max(x.p,1-x.p)>=.55) retained++;
 }
 assert.deepEqual([planned,previous,changed,retained],[66,40,11,58]);
-// When the older dashboard is refreshed, keep this release independently testable.
-const old = require('../data/ufc-dashboard.json').cards.flatMap(c=>c.predicted);
+// The weekly MMA job writes a different schema. Every previous forecast
+// referenced in the study must still agree with the original UFC dashboard.
+const original = fs.readFileSync(require.resolve('../data/ufc-dashboard-20261214.json'));
+const digest = 'sha256-' + createHash('sha256').update(original).digest('base64');
+const dashboard = fs.readFileSync(require.resolve('../js/ufcDashboard.js'), 'utf8');
+assert.ok(dashboard.includes(digest));
+const old = JSON.parse(original).cards.flatMap(c=>c.predicted);
+assert.equal(old.length, previous);
+const matched = new Set();
 for (const r of old) {
     const x=estimate(book,id(r.fighterOne),id(r.fighterTwo));
-    if (r.dataAsOf==='2026-12-12' && r.modelSha256==='0ef707a924f09052726e92a9f7a3073af719502a7f7432d1203c2c4f389f374a' && x?.previous!=null) {
-        close(x.previous,r.probabilityOne);
-    }
+    assert.equal(r.dataAsOf, '2026-12-12');
+    assert.equal(r.modelSha256, '0ef707a924f09052726e92a9f7a3073af719502a7f7432d1203c2c4f389f374a');
+    assert.ok(x?.planned && Number.isFinite(x.previous));
+    close(x.previous,r.probabilityOne);
+    matched.add([id(r.fighterOne),id(r.fighterTwo)].sort().join('/'));
 }
+assert.equal(matched.size, previous);
 let total=0, recorded=0;
 for (let a=0; a<data.people.length; ++a) for (let b=0; b<a; ++b) {
     const x=estimate(book,a,b), y=estimate(book,b,a);

@@ -135,11 +135,11 @@
     </div>
     <section class="race-panel explanation" id="methods" aria-labelledby="method-title">
         <h2 id="method-title">How the projection works</h2>
-        <p>Each scenario starts from the NHL standings through <time id="through-date"></time>. Every team plays 84 games. Each simulation awards the Presidents’ Trophy to the first-place team, then sends the top three in each division and two wild cards per conference to the playoffs. The Stanley Cup winner wins four best-of-seven series.</p>
+        <p><strong id="forecast-model"></strong> Each scenario starts from the NHL standings through <time id="through-date"></time>. Every team plays 84 games. Each simulation awards the Presidents’ Trophy to the first-place team, then sends the top three in each division and two wild cards per conference to the playoffs. The Stanley Cup winner wins four best-of-seven series.</p>
         <div class="method-grid">
-            <div><h3>Rolling blend</h3><p>The main projection converts blended forecasts for 992 home and away matchups into team ratings and a home advantage. Ratings update after each simulated regular-season date and stay fixed during the playoffs.</p></div>
-            <div><h3>Team Elo</h3><p>Past wins and losses set each team’s rating. Upsets move ratings more than expected wins. As in the rolling blend, ratings update through the simulated regular season and stay fixed in the playoffs.</p></div>
-            <div><h3>Fixed blend</h3><p>This scenario keeps the blend’s probabilities for the <span id="games-left"></span> remaining games and every possible playoff matchup. Simulated results change the standings and bracket while team strength stays fixed.</p></div>
+            <div><h3>Rolling blend</h3><p>The main projection converts win probabilities for 992 home and away matchups into team ratings and a home advantage. Ratings update after each simulated regular-season date and stay fixed during the playoffs.</p></div>
+            <div><h3>Team Elo</h3><p>Past wins and losses set each team’s rating. Upsets move ratings more than expected wins. In this comparison, ratings update through the simulated regular season and stay fixed in the playoffs.</p></div>
+            <div><h3>Fixed blend</h3><p>This scenario keeps the original probabilities for the <span id="games-left"></span> remaining games and every possible playoff matchup. Simulated results change the standings and bracket while team strength stays fixed.</p></div>
         </div>
         <p>In a points tie, the model compares regulation wins, then wins excluding shootouts, total wins, head-to-head results, goal difference and goals scored. A remaining exact tie falls back to team code. The projected standings show average points across all seasons.</p>
         <p>Every bar uses all <span id="total-paths"></span> simulations in its scenario. The league chart shares one scale across scenarios for each stage. Team charts run from 0% to 100%. The team detail also shows the chance of advancing once a team reaches the previous stage. The scenario gap measures the difference between the highest and lowest estimates. Future injuries, roster moves and model assumptions can change the outlook. A 100% simulation result offers no guarantee.</p>
@@ -151,6 +151,6 @@
 <footer><p>&copy; 2026 Richard Lavey. All rights reserved.</p></footer>
 <script src="js/includeHeader.js?v=20261218b"></script>
 <script src="js/nhlEdition.js?v=20261220"></script>
-<script src="js/nhlCup.js?v=20261220"></script>
+<script src="js/nhlCup.js?v=20261223s"></script>
 </body>
 </html>

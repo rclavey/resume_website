@@ -350,7 +350,7 @@ async function hpHistory() {
     // A franchise may have joined decades later. Keep the older club's games.
     title.textContent = periods.length === 1 ? `${hpSeasonLabel(periods[0])} Elo` : 'Elo through time';
     range.textContent = periods.length === 1 ? 'Regular season' : `${hpSeasonLabel(periods.at(-1))} to ${hpSeasonLabel(periods[0])}`;
-    let description = 'Original Team Elo before each regular-season game. The four-model blend has a separate set of ratings.';
+    let description = 'Original Team Elo before each regular-season game. The nine-model stack uses separate ratings for season simulations.';
     if (historic) {
         description = 'Pregame Elo follows each franchise through relocations and name changes. This replay starts earlier than Team results Elo.';
     } else if (lineup) {

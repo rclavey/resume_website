@@ -1,14 +1,24 @@
 (() => {
     'use strict';
 
-    // December 17, 2026. Each count covers the same 1,312 regular-season games.
+    // December 23, 2026. Each count covers the same 1,312 regular-season games.
     const games = 1312;
     const data = [
-        ["Main forecast", "Main blend", "Averages the previous lineup, projected roster, shot locations and repeat chances. The weights favor accurate probabilities on earlier games.", 714],
-        ["Main forecast", "Previous lineup · 56.93% weight", "Starts with the last skaters and starting goalie, removes known departures and estimates minutes. Adds chance creation, finishing, assists and saves above expectation to team ratings.", 711],
-        ["Main forecast", "Projected roster · 26.12% weight", "Looks across five skater reports and 18 goalie reports to estimate depth, turnover, scoring and goaltending. Includes a win rating that adjusts more for surprises.", 704],
-        ["Main forecast", "Shot locations · 8.52% weight", "Checks if the areas where a team attacks are also where this opponent tends to concede chances. Newer games count more.", 717],
-        ["Main forecast", "Repeat chances · 8.44% weight", "A rebound depends on the first shot failing. Decision trees use patterns of repeat shots to correct a team forecast.", 710],
+        ["Combining forecasts", "NHL Nine-Model Logistic Stack", "Uses the nine home win chances in the calculator. A second logistic regression learns a coefficient for each forecast from earlier seasons and limits large coefficients.", 720],
+        ["Combining forecasts", "Nine-model majority vote", "Five of nine picks decide the winner. A 51% pick gets the same vote as a 75% pick.", 723],
+        ["Combining forecasts", "Nine-model average probability", "Averages the nine chances for the same team. A confident minority can outweigh a narrow majority.", 730],
+        ["Combining forecasts", "Five-model logistic stack", "Tests whether removing overlapping blends helps. It keeps team Elo, player Elo, logistic regression, random forest and gradient boosting.", 719],
+        ["Player ratings and game models", "Player Elo", "Rates likely lineups with separate weights for forwards, defensemen and goalies. Results, shot quality, minutes and other individual stats change ratings for later games.", 715],
+        ["Player ratings and game models", "Player blend", "Combines 75% player Elo with 25% of the previous lineup estimate.", 719],
+        ["Player ratings and game models", "Logistic regression", "Combines player Elo, other forecasts and schedule effects in a single equation to estimate each team’s chance.", 727],
+        ["Player ratings and game models", "Random forest", "Averages 224 decision trees. Each tree sees a sample of games and considers different groups of features at each split.", 712],
+        ["Player ratings and game models", "Gradient boosting", "Fits 75 small trees in sequence to correct remaining errors in the player Elo probability.", 714],
+        ["Player ratings and game models", "Boosted player blend", "Combines 75% of the player blend and 25% of gradient boosting. This was the validation winner before the stacking test.", 717],
+        ["Lineup and shot quality", "Lineup & Shot Quality Blend", "Averages the previous lineup, projected roster, shot locations and repeat chances. The weights favor accurate probabilities on earlier games.", 714],
+        ["Lineup and shot quality", "Previous lineup · 56.93% weight", "Starts with the last skaters and starting goalie, removes known departures and estimates minutes. Adds chance creation, finishing, assists and saves above expectation to team ratings.", 711],
+        ["Lineup and shot quality", "Projected roster · 26.12% weight", "Looks across five skater reports and 18 goalie reports to estimate depth, turnover, scoring and goaltending. Includes a win rating that adjusts more for surprises.", 704],
+        ["Lineup and shot quality", "Shot locations · 8.52% weight", "Checks if the areas where a team attacks are also where this opponent tends to concede chances. Newer games count more.", 717],
+        ["Lineup and shot quality", "Repeat chances · 8.44% weight", "A rebound depends on the first shot failing. Decision trees use patterns of repeat shots to correct a team forecast.", 710],
         ["Initial comparisons", "Always home", "Picks the designated home team in every game.", 685],
         ["Initial comparisons", "Original Elo", "One rating per team. Beating a strong opponent adds more points than beating a weak one. The season starts with some movement back toward average.", 698],
         ["Initial comparisons", "Mixed team ratings", "Combines slow and fast reactions to wins and goal margins, regulation results, home ice and rest.", 696],
@@ -21,7 +31,7 @@
         ["Team strength and schedule", "Neural study · linear control", "The networks tried to learn what to remember from recent games. The winning control in this family used ten team skill differences and rest in a simple linear formula.", 710],
         ["Team strength and schedule", "Sudden changes in form", "Tracks many plausible versions of a team’s strength, allowing gradual change and occasional large jumps. Averages over the possibilities.", 715],
         ["Team strength and schedule", "Newer shot estimates", "Compares older shot values with a three-season estimate that asks whether an attempt reaches the net and then whether it goes in.", 711],
-        ["Alternative blends", "Half first, half main", "Gives equal weight to the first blend and the main blend.", 712],
+        ["Alternative blends", "Half first, half lineup", "Gives equal weight to the first blend and the Lineup & Shot Quality Blend.", 712],
         ["Alternative blends", "New models only", "Refits the blend with only the ten new candidates eligible.", 712],
         ["Alternative blends", "Equal weights", "Gives each of the 14 candidate forecasts one vote of equal size when averaging probabilities.", 704],
         ["Alternative blends", "Moving weights · selected by probability error", "Raises a model’s weight after good past probabilities. Its settings were chosen for low probability error on earlier games.", 711],
@@ -67,9 +77,13 @@
         ["Moving players", "Goals · both · six games", "Weights regulation margin most heavily. Separates the club, skaters and goalie, letting player estimates follow a move. Projects players from the previous six lineups.", 702],
         ["Moving players", "Goals · both · last game", "Weights regulation margin most heavily. Separates the club, skaters and goalie, letting player estimates follow a move. Carries the last observed lineup forward.", 714]
     ];
-    const weights = [0.569268526990169, 0.26118256313721977, 0.08518129598998897, 0.08436761388262225];
-    const initial = [54, 48, 61, 53];
-    const labels = ['Previous lineup', 'Projected roster', 'Shot locations', 'Repeat chances'];
+    // The 2026-27 fit uses 6,560 earlier forecasts. The initial values are the
+    // Nov 12 replay for game 2026020299. Preserve full precision on reset.
+    const intercept = -0.0010219366056682733;
+    const weights = [-0.48038290341986273, 0.24732705404707303, 0.7460053269693347, 0.5984208518228596, 0.7403472879106743, 1.3519822839372786, -0.19665894459563477, 0.2679669390320312, 0.6222522006910088];
+    const initial = [0.544707467, 0.5377368207374404, 0.5317990302260241, 0.4863381640807452, 0.4963622108501364, 0.5027842949658307, 0.4907609113014106, 0.4897408814259861, 0.4947068784940988];
+    const labels = ['Team Elo', 'First blend', 'Lineup & Shot Quality Blend', 'Player Elo', 'Player blend',
+        'Logistic regression', 'Random forest', 'Gradient boosting', 'Boosted player blend'];
     const byId = id => document.getElementById(id);
     function element(tag, text, className) {
         const node = document.createElement(tag);
@@ -85,34 +99,46 @@
         input.id = 'estimate-' + index;
         input.min = 0;
         input.max = 100;
-        input.value = initial[index];
+        input.step = 'any';
+        input.value = 100 * initial[index];
         const label = element('label', name);
         label.htmlFor = input.id;
-        const weight = element('span', (100 * weights[index]).toFixed(2) + '%');
-        weight.prepend(element('span', 'Weight ', 'sr-only'));
+        const weight = element('span', (weights[index] > 0 ? '+' : '') + weights[index].toFixed(3).replace('-', '−'));
+        weight.prepend(element('span', 'Coefficient ', 'sr-only'));
         label.append(weight);
         const value = element('span');
         value.setAttribute('aria-hidden', 'true');
         row.append(label, input, value);
         byId('models').append(row);
-        input.addEventListener('input', calculate);
-        return { input, value };
+        const control = { input, value, probability: initial[index] };
+        input.addEventListener('input', () => {
+            control.probability = input.valueAsNumber / 100;
+            calculate();
+        });
+        return control;
     });
 
     function calculate() {
-        let chance = 0;
-        controls.forEach(({ input, value }, index) => {
-            value.textContent = input.value + '%';
-            input.setAttribute('aria-valuetext', input.value + '% home win chance');
-            chance += Number(input.value) * weights[index];
+        let logOdds = intercept, votes = 0, sum = 0;
+        controls.forEach(({ input, value, probability }, index) => {
+            value.textContent = (100 * probability).toFixed(2) + '%';
+            input.setAttribute('aria-valuetext', value.textContent + ' Boston win chance');
+            logOdds += (probability - .5) * weights[index];
+            if (probability >= .5) votes++;
+            sum += probability;
         });
-        const result = chance.toFixed(2) + '%';
-        byId('answer').value = result;
-        byId('away').textContent = 'Away ' + (100 - chance).toFixed(2) + '%';
-        byId('fill').style.width = result;
+        const chance = 100 / (1 + Math.exp(-logOdds));
+        byId('answer').value = chance.toFixed(2) + '%';
+        byId('away').textContent = 'Montréal ' + (100 - chance).toFixed(2) + '%';
+        byId('votes').textContent = votes + ' of 9 pick Boston';
+        byId('mean').textContent = 'Average ' + (100 * sum / controls.length).toFixed(2) + '%';
+        byId('fill').style.width = chance + '%';
     }
     byId('reset').addEventListener('click', () => {
-        controls.forEach(({ input }, index) => { input.value = initial[index]; });
+        controls.forEach((control, index) => {
+            control.probability = initial[index];
+            control.input.value = 100 * initial[index];
+        });
         calculate();
     });
     calculate();
@@ -124,6 +150,13 @@
     const limit = 8;
     for (const name of new Set(data.map(row => row[0]))) {
         family.add(new Option(name, name));
+    }
+
+    function wilson(count) {
+        const z = 1.959963984540054;
+        const center = (count + z * z / 2) / (games + z * z);
+        const radius = z * Math.sqrt(count * (1 - count / games) + z * z / 4) / (games + z * z);
+        return [center - radius, center + radius].map(p => (100 * p).toFixed(2) + '%').join(' to ');
     }
 
     function render(expanded = false) {
@@ -143,7 +176,7 @@
             const line = element('div', null, 'model-row');
             const rate = (count / games * 100).toFixed(2);
             line.append(element('span', group), element('strong', count + ' right · ' + rate + '%'));
-            item.append(line, element('h3', title), element('p', info));
+            item.append(line, element('h3', title), element('p', info), element('small', '95% interval ' + wilson(count)));
             results.append(item);
         }
         more.hidden = matched.length <= limit;

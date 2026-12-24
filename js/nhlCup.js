@@ -50,9 +50,15 @@ function mount(input) {
         t.abbrev, fields.map(key => Math.round(paths * t[key]))
     ])))
     const records = scenarios.map(rows => Object.fromEntries(rows.map(r => [r.abbrev, r])))
-    const captions = ['Rolling blend', 'Team Elo', 'Fixed blend']
+    const stack = !archived && input.modelName
+    const captions = stack ? ['Rolling stack', 'Team Elo', 'Fixed stack'] : ['Rolling blend', 'Team Elo', 'Fixed blend']
+    byId('forecast-model').textContent = (stack || 'Lineup & Shot Quality Blend') + '.'
+    for (const selector of ['.modes button', '#standing-mode option', '.method-grid h3']) {
+        document.querySelectorAll(selector).forEach((item, i) => { item.textContent = captions[i] })
+    }
     const notes = [
-        'Ratings start from blended forecasts and update through the regular season.',
+        stack ? 'The NHL Nine-Model Logistic Stack sets initial team strength. Ratings update as simulated games finish.' :
+            'Ratings start from the earlier lineup and shot blend and update through the regular season.',
         'Ratings start from past wins and losses and update through the regular season.',
         'Each matchup keeps its original probability throughout the simulation.'
     ]
@@ -102,8 +108,8 @@ function mount(input) {
             byId('other-date').href = 'nhl_cup.html'
             byId('other-date').textContent = 'Latest projection'
         }
-        byId('download-standings').href = 'data/nhl-standings' + suffix + '.csv?v=' + encodeURIComponent(forecastDate)
-        byId('download-standings').textContent = 'Download ' + date(forecastDate, false) + ' rolling blend CSV'
+        byId('download-standings').href = 'data/nhl-standings' + suffix + '.csv?v=' + encodeURIComponent(input.activeModel || forecastDate)
+        byId('download-standings').textContent = 'Download ' + date(forecastDate, false) + ' ' + captions[0].toLowerCase() + ' CSV'
         byId('source-nhl').href = 'https://www.nhl.com/standings/' + through
     }
 

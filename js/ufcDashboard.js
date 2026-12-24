@@ -1,4 +1,11 @@
-const UFC_DATA_URL = 'data/ufc-dashboard.json';
+// This page compares the original UFC picks with the December 18 study.
+// Weekly multi-promotion jobs replace ufc-dashboard.json and ufc-model.json.
+// The dated, self-contained file must stay independent of both mutable feeds.
+const UFC_CARD_RELEASE = {
+    url: 'data/ufc-dashboard-20261214.json',
+    integrity: 'sha256-yuKS1t/KyC/PW843atbeqrK7zSr21NI74TeCVG/gzLc='
+};
+const UFC_DATA_URL = UFC_CARD_RELEASE.url;
 const UFC_MODEL_URL = 'data/ufc-model.json';
 
 const dashboardState = {
@@ -1833,7 +1840,9 @@ function bindDashboardEvents() {
 
 async function initializeDashboard() {
     try {
-        const dataResponse = await fetch(UFC_DATA_URL, { cache: 'no-cache' });
+        const dataResponse = await fetch(UFC_DATA_URL, {
+            cache: 'no-cache', integrity: UFC_CARD_RELEASE.integrity
+        });
         if (!dataResponse.ok) throw Error('UFC results unavailable.');
         const data = await dataResponse.json();
         dashboardState.cardsOnly = isCardRelease(data);

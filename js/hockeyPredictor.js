@@ -28,7 +28,7 @@ function hpLeague() {
 }
 
 function hpMetric(league = hpLeague(), model = hpState.model) {
-    return league.metrics[model];
+    return league.activeModel ? league.evaluation.holdout : league.metrics[model];
 }
 
 function hpPublishedSimulation(league = hpLeague(), model = hpState.model) {
@@ -120,9 +120,9 @@ function hpRenderDashboard() {
         ? 'Interval unavailable for this sample'
         : `95% interval ${hpPercent(metric.accuracy_ci_low, 2)}–${hpPercent(metric.accuracy_ci_high, 2)}`;
     hp('hp-eval-period').textContent = league.evaluation?.primaryLabel || `Historical aggregate through ${hpDate(league.sourceLastGame)}`;
-    hp('hp-roster-coverage').textContent = current ? '4 models' : hpPercent(coverage.player_boxscore_share);
+    hp('hp-roster-coverage').textContent = current ? '9 models' : hpPercent(coverage.player_boxscore_share);
     hp('hp-coverage-label').textContent = current ? 'Current model inputs' : 'Archived roster coverage';
-    hp('hp-coverage-note').textContent = current ? 'Lineups and shot patterns' : 'Historical games with player box scores';
+    hp('hp-coverage-note').textContent = current ? 'Team Elo, players and shot quality' : 'Historical games with player box scores';
     hp('hp-regular-label').textContent = current ? 'Presidents’ Trophy favorite' : 'Regular-season favorite';
     hp('hp-playoff-label').textContent = current ? 'Stanley Cup favorite' : 'Championship favorite';
     hp('hp-regular-winner').textContent = simulation.regularSeasonWinner;
@@ -238,7 +238,7 @@ function hpRenderMatchup() {
     const context = scheduled ? `${hpDate(game.date)} fixture` : active ? 'Equal-rest rating estimate' : hpModelName(hpState.model);
     hp('hp-matchup-detail').textContent = `${venueText} · ${context} · results through ${hpDate(league.sourceLastGame)}`;
     hp('hp-cross-league-note').textContent = active
-        ? (scheduled ? 'This starts from the dated game forecast, including scheduled rest.' : 'This starts from the blend translated to team ratings with equal rest.') +
+        ? (scheduled ? 'This starts from the dated game forecast, including scheduled rest.' : 'This starts from team ratings fitted to the stack’s equal-rest probabilities.') +
           ' Changes use separate individual Elo estimates. They do not refit the game models.'
         : 'Archived research with historical lineups and ratings.';
     hp('hp-matchup-cards').innerHTML = hpTeamCard(a, changeA, p) + hpTeamCard(b, changeB, 1 - p);
@@ -337,27 +337,27 @@ function hpRenderModel() {
     hp('hp-league-loss').textContent = `${hpFormat(comparison.games)} games · ${comparison.log_loss.toFixed(4)} log loss · ${comparison.brier.toFixed(4)} Brier`;
     hp('hp-recommended-model').textContent = current ? hpPercent(league.evaluation.currentSeason.accuracy, 2) : hpRecommendationName(league.metrics.recommended);
     hp('hp-recommendation-detail').textContent = current
-        ? `${hpFormat(league.evaluation.currentSeason.games)} games · ${league.evaluation.currentSeason.log_loss.toFixed(4)} log loss`
+        ? `${hpFormat(league.evaluation.currentSeason.games)} games · 95% interval ${hpPercent(league.evaluation.currentSeason.accuracy_ci_low,2)} to ${hpPercent(league.evaluation.currentSeason.accuracy_ci_high,2)}`
         : `${Math.abs(league.metrics.accuracy_delta_combined * 100).toFixed(2)} percentage-point historical accuracy gap`;
     hp('hp-method-explainer').innerHTML = current
-        ? `<article><span>Daily forecast</span><strong>Four weighted probabilities</strong><p>Previous lineup 56.93%, projected roster 26.12%, shot locations 8.52% and repeat chances 8.44%. The inputs overlap. <a href="nhl_models.html">Try the calculation</a>.</p></article>
-        <article><span>Season forecast</span><strong>Where Elo comes in</strong><p>The original Elo prediction got almost zero direct weight. We convert 992 rested matchups to ratings and update them after each simulated date. The ratings stay fixed in the playoffs.</p></article>
-        <article><span>Championship test</span><strong>One of five champions</strong><p>Near 40% of each season from 2021–22 through 2025–26, the blend picked one champion and rolling Elo picked two. Both ranked three winners in their top three.</p></article>`
+        ? `<article><span>Game picks</span><strong>Nine forecasts, one probability</strong><p>Team Elo, player ratings, shot quality and tree models each inform a home win chance. A logistic regression combines the nine estimates, taking their overlap into account. <a href="nhl_models.html">Try the calculation</a>.</p></article>
+        <article><span>Season forecast</span><strong>From matchups to standings</strong><p>We fit ratings to 992 equal-rest matchups. Results update team strength after each simulated date. Ratings stay fixed in the playoffs. Scheduled game picks use the full stack with rest.</p></article>
+        <article><span>Model comparison</span><strong>One extra correct pick</strong><p>Through Dec 22, 2026 the stack got 1,084 of 1,912 right (56.69%) in a historical replay. The original logistic regression got 1,083. The difference is too small to establish an advantage.</p></article>`
         : '<article><span>Combined Elo</span><strong>Archived transfer experiment</strong><p>Historical shared ratings. Cross-league prediction quality has not been validated.</p></article><article><span>League-only Elo</span><strong>Archived baseline</strong><p>Ratings remain isolated by competition. The displayed aggregate is not an untouched future test.</p></article><article><span>Status</span><strong>Research archive</strong><p>Source dates are preserved. These results are not current season forecasts.</p></article>';
     hp('hp-evaluation-details').hidden = !current;
     if (current) {
         const e = league.evaluation;
         const study = league.archivedPlayerModel?.separatePlayerStudy;
-        const archive = study ? `<h3>Earlier player-model experiment</h3><p>The separate ${hpEscape(study.dataEnd)} player study reported ${hpPercent(study.reportedHoldout.accuracy)} accuracy, ${study.reportedHoldout.log_loss.toFixed(4)} log loss and ${study.reportedHoldout.brier.toFixed(4)} Brier on ${hpFormat(study.reportedHoldout.games)} games. Its validation log loss was ${study.validation.average_log_loss.toFixed(4)}. ${hpFormat(study.holdoutCandidateCount)} finalists were evaluated on the stated holdout. The original code used those test results to select a finalist. It also used game-day participants and goalie minutes that were only known after play. Treat the ${study.completedTrials}-trial search as historical research. The current blend estimates availability from earlier games.</p>` : '';
+        const archive = study ? `<h3>Earlier player-model experiment</h3><p>The separate ${hpEscape(study.dataEnd)} player study reported ${hpPercent(study.reportedHoldout.accuracy)} accuracy, ${study.reportedHoldout.log_loss.toFixed(4)} log loss and ${study.reportedHoldout.brier.toFixed(4)} Brier on ${hpFormat(study.reportedHoldout.games)} games. Its validation log loss was ${study.validation.average_log_loss.toFixed(4)}. ${hpFormat(study.holdoutCandidateCount)} finalists were evaluated on the stated holdout. The original code used those test results to select a finalist. It also used game-day participants and goalie minutes that were only known after play. Treat the ${study.completedTrials}-trial search as historical research. The stack estimates availability from earlier games.</p>` : '';
         hp('hp-evaluation-details').innerHTML = `<header><div><p class="hp-kicker">Evaluation scope</p><h3>Probability Quality and Season Checks</h3></div></header><p><strong>${hpEscape(e.performanceNote)}</strong></p><p>${hpEscape(e.protocol)} These historical replays use revised archives. Their accuracy can differ from forecasts recorded before play.</p><p>Log loss and Brier are better when lower. A constant 50% probability scores ${e.coinFlip.log_loss.toFixed(4)} log loss and 0.2500 Brier. The original Elo comparison uses a 32-point home advantage and a step size of 18.</p>
-        <p>For 2025–26 the blend’s 95% Wilson interval was 51.72% to 57.10%. The gain over Elo was 16 picks. Resampling whole weeks gave a paired 95% range of −1.69 to +4.32 percentage points. The evidence leaves room for no advantage.</p>
-        <p>Two exploratory models got 732 correct, with a nominal lower bound of 53.09%. Searching many models makes the strongest result harder to repeat. The blend’s five-season total of 3,941 out of 6,560 is a separate measure.</p><div class="hp-table-wrap"><table><thead><tr><th>Season</th><th>Games</th><th>Accuracy</th><th>95% interval</th><th>Log loss</th><th>Brier</th></tr></thead><tbody>${e.seasonMetrics.map((m) => `<tr><td>${Math.floor(m.season / 10000)}–${String(m.season % 100).padStart(2, '0')}</td><td>${hpFormat(m.games)}</td><td>${hpPercent(m.accuracy, 2)}</td><td>${hpPercent(m.accuracy_ci_low, 2)} to ${hpPercent(m.accuracy_ci_high, 2)}</td><td>${m.log_loss.toFixed(4)}</td><td>${m.brier.toFixed(4)}</td></tr>`).join('')}</tbody></table></div><h3>2025–26 calibration</h3><p>Predicted home-win probability versus observed home wins. Sparse bins are uncertain; these are bin-level Wilson intervals, not confidence intervals for an individual game.</p><div class="hp-table-wrap"><table><thead><tr><th>Home-probability bin</th><th>Games</th><th>Mean forecast</th><th>Observed home wins</th><th>95% interval</th></tr></thead><tbody>${e.calibration.map((b) => `<tr><td>${hpEscape(b.bucket)}</td><td>${hpFormat(b.games)}</td><td>${hpPercent(b.averageProbability)}</td><td>${hpPercent(b.hitRate)}</td><td>${hpPercent(b.ciLow)} to ${hpPercent(b.ciHigh)}</td></tr>`).join('')}</tbody></table></div>${archive}<h3>Known limits</h3><ul>${league.limitations.map((note) => `<li>${hpEscape(note)}</li>`).join('')}</ul>`;
+        <p>In 2025-26 the stack gained 22 correct picks over team Elo. The 95% Wilson interval for its accuracy was 52.18% to 57.55%. The first 600 games of 2026-27 reached 60.67% (56.70% to 64.50%). These are separate samples.</p>
+        <p>For the 2025-26 replay, teams given a 55% to 65% chance won 329 of 640 games. Even sportsbook closing favorites won just 55.44% of games with a favorite. <a href="nhl_models.html">Compare approaches and see why accuracy fell</a>.</p><div class="hp-table-wrap"><table><thead><tr><th>Season</th><th>Games</th><th>Accuracy</th><th>95% interval</th><th>Log loss</th><th>Brier</th></tr></thead><tbody>${e.seasonMetrics.map((m) => `<tr><td>${Math.floor(m.season / 10000)}–${String(m.season % 100).padStart(2, '0')}</td><td>${hpFormat(m.games)}</td><td>${hpPercent(m.accuracy, 2)}</td><td>${hpPercent(m.accuracy_ci_low, 2)} to ${hpPercent(m.accuracy_ci_high, 2)}</td><td>${m.log_loss.toFixed(4)}</td><td>${m.brier.toFixed(4)}</td></tr>`).join('')}</tbody></table></div><h3>2025–26 calibration</h3><p>Predicted home-win probability versus observed home wins. Wilson intervals describe groups of past games. Smaller groups have wider uncertainty.</p><div class="hp-table-wrap"><table><thead><tr><th>Home-probability bin</th><th>Games</th><th>Mean forecast</th><th>Observed home wins</th><th>95% interval</th></tr></thead><tbody>${e.calibration.map((b) => `<tr><td>${hpEscape(b.bucket)}</td><td>${hpFormat(b.games)}</td><td>${hpPercent(b.averageProbability)}</td><td>${hpPercent(b.hitRate)}</td><td>${hpPercent(b.ciLow)} to ${hpPercent(b.ciHigh)}</td></tr>`).join('')}</tbody></table></div>${archive}<h3>Known limits</h3><ul>${league.limitations.map((note) => `<li>${hpEscape(note)}</li>`).join('')}</ul>`;
     }
     hp('hp-model-table').innerHTML = hpState.data.leagueOrder.map((key) => {
         const item = hpState.data.leagues[key];
         const active = Boolean(item.activeModel);
         const stats = item.resultsUpdate || item.metrics;
-        const status = active ? 'NHL blend' : item.resultsUpdate ? 'Updated replay' : 'Research archive';
+        const status = active ? hpEscape(item.modelName) : item.resultsUpdate ? 'Updated replay' : 'Research archive';
         const scope = active ? '2025–26 replay' : key === 'CHL' ? 'Includes Swedish fixtures' : 'Historical results';
         const lastGame = active ? item.evaluation.holdout.last_date : stats.through || item.sourceLastGame;
         return `<tr class="hp-model-row ${key === hpState.league ? 'is-active' : ''}" data-league-key="${hpEscape(key)}"><td class="hp-team-cell">${hpEscape(item.name)}</td><td>${hpFormat(stats.combined.games)}</td><td>${hpPercent(stats.combined.accuracy, 2)}</td><td>${hpPercent(active ? item.evaluation.eloBenchmark.accuracy : stats.league.accuracy, 2)}</td><td>${status}</td><td>${scope}</td><td>${hpDate(lastGame)}</td></tr>`;
@@ -377,7 +377,7 @@ function hpRenderLeague() {
         ? `Results through ${hpDate(league.sourceLastGame)}. ${!league.upcoming.length ? 'All regular-season games are final.' : edition.stale ? 'This older snapshot excludes later results and lineup changes.' : 'The model updates each morning once game reports are available.'} Lineup edits are hypothetical.`
         : `Ratings and season scenarios through ${hpDate(league.sourceLastGame)}.${league.resultsUpdate ? ' Updated results appear separately on the dashboard and in Model Quality.' : ''}`;
     hp('hp-model-badge').textContent = hpModelName(hpState.model);
-    hp('hp-model-help').textContent = current ? 'Four game forecasts set team strength. Elo updates it during simulated seasons.' : 'Historical research. Cross-league probabilities are disabled.';
+    hp('hp-model-help').textContent = current ? 'Logistic regression combines nine win probabilities. Team ratings update during simulated seasons.' : 'Historical research. Cross-league probabilities are disabled.';
     hpRenderDashboard();
     hpChooseTeams();
     hpRenderMatchup();

@@ -56,7 +56,14 @@ async function exercise(page, url) {
     const league = payload.leagues.NHL;
     assert.equal(league.forecastDate,day);
     assert.equal(league.activeModel,expected.activeModel);
-    assert.match(league.activeModel,/^nhl-blend-\d{8}$/);
+    const stacked = day >= '2026-12-23';
+    assert.equal(league.activeModel,(stacked ? 'nhl-logistic-stack-9-v1-' : 'nhl-blend-')+day.replaceAll('-',''));
+    if (stacked) {
+        assert.equal(league.modelName, 'NHL Nine-Model Logistic Stack');
+        assert.equal(league.evaluation.holdout.correct,720);
+        assert.equal(Object.keys(league.stackCoefficients).length,10);
+        if (day === '2026-12-23') assert.equal(league.evaluation.currentSeason.correct,364);
+    }
     if(day==='2026-12-17') assert.equal(league.activeModel,'nhl-blend-20261217');
     assert.equal(league.sourceLastGame,expected.sourceLastGame);
     assert.equal(league.sourceLastGame,new Date(Date.parse(day+'T00:00:00Z')-86400000).toISOString().slice(0,10));
@@ -354,7 +361,11 @@ async function exercise(page, url) {
     console.log('Passed start-time cutoff, full forecast and direct matchup links.');
     assert.deepEqual(errors,[]);
     assert.equal(snapshot.games,'1,312');
-    assert.equal(snapshot.accuracy,'54.42%');
+    assert.equal(snapshot.accuracy,stacked ? '54.88%' : '54.42%');
+    if(stacked) {
+        assert.equal(await el('#hp-model-badge').textContent(),league.modelName);
+        assert.match(await el('#hp-roster-coverage').textContent(),/9 models/);
+    }
 }
 
 async function main(){
