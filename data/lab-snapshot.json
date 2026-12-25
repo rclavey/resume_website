@@ -19,43 +19,43 @@
     "stats": "2026-12-12"
   },
   "nhl": {
-    "through": "2026-12-23",
-    "built": "2026-12-24T14:42:43.887981+00:00",
+    "through": "2026-12-24",
+    "built": "2026-12-25T13:47:06.819073+00:00",
     "leaders": [
       [
         "Carolina Hurricanes",
-        0.25122666666666665
+        0.25020133333333333
       ],
       [
         "Colorado Avalanche",
-        0.127316
+        0.12796
       ],
       [
         "Minnesota Wild",
-        0.10720266666666667
+        0.10724933333333334
       ]
     ],
     "runs": 750000,
-    "forecastDate": "2026-12-24",
+    "forecastDate": "2026-12-25",
     "presidents": [
       [
         "Carolina Hurricanes",
-        0.572568,
-        125.98175733333333
+        0.57164,
+        125.97308
       ],
       [
         "Minnesota Wild",
-        0.10595733333333333,
-        115.27766666666666
+        0.106248,
+        115.273096
       ],
       [
         "Colorado Avalanche",
-        0.10575866666666667,
-        115.32311866666667
+        0.105852,
+        115.31236266666667
       ]
     ],
     "forecastStatus": "projection",
     "modelName": "NHL Nine-Model Logistic Stack",
-    "activeModel": "nhl-logistic-stack-9-v1-20261224"
+    "activeModel": "nhl-logistic-stack-9-v1-20261225"
   }
 }
