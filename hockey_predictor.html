@@ -25,13 +25,13 @@
             <dl class="hp-meta">
                 <div><dt>Results through</dt><dd id="hp-generated">Loading</dd></div>
                 <div><dt>Projection season</dt><dd id="hp-season">2026–27</dd></div>
-                <div><dt>Historical games</dt><dd id="hp-history-games">—</dd></div>
+                <div><dt>Historical games</dt><dd id="hp-history-games">…</dd></div>
             </dl>
         </section>
 
         <aside class="hp-notice" role="note">
             <strong id="hp-status-title">Forecast snapshot.</strong>
-            <span id="hp-freshness-note">The NHL Nine-Model Logistic Stack combines nine win projections. Lineup edits are hypothetical.</span>
+            <span id="hp-freshness-note">NHL Player and Team Glicko projects each lineup from earlier games. Lineup edits are hypothetical.</span>
         </aside>
 
         <nav class="hp-forecast-links" aria-label="NHL forecast resources">
@@ -76,26 +76,26 @@
             </header>
             <aside class="hp-methodology" id="hp-archive-update" hidden></aside>
             <div class="hp-metrics">
-                <article><span>Rated teams</span><strong id="hp-team-count">—</strong><small id="hp-team-count-note">Current field</small></article>
-                <article><span id="hp-eval-games-label">Evaluation games</span><strong id="hp-backtest-games">—</strong><small id="hp-eval-period">Sequential pre-game tests</small></article>
-                <article><span>Evaluation accuracy</span><strong id="hp-accuracy">—</strong><small id="hp-accuracy-ci">95% interval</small></article>
-                <article><span id="hp-coverage-label">Data coverage</span><strong id="hp-roster-coverage">—</strong><small id="hp-coverage-note">Model scope</small></article>
+                <article><span>Rated teams</span><strong id="hp-team-count">…</strong><small id="hp-team-count-note">Current field</small></article>
+                <article><span id="hp-eval-games-label">Evaluation games</span><strong id="hp-backtest-games">…</strong><small id="hp-eval-period">Sequential pre-game tests</small></article>
+                <article><span>Evaluation accuracy</span><strong id="hp-accuracy">…</strong><small id="hp-accuracy-ci">95% interval</small></article>
+                <article><span id="hp-coverage-label">Data coverage</span><strong id="hp-roster-coverage">…</strong><small id="hp-coverage-note">Model scope</small></article>
             </div>
             <section class="hp-winner-grid" aria-label="Projected champions">
                 <article class="hp-winner hp-winner-primary">
                     <p id="hp-regular-label">Regular-season favorite</p>
-                    <strong id="hp-regular-winner">—</strong>
-                    <span id="hp-regular-winner-odds">—</span>
+                    <strong id="hp-regular-winner">…</strong>
+                    <span id="hp-regular-winner-odds">…</span>
                 </article>
                 <article class="hp-winner">
                     <p id="hp-playoff-label">Championship favorite</p>
-                    <strong id="hp-playoff-winner">—</strong>
-                    <span id="hp-playoff-winner-odds">—</span>
+                    <strong id="hp-playoff-winner">…</strong>
+                    <span id="hp-playoff-winner-odds">…</span>
                 </article>
                 <article class="hp-method-card">
                     <p>Simulation basis</p>
-                    <strong id="hp-schedule-basis">—</strong>
-                    <span id="hp-simulation-basis">—</span>
+                    <strong id="hp-schedule-basis">…</strong>
+                    <span id="hp-simulation-basis">…</span>
                 </article>
             </section>
             <article class="hp-card hp-picks-preview" id="hp-picks-preview">
@@ -107,7 +107,7 @@
             </article>
             <div class="hp-grid hp-overview-grid">
                 <article class="hp-card hp-span-7">
-                    <header><div><p class="hp-kicker">Power index</p><h3>Team Strength on the Elo Scale</h3></div><span id="hp-rating-range">—</span></header>
+                    <header><div><p class="hp-kicker">Power index</p><h3>Team Strength on the Elo Scale</h3></div><span id="hp-rating-range">…</span></header>
                     <div id="hp-rating-bars" class="hp-bars" aria-label="Team Elo rating chart"></div>
                 </article>
                 <article class="hp-card hp-span-5">
@@ -227,7 +227,7 @@
                     <section id="hp-board" tabindex="-1" class="ll-editor" aria-label="Edit NHL lineups">
                         <div class="ll-heading">
                             <div><h3>Projected lineups</h3>
-                            <p>Pick a player on the ice or search all 32 teams to edit a lineup.</p></div>
+                            <p>Select a projected player or search all 32 teams. Changes stay in this tab.</p></div>
                             <button id="ll-undo" type="button" disabled>Undo last move</button>
                         </div>
                         <div class="ll-finder" id="ll-finder" hidden>
@@ -289,7 +289,7 @@
                             </div>
                             <div id="ll-custom" hidden>
                                 <label>Replacement name<input type="text" maxlength="55" id="ll-name" placeholder="Player name"></label>
-                                <label>Assumed Elo<input type="number" id="ll-rating" min="0" max="3500" step="0.1" value="1000"></label>
+                                <label>Centered Glicko<input type="number" id="ll-rating" min="-500" max="500" step="0.1" value="0"></label>
                                 <button type="button" id="ll-add">Use custom player</button>
                             </div>
                             <p role="alert" id="ll-error"></p>
@@ -297,7 +297,7 @@
                     </section>
                     <details id="hp-injury-method"><summary>How the player estimates work</summary>
                         <p id="hp-impact-method"></p>
-                        <p>Extra Elo adds a manual adjustment to your lineup moves. Total changes are limited to ±200 Elo per team. The projections are hypothetical. Call-ups require a separate availability check.</p>
+                        <p>Extra Elo adjusts the final log odds manually. The season simulator uses each club’s average change against all opponents on home and away ice, capped at ±200 Elo including manual edits. This approximates the effect over a season. Verify actual player availability separately.</p>
                     </details>
                 </div>
             </div>
@@ -308,7 +308,7 @@
             <section class="hp-matchup-result" aria-live="polite">
                 <div class="hp-matchup-names"><strong id="hp-name-a">Team A</strong><span>vs.</span><strong id="hp-name-b">Team B</strong></div>
                 <div class="hp-probability-track"><div id="hp-prob-a"><span>50%</span></div><div id="hp-prob-b"><span>50%</span></div></div>
-                <div class="hp-matchup-summary"><strong id="hp-matchup-pick">—</strong><span id="hp-matchup-probability">—</span></div>
+                <div class="hp-matchup-summary"><strong id="hp-matchup-pick">…</strong><span id="hp-matchup-probability">…</span></div>
                 <p id="hp-comparison" hidden></p>
                 <p id="hp-matchup-detail">Select two teams to calculate the matchup.</p>
             </section>
@@ -352,9 +352,9 @@
             <section class="hp-card" id="hp-changes" hidden></section>
             <p id="hp-simulation-status" class="hp-status" role="status" aria-live="polite">Loading published simulation…</p>
             <div class="hp-sim-winners">
-                <article><span id="hp-sim-regular-label">Projected regular-season winner</span><strong id="hp-sim-regular">—</strong><small id="hp-sim-regular-prob">—</small></article>
-                <article><span id="hp-sim-playoff-label">Projected playoff champion</span><strong id="hp-sim-playoff">—</strong><small id="hp-sim-playoff-prob">—</small></article>
-                <article><span>Format</span><strong id="hp-sim-format">—</strong><small id="hp-sim-schedule">—</small></article>
+                <article><span id="hp-sim-regular-label">Projected regular-season winner</span><strong id="hp-sim-regular">…</strong><small id="hp-sim-regular-prob">…</small></article>
+                <article><span id="hp-sim-playoff-label">Projected playoff champion</span><strong id="hp-sim-playoff">…</strong><small id="hp-sim-playoff-prob">…</small></article>
+                <article><span>Format</span><strong id="hp-sim-format">…</strong><small id="hp-sim-schedule">…</small></article>
             </div>
             <div class="hp-grid">
                 <article class="hp-card hp-span-7"><header><div><p class="hp-kicker">Expected table</p><h3>Average Final Points</h3></div></header><div id="hp-points-bars" class="hp-bars hp-tall-bars"></div></article>
@@ -379,7 +379,7 @@
             </form>
             <div class="hp-grid">
                 <article class="hp-card hp-span-5"><header><div><p class="hp-kicker">Current field</p><h3>Team Ratings</h3></div></header><div id="hp-roster-team-bars" class="hp-bars hp-tall-bars"></div></article>
-                <article class="hp-card hp-span-7"><header><div><p class="hp-kicker">Roster explorer</p><h3 id="hp-player-table-title">Rated Players</h3></div><span id="hp-player-count">—</span></header><div class="hp-table-wrap hp-roster-table"><table><thead><tr><th>Player</th><th>Team</th><th>Position</th><th>Elo</th><th>Last game</th></tr></thead><tbody id="hp-player-table"></tbody></table></div></article>
+                <article class="hp-card hp-span-7"><header><div><p class="hp-kicker">Roster explorer</p><h3 id="hp-player-table-title">Rated Players</h3></div><span id="hp-player-count">…</span></header><div class="hp-table-wrap hp-roster-table"><table><thead><tr><th>Player</th><th>Team</th><th>Position</th><th>Elo</th><th>Last game</th></tr></thead><tbody id="hp-player-table"></tbody></table></div></article>
             </div>
         </section>
 
@@ -395,15 +395,15 @@
                 <article><span>Selection rule</span><strong id="hp-selection-rule">Lower log loss</strong><p>Probability quality drives the recommendation; favorite-pick accuracy breaks near ties.</p></article>
             </section>
             <div class="hp-model-comparison">
-                <article><span id="hp-combined-label">Combined accuracy</span><strong id="hp-combined-accuracy">—</strong><small id="hp-combined-loss">—</small></article>
-                <article><span id="hp-league-label">League-only accuracy</span><strong id="hp-league-accuracy">—</strong><small id="hp-league-loss">—</small></article>
-                <article><span id="hp-recommendation-label">Recommended for this league</span><strong id="hp-recommended-model">—</strong><small id="hp-recommendation-detail">—</small></article>
+                <article><span id="hp-combined-label">Combined accuracy</span><strong id="hp-combined-accuracy">…</strong><small id="hp-combined-loss">…</small></article>
+                <article><span id="hp-league-label">League-only accuracy</span><strong id="hp-league-accuracy">…</strong><small id="hp-league-loss">…</small></article>
+                <article><span id="hp-recommendation-label">Recommended for this league</span><strong id="hp-recommended-model">…</strong><small id="hp-recommendation-detail">…</small></article>
             </div>
             <article class="hp-card hp-table-card" id="hp-cup-check" hidden></article>
             <article class="hp-card hp-table-card" id="hp-evaluation-details"></article>
             <article class="hp-card hp-table-card">
                 <header><div><p class="hp-kicker">All organizations</p><h3>League Model Comparison</h3></div><span>Click a row to open</span></header>
-                <p>The NHL row compares the nine-model stack with original Elo in 2025–26. Other leagues compare combined and league-only ratings in historical replays. These may use actual game-day players and minutes. The periods differ.</p>
+                <p>The NHL row compares Player and Team Glicko with original Elo in 2025–26. Other leagues compare combined and league-only ratings in historical replays. These may use actual game-day players and minutes. The periods differ.</p>
                 <div class="hp-table-wrap"><table><thead><tr><th>League</th><th>Evaluation games</th><th>Primary accuracy</th><th>Comparison accuracy</th><th>Status</th><th>Data scope</th><th>Latest game</th></tr></thead><tbody id="hp-model-table"></tbody></table></div>
             </article>
             <section class="hp-sources"><h3>Data notes &amp; sources</h3><div id="hp-source-links"></div><p>The NHL forecast uses earlier games and shot reports. Other leagues retain their dated lineup and simulation archives. The December update covers Liiga, SHL, PWHL and Swedish clubs in the CHL. Tied scores are excluded from two-way accuracy. Official PWHL statistics provided via LeagueStat, powered by HockeyTech.</p></section>
@@ -412,12 +412,13 @@
     <footer><p>&copy; 2026 Richard Lavey. All rights reserved.</p></footer>
     <script src="js/includeHeader.js?v=20261214e"></script>
     <script src="js/nhlEdition.js?v=20261220"></script>
-    <script src="js/hockeyPredictor.js?v=20261223s"></script>
+    <script src="js/hockeyPredictor.js?v=20261225g"></script>
     <script src="js/hockeyArchives.js?v=20261214j"></script>
-    <script src="js/hockeyLineupModel.js?v=20261214k"></script>
-    <script src="js/hockeyLineup.js?v=20261218g"></script>
-    <script src="js/hockeyPicks.js?v=20261220"></script>
-    <script src="js/hockeyLab.js?v=20261223s"></script>
+    <script src="js/hockeyGlicko.js?v=20261225g"></script>
+    <script src="js/hockeyLineupModel.js?v=20261225g"></script>
+    <script src="js/hockeyLineup.js?v=20261225g"></script>
+    <script src="js/hockeyPicks.js?v=20261225g"></script>
+    <script src="js/hockeyLab.js?v=20261225g"></script>
 
 </body>
 </html>

@@ -56,17 +56,20 @@ async function exercise(page, url) {
     const league = payload.leagues.NHL;
     assert.equal(league.forecastDate,day);
     assert.equal(league.activeModel,expected.activeModel);
-    const stacked = day >= '2026-12-23';
-    assert.equal(league.activeModel,(stacked ? 'nhl-logistic-stack-9-v1-' : 'nhl-blend-')+day.replaceAll('-',''));
-    if (stacked) {
-        assert.equal(league.modelName, 'NHL Nine-Model Logistic Stack');
-        assert.equal(league.evaluation.holdout.correct,720);
-        assert.equal(Object.keys(league.stackCoefficients).length,10);
-        if (day === '2026-12-23') assert.equal(league.evaluation.currentSeason.correct,364);
+    assert.equal(league.activeModel, 'nhl-player-team-glicko-v1-'+day.replaceAll('-',''));
+    assert.equal(league.modelName, 'NHL Player and Team Glicko');
+    assert.equal(league.evaluation.holdout.correct,739);
+    assert.equal(Object.keys(league.glicko.pairs).length,992);
+    assert.equal(Object.keys(league.glicko.games).length,remaining);
+    if(league.glicko.through==='2026-12-22'){
+        assert.equal(league.evaluation.currentSeason.correct,367);
+        assert.equal(league.evaluation.historical.correct,1106);
+        assert.equal(league.simulations.combined.seed,20261223);
     }
-    if(day==='2026-12-17') assert.equal(league.activeModel,'nhl-blend-20261217');
     assert.equal(league.sourceLastGame,expected.sourceLastGame);
-    assert.equal(league.sourceLastGame,new Date(Date.parse(day+'T00:00:00Z')-86400000).toISOString().slice(0,10));
+    assert.ok(league.sourceLastGame<day);
+    assert.equal(league.glicko.standingsDate,league.sourceLastGame);
+    assert.ok(league.glicko.through<=league.sourceLastGame);
     assert.equal(league.simulations.combined.runs,750000);
     assert.equal(league.simulations.combined.completedGames,completed);
     assert.equal(league.simulations.combined.games,remaining);
@@ -106,8 +109,14 @@ async function exercise(page, url) {
     await mcdavid.waitFor();
     assert.equal(await el('#hp-team-a').inputValue(),'Edmonton Oilers');
     assert.equal(await el('#hp-team-b').inputValue(),'Boston Bruins');
-    assert.equal(await el('#ll-cards .ll-player').count(),40);
+    assert.equal(await el('#ll-cards .ll-player').count(),league.glicko.teams.EDM.roster.length+league.glicko.teams.BOS.roster.length);
     const before = await chance('a');
+    const firstGoalie=el('#ll-cards [data-club="BOS"][aria-label*="Goalie"]').first();
+    await firstGoalie.click();
+    await click('#ll-start');
+    assert.match(await text('#ll-cards'),/Selected starter/);
+    await click('#ll-undo');
+    approx(await chance('a'),before);
     await mcdavid.click();
     await click('#ll-dialog [data-mode="trade"]');
     assert.equal(await el('#ll-partner').inputValue(),'BOS');
@@ -172,7 +181,7 @@ async function exercise(page, url) {
     await choose('#hp-team-a','Boston Bruins');
     assert.ok(await el('#history').isVisible());
     await tab('rosters');
-    assert.equal(await text('#hp-player-count'),'640 players');
+    assert.equal(await text('#hp-player-count'),Object.values(league.glicko.teams).reduce((n,c)=>n+c.roster.length,0)+' players');
     await el('#hp-player-search').fill('McDavid');
     assert.equal(await text('#hp-player-count'),'1 player');
     assert.match(await text('#hp-player-table'),/Edmonton Oilers/);
@@ -361,11 +370,9 @@ async function exercise(page, url) {
     console.log('Passed start-time cutoff, full forecast and direct matchup links.');
     assert.deepEqual(errors,[]);
     assert.equal(snapshot.games,'1,312');
-    assert.equal(snapshot.accuracy,stacked ? '54.88%' : '54.42%');
-    if(stacked) {
-        assert.equal(await el('#hp-model-badge').textContent(),league.modelName);
-        assert.match(await el('#hp-roster-coverage').textContent(),/9 models/);
-    }
+    assert.equal(snapshot.accuracy,percent(739/1312));
+    assert.equal(await el('#hp-model-badge').textContent(),league.modelName);
+    assert.match(await el('#hp-roster-coverage').textContent(),/Glicko/);
 }
 
 async function main(){

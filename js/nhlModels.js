@@ -1,10 +1,13 @@
 (() => {
     'use strict';
 
-    // December 23, 2026. Each count covers the same 1,312 regular-season games.
+    // December 25, 2026. Each count covers the same 1,312 regular-season games.
     const games = 1312;
     const data = [
-        ["Combining forecasts", "NHL Nine-Model Logistic Stack", "Uses the nine home win chances in the calculator. A second logistic regression learns a coefficient for each forecast from earlier seasons and limits large coefficients.", 720],
+        ["Glicko ratings", "NHL Player and Team Glicko", "Current website model. Combines the player forecast with five lineup-adjusted ratings per team, rest and goalie indicators in a daily logistic regression.", 739],
+        ["Glicko ratings", "Player Glicko", "Assigns each player a rating and uncertainty. Individual statistics adjust the rating changes. Projected forwards, defensemen and goalies contribute separately.", 724],
+        ["Glicko ratings", "Player Glicko blend", "Combines the player Glicko forecast with an earlier lineup model.", 721],
+        ["Combining forecasts", "NHL Nine-Model Logistic Stack", "Earlier website model combining nine forecasts. A second logistic regression learns a coefficient for each forecast from earlier seasons and limits large coefficients.", 720],
         ["Combining forecasts", "Nine-model majority vote", "Five of nine picks decide the winner. A 51% pick gets the same vote as a 75% pick.", 723],
         ["Combining forecasts", "Nine-model average probability", "Averages the nine chances for the same team. A confident minority can outweigh a narrow majority.", 730],
         ["Combining forecasts", "Five-model logistic stack", "Tests whether removing overlapping blends helps. It keeps team Elo, player Elo, logistic regression, random forest and gradient boosting.", 719],
@@ -77,13 +80,6 @@
         ["Moving players", "Goals · both · six games", "Weights regulation margin most heavily. Separates the club, skaters and goalie, letting player estimates follow a move. Projects players from the previous six lineups.", 702],
         ["Moving players", "Goals · both · last game", "Weights regulation margin most heavily. Separates the club, skaters and goalie, letting player estimates follow a move. Carries the last observed lineup forward.", 714]
     ];
-    // The 2026-27 fit uses 6,560 earlier forecasts. The initial values are the
-    // Nov 12 replay for game 2026020299. Preserve full precision on reset.
-    const intercept = -0.0010219366056682733;
-    const weights = [-0.48038290341986273, 0.24732705404707303, 0.7460053269693347, 0.5984208518228596, 0.7403472879106743, 1.3519822839372786, -0.19665894459563477, 0.2679669390320312, 0.6222522006910088];
-    const initial = [0.544707467, 0.5377368207374404, 0.5317990302260241, 0.4863381640807452, 0.4963622108501364, 0.5027842949658307, 0.4907609113014106, 0.4897408814259861, 0.4947068784940988];
-    const labels = ['Team Elo', 'First blend', 'Lineup & Shot Quality Blend', 'Player Elo', 'Player blend',
-        'Logistic regression', 'Random forest', 'Gradient boosting', 'Boosted player blend'];
     const byId = id => document.getElementById(id);
     function element(tag, text, className) {
         const node = document.createElement(tag);
@@ -92,56 +88,59 @@
         return node;
     }
 
-    const controls = labels.map((name, index) => {
-        const row = element('div', null, 'model-slider');
-        const input = element('input');
-        input.type = 'range';
-        input.id = 'estimate-' + index;
-        input.min = 0;
-        input.max = 100;
-        input.step = 'any';
-        input.value = 100 * initial[index];
-        const label = element('label', name);
-        label.htmlFor = input.id;
-        const weight = element('span', (weights[index] > 0 ? '+' : '') + weights[index].toFixed(3).replace('-', '−'));
-        weight.prepend(element('span', 'Coefficient ', 'sr-only'));
-        label.append(weight);
-        const value = element('span');
-        value.setAttribute('aria-hidden', 'true');
-        row.append(label, input, value);
-        byId('models').append(row);
-        const control = { input, value, probability: initial[index] };
-        input.addEventListener('input', () => {
-            control.probability = input.valueAsNumber / 100;
-            calculate();
+    const series = {
+        "Combined": {
+            "n": 1912,
+            "interval": "55.62% to 60.04%",
+            "brier": "0.2404",
+            "counts": [
+                1106,
+                1084,
+                1084,
+                1083,
+                1060,
+                1051
+            ]
+        },
+        "2025-26": {
+            "n": 1312,
+            "interval": "53.63% to 58.99%",
+            "brier": "0.2442",
+            "counts": [
+                739,
+                721,
+                720,
+                727,
+                714,
+                698
+            ]
+        },
+        "2026-27": {
+            "n": 600,
+            "interval": "57.21% to 64.98%",
+            "brier": "0.2321",
+            "counts": [
+                367,
+                363,
+                364,
+                356,
+                346,
+                353
+            ]
+        }
+    };
+    const period = byId('period');
+    function scorePeriod() {
+        const {n,interval,brier,counts} = series[period.value];
+        document.querySelectorAll('#scoreboard dd').forEach((cell,i) => {
+            cell.querySelector('span').textContent = counts[i].toLocaleString('en-US');
+            cell.querySelector('strong').textContent = (100*counts[i]/n).toFixed(2)+'%';
         });
-        return control;
-    });
-
-    function calculate() {
-        let logOdds = intercept, votes = 0, sum = 0;
-        controls.forEach(({ input, value, probability }, index) => {
-            value.textContent = (100 * probability).toFixed(2) + '%';
-            input.setAttribute('aria-valuetext', value.textContent + ' Boston win chance');
-            logOdds += (probability - .5) * weights[index];
-            if (probability >= .5) votes++;
-            sum += probability;
-        });
-        const chance = 100 / (1 + Math.exp(-logOdds));
-        byId('answer').value = chance.toFixed(2) + '%';
-        byId('away').textContent = 'Montréal ' + (100 - chance).toFixed(2) + '%';
-        byId('votes').textContent = votes + ' of 9 pick Boston';
-        byId('mean').textContent = 'Average ' + (100 * sum / controls.length).toFixed(2) + '%';
-        byId('fill').style.width = chance + '%';
+        byId('stats').textContent = 'Player and Team Glicko · '+n.toLocaleString('en-US')+
+            ' games · 95% Wilson interval '+interval+' · Brier score '+brier;
     }
-    byId('reset').addEventListener('click', () => {
-        controls.forEach((control, index) => {
-            control.probability = initial[index];
-            control.input.value = 100 * initial[index];
-        });
-        calculate();
-    });
-    calculate();
+    period.addEventListener('change',scorePeriod);
+    scorePeriod();
 
     const search = byId('q');
     const family = byId('filter');

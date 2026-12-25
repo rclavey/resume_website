@@ -11,7 +11,9 @@ function hpCreateLineupModel(rosters, reserves = {}) {
     const weights = rosters?.meta?.weights || {
         forward: 0.44707138107282746, defense: 0.2755781715972364, goalie: 0.27735044732993613
     };
-    const neutral = 1000;
+    const glicko = !!rosters?.meta?.glicko;
+    const neutral = glicko ? 0 : 1000;
+    let revision = 0;
     const labels = {forward:'forward', defense:'defenseman', goalie:'goalie'};
     const teams = new Map();
     const edits = [];
@@ -33,8 +35,9 @@ function hpCreateLineupModel(rosters, reserves = {}) {
     });
     const replacement = slot => slot.originKind === 'replacement';
     const matches = (slot, p) => !replacement(slot) &&
-        (slot.key === nameKey(p.name) ||
-        (playerId(p) != null && playerId(slot.player) != null && String(playerId(slot.player)) === String(playerId(p))));
+        (playerId(p) != null && playerId(slot.player) != null
+            ? String(playerId(slot.player)) === String(playerId(p))
+            : slot.key === nameKey(p.name));
     const active = p => {
         for (const club of teams.values()) if (club.current.some(s => matches(s,p))) return true;
         return false;
@@ -84,10 +87,17 @@ function hpCreateLineupModel(rosters, reserves = {}) {
             ...slot.player, index:i, sourceTeam:slot.sourceTeam,
             original:{...team.original[i].player},
             kind:slot.sourceTeam === code ? slot.originKind : 'trade',
-            changed:changed(team,i,slot), starter:i === team.goalies[0],
+            changed:changed(team,i,slot), starter:glicko ? !!slot.forced : i === team.goalies[0],
             effectiveRating:slot.player.rating ?? neutral, impact:impact(team,i,slot),
             delta:delta(team,i,slot)
         }));
+    }
+    function changedTeams() {
+        const result={};
+        for(const [code,team] of teams) {
+            if(team.current.some((slot,i)=>changed(team,i,slot)))result[code]=cells(code);
+        }
+        return result;
     }
     function shifts() {
         const result = {};
@@ -117,16 +127,26 @@ function hpCreateLineupModel(rosters, reserves = {}) {
 
     // Each action is validated before any assignments, and stored as one undo step.
     function commit(...changes) {
+        revision++;
         edits.push(changes.map(([at]) => at));
         for (const [at,next] of changes) at.team.current[at.i] = next;
         message = '';
         return true;
     }
-    function remove(code,index) {
+    function remove(code,index,transferIndex) {
         const at=get(code,index);
         if (!at) return fail('Select a lineup slot.');
         if (replacement(at.slot)) return fail('This slot already has a replacement.');
         const position=at.slot.player.position;
+        if (glicko) {
+            if (!at.team.current.some(q=>q!==at.slot && !replacement(q) && q.player.position===position))
+                return fail('Keep at least one player in each position group.');
+            const to=get(code,transferIndex);
+            if (to && (to.i===at.i || replacement(to.slot) || to.slot.player.position!==position || !to.slot.player.id))
+                return fail('Select a different projected teammate at the same position.');
+            return commit([at,entry({name:to ? 'Share to '+to.slot.player.name : 'Scratched',
+                position,rating:null,transferTo:to?.slot.player.id},code,'replacement')]);
+        }
         return commit([at,entry({name:'Replacement '+labels[position],position,rating:neutral}, code,'replacement')]);
     }
     function replace(code,index,player) {
@@ -134,8 +154,8 @@ function hpCreateLineupModel(rosters, reserves = {}) {
         if (!at) return fail('Select a lineup slot.');
         if (!valid(player)) return fail('Enter a player name and a valid rating or leave the rating unknown.');
         if (player.position !== at.slot.player.position) return fail('Choose a player at the same position.');
-        if (player.kind === 'custom' && (!Number.isFinite(player.rating) || player.rating < 0 || player.rating > 3500)) {
-            return fail('Enter a custom rating from 0 to 3,500.');
+        if (player.kind === 'custom' && (!Number.isFinite(player.rating) || player.rating < (glicko?-500:0) || player.rating > (glicko?500:3500))) {
+            return fail(glicko?'Choose a centered Glicko rating between -500 and 500.':'Enter a custom rating from 0 to 3,500.');
         }
         if (active(player)) return fail('This player is already in a lineup. Use a trade to move them.');
         const original = at.team.original.find(slot => matches(slot,player));
@@ -159,6 +179,9 @@ function hpCreateLineupModel(rosters, reserves = {}) {
         if (replacement(a.slot) || replacement(b.slot)) return fail('Select two named players for a trade.');
         if (a.slot.player.position !== b.slot.player.position) return fail('Trade players at the same position.');
         if (matches(a.slot,b.slot.player)) return fail('Select two different players.');
+        if(glicko && a.slot.player.position==='goalie') {
+            return commit([a,{...b.slot,forced:a.slot.forced}],[b,{...a.slot,forced:b.slot.forced}]);
+        }
         return commit([a,b.slot],[b,a.slot]);
     }
     function swap(code,index,otherIndex) {
@@ -173,23 +196,37 @@ function hpCreateLineupModel(rosters, reserves = {}) {
         if (!choice || choice.slot.player.position !== 'goalie' || replacement(choice.slot)) {
             return fail('Choose a goalie in the lineup.');
         }
+        if (glicko) {
+            const changes=[];
+            for(const j of choice.team.goalies){
+                const at=get(code,j);
+                if(at.slot.forced || j===choice.i){
+                    const next=j===choice.i && !at.slot.forced;
+                    const original=at.team.original[j];
+                    changes.push([at,!next && at.slot.player===original.player ? original : {...at.slot,forced:next}]);
+                }
+            }
+            return commit(...changes);
+        }
         const first=get(code,choice.team.goalies[0]);
         if (choice.i===first.i) return fail('This goalie is already starting.');
         return commit([first,choice.slot],[choice,first.slot]);
     }
     function undo() {
         if (!edits.length) return fail('There are no changes to undo.');
+        revision++;
         for (const {team,i,slot} of edits.pop()) team.current[i]=slot;
         message='';
         return true;
     }
     function clear() {
         for (const team of teams.values()) team.current=team.original.slice();
+        revision++;
         edits.length=0;
         message='';
         return true;
     }
-    return {cells, remove, replace, trade, swap, startGoalie, suggestions, depth, undo, clear, shifts,
+    return {cells, changedTeams, revision:()=>revision, remove, replace, trade, swap, startGoalie, suggestions, depth, undo, clear, shifts,
         canUndo:()=>edits.length>0, lastError:()=>message};
 }
 
@@ -201,7 +238,7 @@ function hpLineupDirectory(model,teams) {
     const names = new Set(), ids = new Set();
     function add(row) {
         const key = hpLineupNameKey(row.name), id = hpLineupPlayerId(row);
-        if (names.has(key) || (id != null && ids.has(String(id)))) return;
+        if (id == null ? names.has(key) : ids.has(String(id))) return;
         names.add(key);
         if (id != null) ids.add(String(id));
         rows.push(row);

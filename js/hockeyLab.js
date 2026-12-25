@@ -62,7 +62,7 @@ function hpArrangeLab() {
     hp(season && active ? 'hp-season-controls' : 'hp-matchup-controls').append(hp('hp-scenario'));
     hp('hp-tools').hidden = hp('hp-injury-method').hidden = !active;
     hp('hp-run-control').hidden = !active;
-    hp('hp-horizon').textContent = season ? 'Lineup changes for all remaining games and playoffs' : 'Change either lineup for this game';
+    hp('hp-horizon').textContent = season ? 'Season estimate from edited Glicko matchups' : 'Change either lineup for this game';
     hp('hp-board').hidden = !active;
     hp('ll-running').hidden = season || !active || hp('hp-team-a').value === hp('hp-team-b').value;
     document.querySelectorAll('.hp-injury').forEach(el => { el.hidden = !active; });
@@ -72,12 +72,14 @@ async function hpLoadRosters() {
     if (!hpLeague().activeModel || hpState.rosters || hpState.loadingRosters) return;
     hpState.loadingRosters = true;
     try {
-        const [rosters, reserves] = await Promise.all([hpJSON('nhl-roster-history'),hpJSON('nhl-reserves').catch(()=>({teams:{}}))]);
+        const data = hpLeague().glicko;
+        const [history, names] = await Promise.all([hpJSON('nhl-roster-history').catch(()=>({teams:{}})),hpJSON('nhl-reserves').catch(()=>({teams:{}}))]);
+        const {rosters,reserves} = hpGlicko.editorData(data,history,names);
         const {meta} = rosters;
         hpState.board = hpCreateLineupModel(rosters, reserves);
         hpState.rosters = rosters;
         hpState.reserves = reserves;
-        hp('hp-impact-method').textContent = `Individual Elo through ${hpDate(meta.lastDate)}. Each substitution adds the incoming player’s Elo minus the outgoing player’s Elo, weighted by position (${hpPercent(meta.weights.forward)} forwards, ${hpPercent(meta.weights.defense)} defense and ${hpPercent(meta.weights.goalie)} starting goalie) and divided by the number of slots in that group. Only the starter changes goalie strength. A neutral substitute starts at 1,000. Both sides of a trade count in season simulations.`;
+        hp('hp-impact-method').textContent = `Player Glicko through ${hpDate(meta.lastDate)}. Skater projections use five previous team games and goalie projections use ten. Each rating is centered at zero. A scratch redistributes the player’s share within their position. Choosing a goalie assigns that player the entire goalie share. The model also adjusts five team event ratings for changes to the previous lineup. A custom player starts with a deviation of 85 and league-average event history.`;
         if (hpLeague().activeModel) {
             hpSides.forEach(side => hpFillPlayers(side, true));
             hpRenderMatchup();
@@ -106,6 +108,7 @@ function hpLine(side) {
         note.textContent = hpState.rosterError ? 'Lineups unavailable. Enter a manual Elo change.' : 'Loading projected lineup…';
         return;
     }
+    if(hpLeague().glicko) {note.textContent='Last team game · '+hpDate(src.date);return;}
     note.innerHTML = `<a href="${hpEscape(src.url)}" target="_blank" rel="noopener noreferrer">Lines · ${hpDate(src.date)}</a>`;
 }
 
@@ -350,13 +353,13 @@ async function hpHistory() {
     // A franchise may have joined decades later. Keep the older club's games.
     title.textContent = periods.length === 1 ? `${hpSeasonLabel(periods[0])} Elo` : 'Elo through time';
     range.textContent = periods.length === 1 ? 'Regular season' : `${hpSeasonLabel(periods.at(-1))} to ${hpSeasonLabel(periods[0])}`;
-    let description = 'Original Team Elo before each regular-season game. The nine-model stack uses separate ratings for season simulations.';
+    let description = 'Original Team Elo before each regular-season game. Season simulations use strengths estimated from Player and Team Glicko.';
     if (historic) {
         description = 'Pregame Elo follows each franchise through relocations and name changes. This replay starts earlier than Team results Elo.';
     } else if (lineup) {
         description = fallback
             ? 'The full lineup archive is unavailable. Showing recent lineups only.'
-            : 'Each game uses that night’s lineup and pregame Elo. The longer player history can shift ratings compared with today’s matchup.';
+            : 'This historical Elo series uses each night’s actual lineup. Current game picks project availability with Player and Team Glicko.';
         if (!fallback && source.meta?.missingGames && (selected === 'all' || periods.at(-1) <= 2007)) {
             description += ` The archive omits ${hpFormat(source.meta.missingGames)} early Anaheim games and ${hpFormat(source.meta.incompleteTeamGames)} other incomplete lineups.`;
         }

@@ -50,14 +50,14 @@ function mount(input) {
         t.abbrev, fields.map(key => Math.round(paths * t[key]))
     ])))
     const records = scenarios.map(rows => Object.fromEntries(rows.map(r => [r.abbrev, r])))
-    const stack = !archived && input.modelName
-    const captions = stack ? ['Rolling stack', 'Team Elo', 'Fixed stack'] : ['Rolling blend', 'Team Elo', 'Fixed blend']
-    byId('forecast-model').textContent = (stack || 'Lineup & Shot Quality Blend') + '.'
+    const model = !archived && input.modelName
+    const captions = model ? ['Rolling Glicko', 'Team Elo', 'Fixed Glicko'] : ['Rolling blend', 'Team Elo', 'Fixed blend']
+    byId('forecast-model').textContent = (model || 'Lineup & Shot Quality Blend') + '.'
     for (const selector of ['.modes button', '#standing-mode option', '.method-grid h3']) {
         document.querySelectorAll(selector).forEach((item, i) => { item.textContent = captions[i] })
     }
     const notes = [
-        stack ? 'The NHL Nine-Model Logistic Stack sets initial team strength. Ratings update as simulated games finish.' :
+        model ? 'Player and team Glicko sets starting strengths from projected lineups. Elo updates them after each simulated regular-season date.' :
             'Ratings start from the earlier lineup and shot blend and update through the regular season.',
         'Ratings start from past wins and losses and update through the regular season.',
         'Each matchup keeps its original probability throughout the simulation.'

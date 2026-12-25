@@ -42,7 +42,7 @@ main#main-content.models {
     box-shadow: var(--soft-shadow);
 }
 .model-panel .model-pair a { display: inline-block; margin-top: 12px; }
-.model-row, .model-scores > div, .model-slider label { display: flex; align-items: center; gap: 10px; justify-content: space-between; }
+.model-row, .model-scores > div { display: flex; align-items: center; gap: 10px; justify-content: space-between; }
 .models :is(button, input, select) { font: inherit; color: var(--ink); }
 .models :is(button, select, input[type=search]) {
     min-height: 44px;
@@ -55,17 +55,6 @@ main#main-content.models {
 }
 .models button { color: var(--link); font-weight: 700; }
 .models button:hover { background: var(--blue-soft); }
-.model-slider { display: grid; grid-template-columns: minmax(0,1fr) minmax(106px,29%) 4.4em; align-items: center; gap: 9px; }
-.model-slider label, .model-slider span { font-weight: 700; }
-.model-slider label { font-size: .95rem; }
-.model-slider label span { color: var(--muted); font-size: .86rem; font-weight: 550; }
-.model-slider > span { color: var(--link); text-align: right; }
-.models .model-slider input { scroll-margin-top: 265px; width: 100%; accent-color: var(--link); cursor: pointer; min-height: 44px; margin: 0; }
-.model-combined { position: sticky; top: 82px; z-index: 2; padding: 12px 16px; border-radius: 12px; background: var(--surface); }
-.model-combined output { font-size: 1.75rem; font-weight: 800; color: var(--link); letter-spacing: -.03em; }
-.model-combined .model-row:last-child { font-size: .9rem; color: var(--ink-soft); }
-.model-track { background: var(--line-strong); height: 9px; border-radius: 9px; overflow: hidden; margin: 3px 0 6px; }
-#fill { height: 100%; width: 49.98%; background: var(--link); }
 .models small, .model-credit, #summary { color: var(--muted); font-size: .93rem; }
 .model-scores { margin: 4px 0; }
 .model-scores > div { min-height: 49px; padding: 8px 12px; border-bottom: 1px solid var(--line); font-weight: 650; }
@@ -87,13 +76,6 @@ main#main-content.models {
 .model-credit { text-align: center; }
 .models .model-hero a { color: #afe4ff; }
 .models .model-links a:first-child { color: #92f2d7; }
-.model-vote { padding-top: 8px; margin-top: 8px; border-top: 1px solid var(--line); flex-wrap: wrap; }
-.model-combined .model-row:nth-child(3) { font-weight: 700; font-size: .94rem; }
-.model-slider { border-bottom: 1px solid var(--line); }
-.model-slider:last-child { border-bottom: none; }
-.model-slider label { line-height: 1.28; }
-.model-slider label > span { flex-shrink: 0; font-variant-numeric: tabular-nums; }
-.model-slider > span { font-size: .94rem; }
 .model-scores dd { flex-shrink: 0; }
 .models summary { color: var(--link); font-weight: 750; cursor: pointer; }
 .models details p { margin-top: 10px !important; }
@@ -118,8 +100,6 @@ main#main-content.models {
 .rate-bars strong { text-align: right; }
 @media(max-width: 990px) {
     .model-hero svg { width: 29%; }
-    .model-slider { grid-template-columns: minmax(0,1fr) auto; gap: 0 10px; }
-    .model-slider label { grid-column: 1 / -1; justify-content: start; }
     .models .model-hero p { max-width: 70%; }
 }
 @media(max-width: 770px) {
@@ -129,22 +109,21 @@ main#main-content.models {
     .models .model-hero p { max-width: none; }
     .model-scores > div { padding-inline: 7px; font-size: .94rem; }
     .model-scores strong { font-size: 1rem; }
-    .model-combined { padding: 10px; }
-    .model-combined output { font-size: 1.45rem; }
     .model-panel > .model-row { flex-wrap: wrap; }
-    .model-combined strong { max-width: 12em; }
     .model-tools { gap: 9px; }
 }
 @media(max-width: 420px) {
-    .model-combined strong { max-width: 10em; line-height: 1.3; font-size: .95rem; }
 }
 
-@media(max-height: 540px) { .model-combined { position: static; } }
 @media(max-width: 550px) {
     .model-period { padding: 12px; }
     .model-period :is(table, .rate-bars) { font-size: clamp(.78rem, 3.7vw, 1rem); }
-    .model-combined .model-row { gap: 4px; }
-    .model-vote { font-size: .86rem !important; }
     .model-scores > div { gap: 7px; }
     .model-scores dd { gap: 8px; }
+}
+.period-select { display: grid; gap: 5px; font-weight: 650; }
+.period-select select { width: 100%; font-weight: 500; }
+.models .model-panel, .period-select { min-width: 0; }
+@media(max-width: 430px) {
+    .models .model-scores dd { display: grid; justify-items: end; gap: 0; }
 }

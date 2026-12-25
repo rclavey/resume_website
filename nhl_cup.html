@@ -38,9 +38,9 @@
     <section class="race-controls" aria-label="Projection controls">
         <div>
             <div class="modes" role="group" aria-label="Scenario">
-                <button data-mode="0" aria-pressed="true">Rolling blend</button>
+                <button data-mode="0" aria-pressed="true">Rolling Glicko</button>
                 <button data-mode="1" aria-pressed="false">Team Elo</button>
-                <button data-mode="2" aria-pressed="false">Fixed blend</button>
+                <button data-mode="2" aria-pressed="false">Fixed Glicko</button>
             </div>
         </div>
         <p id="mode-detail"></p>
@@ -70,9 +70,9 @@
             </div>
             <label>Scenario
                 <select id="standing-mode">
-                    <option value="0">Rolling blend</option>
+                    <option value="0">Rolling Glicko</option>
                     <option value="1">Team Elo</option>
-                    <option value="2">Fixed blend</option>
+                    <option value="2">Fixed Glicko</option>
                 </select>
             </label>
             <label>League, conference or division
@@ -98,7 +98,7 @@
                 <tbody id="season-rows"></tbody>
             </table>
         </div>
-        <div class="table-hints"><span>Select a team for its playoff path.</span><a id="download-standings" download>Download rolling blend CSV</a></div>
+        <div class="table-hints"><span>Select a team for its playoff path.</span><a id="download-standings" download>Download projected standings CSV</a></div>
     </section>
     <div class="race-grid">
         <section class="race-panel board" id="rankings" aria-labelledby="ranking-title">
@@ -139,9 +139,9 @@
         <h2 id="method-title">How the projection works</h2>
         <p><strong id="forecast-model"></strong> Each scenario starts from the NHL standings through <time id="through-date"></time>. Every team plays 84 games. Each simulation awards the Presidents’ Trophy to the first-place team, then sends the top three in each division and two wild cards per conference to the playoffs. The Stanley Cup winner wins four best-of-seven series.</p>
         <div class="method-grid">
-            <div><h3>Rolling blend</h3><p>The main projection converts win probabilities for 992 home and away matchups into team ratings and a home advantage. Ratings update after each simulated regular-season date and stay fixed during the playoffs.</p></div>
+            <div><h3>Rolling Glicko</h3><p>The main projection converts win probabilities for 992 home and away matchups into team ratings and a home advantage. Ratings update after each simulated regular-season date and stay fixed during the playoffs.</p></div>
             <div><h3>Team Elo</h3><p>Past wins and losses set each team’s rating. Upsets move ratings more than expected wins. In this comparison, ratings update through the simulated regular season and stay fixed in the playoffs.</p></div>
-            <div><h3>Fixed blend</h3><p>This scenario keeps the original probabilities for the <span id="games-left"></span> remaining games and every possible playoff matchup. Simulated results change the standings and bracket while team strength stays fixed.</p></div>
+            <div><h3>Fixed Glicko</h3><p>This scenario keeps the original probabilities for the <span id="games-left"></span> remaining games and every possible playoff matchup. Simulated results change the standings and bracket while team strength stays fixed.</p></div>
         </div>
         <p>In a points tie, the model compares regulation wins, then wins excluding shootouts, total wins, head-to-head results, goal difference and goals scored. A remaining exact tie falls back to team code. The projected standings show average points across all seasons.</p>
         <p>Every bar uses all <span id="total-paths"></span> simulations in its scenario. The league chart shares one scale across scenarios for each stage. Team charts run from 0% to 100%. The team detail also shows the chance of advancing once a team reaches the previous stage. The scenario gap measures the difference between the highest and lowest estimates. Future injuries, roster moves and model assumptions can change the outlook. A 100% simulation result offers no guarantee.</p>
@@ -153,6 +153,6 @@
 <footer><p>&copy; 2026 Richard Lavey. All rights reserved.</p></footer>
 <script src="js/includeHeader.js?v=20261218b"></script>
 <script src="js/nhlEdition.js?v=20261220"></script>
-<script src="js/nhlCup.js?v=20261223s"></script>
+<script src="js/nhlCup.js?v=20261225gl1"></script>
 </body>
 </html>

@@ -4,13 +4,13 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>How the NHL models work | Lavey Lab</title>
-    <meta name="description" content="Try the NHL Nine-Model Logistic Stack, compare 72 forecasts and see why fewer favorites won in the 2025-26 replay.">
+    <meta name="description" content="See how NHL Player and Team Glicko uses projected lineups, compare 75 methods and check the results against sportsbook favorites.">
     <link rel="canonical" href="https://rclavey.github.io/resume_website/nhl_models.html">
     <link rel="icon" type="image/png" href="images/lavey-lab.png">
     <link rel="stylesheet" href="css/styles.css?v=20261214e">
-    <link rel="stylesheet" href="css/nhl-models.css?v=20261223stack1">
+    <link rel="stylesheet" href="css/nhl-models.css?v=20261225gl1">
     <script defer src="js/includeHeader.js?v=20261214e"></script>
-    <script defer src="js/nhlModels.js?v=20261223stack1"></script>
+    <script defer src="js/nhlModels.js?v=20261225gl1"></script>
     <link rel="stylesheet" href="css/forecast-notice.css?v=20261223">
 </head>
 <body>
@@ -31,132 +31,117 @@
             <circle cx="310" cy="109" r="9" fill="#92f2d7"/>
             <path d="M328 115l28 9-28 3" fill="#92f2d7"/>
         </svg>
-        <div class="model-date"><a href="lavey_lab.html">Lavey Lab</a> / December 23, 2026</div>
-        <h1>NHL Nine-Model Logistic Stack</h1>
-        <p>Nine forecasts give the home team a chance to win. A logistic regression learns how much weight to give each one. See what happens when the models disagree.</p>
+        <div class="model-date"><a href="lavey_lab.html">Lavey Lab</a> / December 25, 2026</div>
+        <h1>NHL Player and Team Glicko</h1>
+        <p>Who is likely to play tonight? The forecast starts with the players, then weighs how each team plays, who might start in goal and how much rest each side has.</p>
         <div class="model-links">
             <a href="#drop">Why accuracy fell</a>
-            <a href="#lookup">Compare 72 models</a>
+            <a href="#lookup">Compare 75 models</a>
             <a href="hockey_predictor.html#upcoming">Game picks</a>
             <a href="nhl_cup.html">Standings &amp; trophy odds</a>
         </div>
     </section>
-    <div class="model-pair example-pair">
-        <section class="model-panel" aria-labelledby="example">
-            <div class="model-row">
-                <h2 id="example">Montréal at Boston</h2>
-                <button type="button" id="reset">Reset</button>
+    <div class="model-pair">
+        <section class="model-panel" aria-labelledby="mechanics">
+            <h2 id="mechanics">From lineup to win probability</h2>
+            <div class="model-period">
+                <h3>1. Rate the players</h3>
+                <p>Glicko tracks a rating and how uncertain it is. A surprise win moves an uncertain rating more. Individual contributions adjust that change using game stats, including shot quality and ice time. Forwards, defensemen and goalies get different weights.</p>
             </div>
-            <p>Replay November 12, 2026. Move a slider to change Boston’s chance of winning in this example.</p>
-            <div class="model-combined">
-                <div class="model-row"><strong>Boston win chance</strong><output id="answer" aria-label="Boston win chance" aria-live="polite">49.98%</output></div>
-                <div class="model-track" aria-hidden="true"><div id="fill"></div></div>
-                <div class="model-row"><span>Boston</span><span id="away">Montréal 50.02%</span></div>
-                <div class="model-row model-vote"><span id="votes">4 of 9 pick Boston</span><span id="mean">Average 50.83%</span></div>
+            <div class="model-period">
+                <h3>2. Adjust for who plays</h3>
+                <p>Start with each club’s last active skaters. Adjust five team ratings for the projected lineup using recent contributions to even-strength goals, shots on net, missed or blocked attempts, hits and even-strength penalties.</p>
             </div>
-            <noscript>Enable JavaScript to move the sliders and search the guide.</noscript>
-            <div id="models" role="group" aria-label="Boston win estimates"></div>
-            <small>Sliders change one input at a time. The signed numbers are rounded weights. The calculator uses the full coefficients.</small>
+            <div class="model-period">
+                <h3>3. Make the pick</h3>
+                <p>A logistic regression combines the player forecast with each team’s five ratings, days off and a backup goalie indicator. It learns from the previous three seasons and the current season through the prior game date.</p>
+            </div>
+            <a href="hockey_predictor.html#matchup">Change a lineup in Matchup Lab →</a>
         </section>
         <section class="model-panel" aria-labelledby="replay">
-            <h2 id="replay">One pick separated the leaders</h2>
-            <p>The stack led 13 methods across 1,912 games from 2025-26 through December 22, 2026. It disagreed with the original logistic regression 101 times and got 51 right.</p>
-            <dl class="model-scores" aria-label="Correct picks in 1,912 regular-season games">
-                <div><dt>Nine-model stack</dt><dd>1,084 <strong>56.69%</strong></dd></div>
-                <div><dt>Logistic regression</dt><dd>1,083 <strong>56.64%</strong></dd></div>
-                <div><dt>Average probability</dt><dd>1,081 <strong>56.54%</strong></dd></div>
-                <div><dt>Random forest</dt><dd>1,080 <strong>56.49%</strong></dd></div>
-                <div><dt>Majority vote</dt><dd>1,079 <strong>56.43%</strong></dd></div>
-                <div><dt>Lineup &amp; Shot Quality Blend</dt><dd>1,071 <strong>56.01%</strong></dd></div>
+            <h2 id="replay">Which model picked more winners?</h2>
+            <label class="period-select">Replay period
+                <select id="period">
+                    <option value="Combined">Both seasons · 1,912 games</option>
+                    <option value="2025-26">2025-26 · 1,312 games</option>
+                    <option value="2026-27">2026-27 · First 600 games</option>
+                </select>
+            </label>
+            <p>Each row counts correct winners, including overtime and shootouts. The first row is the model used for game picks.</p>
+            <dl class="model-scores" id="scoreboard" aria-label="Correct picks and accuracy">
+                <div><dt>Player and Team Glicko</dt><dd><span>1,106</span> <strong>57.85%</strong></dd></div>
+                <div><dt>Player Glicko blend</dt><dd><span>1,084</span> <strong>56.69%</strong></dd></div>
+                <div><dt>Nine-model stack</dt><dd><span>1,084</span> <strong>56.69%</strong></dd></div>
+                <div><dt>Logistic regression</dt><dd><span>1,083</span> <strong>56.64%</strong></dd></div>
+                <div><dt>Gradient boosting</dt><dd><span>1,060</span> <strong>55.44%</strong></dd></div>
+                <div><dt>Team Elo</dt><dd><span>1,051</span> <strong>54.97%</strong></dd></div>
             </dl>
-            <p><strong>How close is that?</strong> The stack’s 95% Wilson interval is 54.46% to 58.90%. Its lead over logistic regression was 0.05 percentage points. The paired 95% interval runs from −0.93 to +1.07 points, so either could be better.</p>
-            <p><strong>How the vote split.</strong> Five models picked Montréal. The average leaned toward Boston. The stack gave Montréal 50.02%. The Canadiens won 5-2.</p>
-            <details>
-                <summary>How the calculator works</summary>
-                <p>Subtract 0.5 from each home probability, multiply by the coefficient and add the nine products to an intercept of −0.001022. This gives the home team’s log odds. A logistic curve converts them to a probability.</p>
-                <p>Several models reuse the same inputs. A negative coefficient can offset shared information. It doesn’t mean the model usually picks the loser. The fit penalizes large coefficients to limit overreaction.</p>
-            </details>
+            <p class="model-period" role="status" id="stats">Player and Team Glicko · 1,912 games · 95% Wilson interval 55.62% to 60.04% · Brier score 0.2404</p>
+            <p>Across the full replay, the new model got 95 games right that the previous stack missed. The stack got 73 right that the new model missed. That’s 22 more correct picks overall.</p>
         </section>
     </div>
     <section class="model-panel" aria-labelledby="uncertainty">
-        <h2 id="uncertainty">How did the stack compare with sportsbooks?</h2>
-        <p>The stack learned from 5,248 historical forecasts for 2021-22 through 2024-25. Each used data from earlier games. For 2026-27 we refit on 6,560 forecasts. Sportsbook prices never entered the fit. These are historical replays with known results, including overtime and shootouts.</p>
+        <h2 id="uncertainty">How did it compare with sportsbooks?</h2>
+        <p>We compared all three picks on the same 1,800 games with a clear favorite at both open and close. Sportsbook odds never enter the model.</p>
         <div class="model-pair">
+            <dl class="model-scores" aria-label="Correct picks on matched games">
+                <div><dt>Player and Team Glicko</dt><dd>1,048 <strong>58.22%</strong></dd></div>
+                <div><dt>Closing favorite</dt><dd>1,029 <strong>57.17%</strong></dd></div>
+                <div><dt>Opening favorite</dt><dd>1,019 <strong>56.61%</strong></dd></div>
+            </dl>
             <div class="model-period">
-                <h3>2025-26 · Full season</h3>
-                <p><strong>720 of 1,312 right · 54.88%</strong><br>95% interval 52.18% to 57.55%</p>
-                <p>The simple average led the 13 methods with 730 correct (55.64%). Two earlier experiments got 732 (55.79%) in this season alone.</p>
-                <table class="comparison"><caption>2025-26 matched games</caption><thead><tr><th>Line</th><th>Games</th><th>Stack</th><th>Favorite</th></tr></thead>
-                    <tbody><tr><th>Open</th><td>1,246</td><td>54.98%</td><td>54.90%</td></tr>
-                    <tr><th>Close</th><td>1,277</td><td>55.05%</td><td>55.44%</td></tr></tbody>
-                </table>
-            </div>
-            <div class="model-period">
-                <h3>2026-27 · Through December 22</h3>
-                <p><strong>364 of 600 right · 60.67%</strong><br>95% interval 56.70% to 64.50%</p>
-                <p>Random forest led with 368 correct (61.33%). This sample covers only part of the season.</p>
-                <table class="comparison"><caption>2026-27 matched games</caption><thead><tr><th>Line</th><th>Games</th><th>Stack</th><th>Favorite</th></tr></thead>
-                    <tbody><tr><th>Open</th><td>593</td><td>61.05%</td><td>59.53%</td></tr>
-                    <tr><th>Close</th><td>589</td><td>60.44%</td><td>61.12%</td></tr></tbody>
-                </table>
+                <h3>19 more winners than the closing favorite</h3>
+                <p>The 95% interval for the difference runs from −0.88 to +2.96 percentage points. That range includes zero, so this replay doesn’t establish an edge.</p>
             </div>
         </div>
-        <p><strong>Across both periods</strong>, the stack beat the opening favorite by 10 games and trailed the closing favorite by nine. Both paired 95% intervals include zero, from −1.00 to +2.10 percentage points at open and −2.29 to +1.29 at close.</p>
         <details>
-            <summary>Games, sources and uncertainty</summary>
-            <p>ESPN’s archive lists ESPN BET or DraftKings. Each comparison excludes even prices from both sides. The archive labels opening and closing lines without exact quote times. Closing lines may reflect news that came after morning forecasts.</p>
-            <p>Individual 95% Wilson intervals treat games as independent. Paired intervals resample whole weeks 50,000 times with both picks together. We had already examined the results during development. These intervals cannot correct for model selection. Future games will give a cleaner test.</p>
+            <summary>Sources, uncertainty and limits</summary>
+            <p>These are historical reconstructions from October 7, 2025 through December 22, 2026. Each forecast uses earlier games. We examined results repeatedly while choosing models, so fresh games will provide a stronger test. The Brier score averages squared probability errors. Lower is better.</p>
+            <p>ESPN’s archive lists ESPN BET or DraftKings without exact quote times. Closing lines can reflect news that arrives after morning forecasts. The matched 95% Wilson intervals are 55.93% to 60.48% for Glicko, 54.87% to 59.44% at close and 54.31% to 58.88% at open.</p>
+            <p>Wilson intervals treat games as independent. To compare picks directly, we resampled whole weeks 50,000 times, keeping both predictions for each game together. Neither interval accounts for choosing among models.</p>
         </details>
     </section>
     <section class="model-panel" id="drop" aria-labelledby="drop-title">
         <h2 id="drop-title">Why did accuracy fall in 2025-26?</h2>
-        <p>The <strong>boosted player blend</strong> won the earlier four-season comparison at 61.74% (3,240 of 5,248). It fell to 54.65% (717 of 1,312) in 2025-26. All nine inputs lost ground. The stack used those four seasons for training, so 61.74% belongs to the blend.</p>
+        <p>Player and Team Glicko got 3,233 of 5,248 games right (61.60%) in the four development seasons from 2021-22 through 2024-25. It got 739 of 1,312 right (56.33%) the next season. Two signs point to closer games.</p>
         <div class="model-pair">
             <div class="model-period">
-                <h3>Fewer strong favorites</h3>
-                <p>Share of games where the blend gave one team a 65% chance or better</p>
-                <div class="rate-bars" aria-label="Share of confident picks">
-                    <div><span>2021-25</span><b aria-hidden="true" style="--rate:32.13%"></b><strong>32.1%</strong></div>
-                    <div><span>2025-26</span><b aria-hidden="true" style="--rate:19.36%"></b><strong>19.4%</strong></div>
+                <h3>More toss-ups before the game</h3>
+                <p>Share of forecasts with both teams between 45% and 55%</p>
+                <div class="rate-bars">
+                    <div><span>2021-25</span><b aria-hidden="true" style="--rate:24.50%"></b><strong>24.5%</strong></div>
+                    <div><span>2025-26</span><b aria-hidden="true" style="--rate:32.47%"></b><strong>32.5%</strong></div>
                 </div>
-                <p>Team records also grew closer. The spread in wins across 32 teams, measured by standard deviation, shrank from 10.45 wins in 2021-22 to 6.70 in 2025-26.</p>
             </div>
             <div class="model-period">
-                <h3>We overestimated modest favorites</h3>
-                <p>Actual win rate when the blend gave a team a 55% to under 65% chance</p>
-                <div class="rate-bars" aria-label="Accuracy on modest favorites">
-                    <div><span>2021-25</span><b aria-hidden="true" style="--rate:61.56%"></b><strong>61.6%</strong></div>
-                    <div><span>2025-26</span><b aria-hidden="true" style="--rate:51.73%"></b><strong>51.7%</strong></div>
+                <h3>More one-goal finishes</h3>
+                <p>Share of games decided by a single goal</p>
+                <div class="rate-bars">
+                    <div><span>2021-25</span><b aria-hidden="true" style="--rate:39.08%"></b><strong>39.1%</strong></div>
+                    <div><span>2025-26</span><b aria-hidden="true" style="--rate:43.22%"></b><strong>43.2%</strong></div>
                 </div>
-                <p>The blend expected these teams to win about six times in ten in both periods. They won 1,374 of 2,232 games in validation and only 329 of 636 in 2025-26.</p>
             </div>
         </div>
-        <p>The stack had a similar problem. Its 55% to under 65% picks won <strong>329 of 640</strong> games (51.41%) in 2025-26 and <strong>177 of 285</strong> (62.11%) through December 22 of the next season.</p>
-        <details>
-            <summary>Break down the 7.09-point decline</summary>
-            <p>We grouped the blend’s picks by confidence, using thresholds of 55%, 60% and 65%. Applying the earlier success rates to the 2025-26 mix of games lowers accuracy by 1.86 points. Lower success rates within the groups account for the other 5.23 points, including 4.74 points from the two middle groups.</p>
-            <p>Overtime and shootouts rose from 21.6% to 24.8% of games. That change alone accounts for about 0.25 points at the earlier hit rates. It overlaps with the confidence breakdown. Regulation-only accuracy also fell, from 63.40% to 57.20%.</p>
-            <p>The four earlier seasons helped us choose the blend, which can make the comparison look more favorable. These patterns show where the losses occurred. They cannot establish a single cause.</p>
-        </details>
+        <p>Those differences alone can’t tell us why accuracy changed. We also used the earlier seasons to choose settings. In the first 600 games of 2026-27, the model got 367 right (61.17%).</p>
     </section>
     <section class="model-panel" aria-labelledby="elo">
-        <h2 id="elo">Where does Elo come in?</h2>
+        <h2 id="elo">How do game picks become Cup odds?</h2>
         <div class="model-pair">
             <div>
-                <p><strong>For one game</strong>, team Elo and player Elo each provide a win probability. Player ratings reflect unexpected results and individual stats. Forwards, defensemen and goalies have different weights. The stack also uses the earlier Lineup &amp; Shot Quality Blend.</p>
-                <a href="hockey_predictor.html#simulation">Try the NHL simulator</a>
+                <p><strong>For one game</strong>, the model uses the scheduled rest and projected roster. Starting goalies are especially uncertain. The goalie with the highest projected weight started in 2,399 of 3,824 team appearances (62.74%). Changing a starter in the lab tests a hypothetical scenario.</p>
+                <a href="hockey_predictor.html#upcoming">Explore the game picks</a>
             </div>
             <div>
-                <p><strong>For the season</strong>, 992 equal-rest matchups become 32 Elo-style ratings and a home advantage. Simulated regular-season results update those ratings. The team that finishes first wins the Presidents’ Trophy. Ratings stay fixed as the 16 qualifiers play four rounds for the Stanley Cup.</p>
-                <a href="cup_history.html">Explore Cup history</a>
+                <p><strong>For the season</strong>, 992 equal-rest matchups become 32 team ratings and a home advantage. Elo updates the ratings after each simulated regular-season date. They stay fixed in the playoffs. That’s why a specific game pick can differ from the season simulation.</p>
+                <a href="nhl_cup.html">Explore 750,000 simulated seasons</a>
             </div>
         </div>
     </section>
     <section class="model-panel" id="lookup" aria-labelledby="lookup-title">
-        <h2 id="lookup-title">Compare 72 game forecasts</h2>
-        <p>Each result covers all 1,312 games in 2025-26. The list includes 62 earlier tests and 10 additional methods. The 95% Wilson intervals describe each method separately.</p>
+        <h2 id="lookup-title">Compare 75 game forecasts</h2>
+        <p>Each result covers all 1,312 games in 2025-26. The 95% Wilson intervals describe each method separately.</p>
         <div class="model-tools">
-            <label>Search models<input id="q" type="search" placeholder="Try goalie, Elo or 732" autocomplete="off" aria-controls="results"></label>
+            <label>Search models<input id="q" type="search" placeholder="Try goalie, Elo or Glicko" autocomplete="off" aria-controls="results"></label>
             <label>Model family<select id="filter" aria-controls="results"><option value="">All families</option></select></label>
             <button type="button" id="clear">Clear filters</button>
         </div>
@@ -164,7 +149,7 @@
         <ul id="results"></ul>
         <button type="button" id="all" aria-controls="results" hidden>Show all models</button>
     </section>
-    <div class="model-credit">Historical replays through December 22, 2026 · Shot data by <a href="https://moneypuck.com/data.htm">MoneyPuck.com</a></div>
+    <div class="model-credit">Historical replays through December 22, 2026 · Shot data by <a href="https://moneypuck.com/data.htm">MoneyPuck.com</a> · <a href="https://www.glicko.net/glicko/glicko.pdf">Glicko by Mark Glickman</a> · <a href="https://www2.cs.sfu.ca/~oschulte/files/pubs/event-elos-sep10.pdf">Hockey event ratings by Davis et al.</a></div>
 </main>
 <footer><p>© 2026 Richard Lavey</p></footer>
 </body>

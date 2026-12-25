@@ -4,7 +4,17 @@
 // mutates a published roster, pregame rating, or a previous game's lineup.
 let hpBoardPick;
 const hpSlotName = {forward:'Forward', defense:'Defense', goalie:'Goalie'};
-const hpPersonal = p => p.rating == null ? '1,000*' : hpFormat(p.rating, 1);
+const hpPersonal = p => p.rating == null ? 'Out' : hpSigned(p.rating, 1);
+let hpShiftCache;
+function hpGlickoEdits() {
+    const board=hpState.board;
+    if(!board || !hpLeague().glicko)return {changes:{},shifts:{}};
+    if(hpShiftCache?.board!==board || hpShiftCache.revision!==board.revision()){
+        const changes=board.changedTeams();
+        hpShiftCache={board,revision:board.revision(),changes,shifts:hpGlicko.strengths(hpLeague().glicko,changes)};
+    }
+    return hpShiftCache;
+}
 const hpRosterColours = {
     ANA:'#EF7127',BOS:'#EEB12E',BUF:'#1558A3',CAR:'#CE2638',CBJ:'#183969',CGY:'#EB3935',CHI:'#D42D35',
     COL:'#972D55',DAL:'#007F58',DET:'#D0293C',EDM:'#FC6720',FLA:'#C62248',LAK:'#718193',MIN:'#0D684C',
@@ -14,7 +24,7 @@ const hpRosterColours = {
 };
 
 function hpEditedShifts() {
-    const values = {...(hpState.board?.shifts() || {})};
+    const values = {...hpGlickoEdits().shifts};
     for (const side of hpSides) {
         const key = hpFindTeam(hpState.league, hp('hp-team-' + side).value)?.abbrev;
         const extra = Number(hp('hp-shift-' + side).value);
@@ -31,20 +41,23 @@ function hpDrawBoards() {
     if (!hpLeague().activeModel || !model) return;
     const clubs = hpSelectedTeams();
     const shifts = hpShifts();
+    const data=hpLeague().glicko;
+    const dated = hpState.view==='matchup' && hpState.fixture ? data.games[hpState.fixture.id] : null;
     const both = clubs[0].abbrev !== clubs[1].abbrev;
     hp('ll-undo').disabled = !model.canUndo();
     const edited = Object.keys(shifts);
     const changes = edited.map(code => {
         const changed = model.cells(code).filter(cell=>cell.changed);
-        const detail = changed.map(p=>hpEscape(p.original.name)+' → '+hpEscape(p.name)).join(' · ');
+        const detail = changed.map(p=>hpEscape(p.original.name)+' → '+hpEscape(p.starter?'Start '+p.name:p.name)).join(' · ');
         const total = hpEditedShifts()[code];
         const limited = shifts[code] !== total ? ' (limited from '+hpSigned(total,2)+')' : '';
-        return '<div><strong>'+code+' '+hpSigned(shifts[code],2)+' Elo'+limited+'</strong> '+(detail || 'Manual adjustment')+'</div>';
+        return '<div><strong>'+code+' '+hpSigned(shifts[code],2)+' season Elo'+limited+'</strong> '+(detail || 'Manual adjustment')+'</div>';
     });
-    hp('ll-summary').innerHTML = changes.join('') || 'Original projected lines · Each number is the player’s Elo.';
+    hp('ll-summary').innerHTML = changes.join('') || 'Projected player pool · Centered Glicko ratings and estimated shares within each position.';
     const html = team => {
         const key = team.abbrev;
         const cells = model.cells(key);
+        const shares=hpGlicko.calculateTeam(data,key,cells,dated?.overrides?.[key]).shares;
         const group = (position,n,title) => {
             const skaters = cells.map((p,i)=>({...p,i})).filter(p=>p.position===position);
             let rows = '';
@@ -53,22 +66,21 @@ function hpDrawBoards() {
                 const number = position==='goalie'?'G':1+j/n;
                 rows+='<div class="ll-row ll-n'+n+'"><span class="ll-index">'+number+'</span>'+pieces.map(p => {
                     const badge = p.kind==='promotion' ? (p.searchOnly?'Return':'Call-up') : p.kind==='trade' ? 'From '+p.sourceTeam :
-                        p.kind==='custom' ? 'Custom' : p.kind==='replacement' ? 'Out · '+p.original.name : position==='goalie' ? (p.starter?'Starter':'Backup') : '';
+                        p.kind==='custom' ? 'Custom' : p.kind==='replacement' ? 'Out · '+p.original.name : position==='goalie' && p.starter ? 'Selected starter' : '';
                     const who = hpEscape(p.name);
-                    const attr = hpEscape([key,p.name,hpSlotName[position],hpPersonal(p)+' Elo',badge,'Edit player'].filter(Boolean).join(', '));
+                    const attr = hpEscape([key,p.name,hpSlotName[position],hpPersonal(p)+' Glicko',badge,'Edit player'].filter(Boolean).join(', '));
                     return '<button type="button" class="ll-player'+(p.changed?' ll-changed':'')+'" data-club="'+key+'" data-slot="'+p.i+'" aria-label="'+attr+'" aria-haspopup="dialog">'+
-                        '<span>'+who+'</span><strong>'+hpPersonal(p)+'</strong>'+(badge?'<small>'+hpEscape(badge)+'</small>':'')+'</button>';
+                        '<span>'+who+'</span><strong>'+hpPersonal(p)+'</strong><small>'+hpPercent(shares[p.i],1)+' share</small>'+(badge?'<small>'+hpEscape(badge)+'</small>':'')+'</button>';
                 }).join('')+'</div>';
             }
             return '<div class="ll-unit"><div class="ll-unit-label">'+title+'</div>'+rows+'</div>';
         };
         return '<article class="ll-team" style="--club:'+hpRosterColours[key]+'"><header><div><span>'+key+'</span> '+hpEscape(team.name)+'</div><strong>'+
-            hpSigned(shifts[key] || 0,2)+' Elo</strong></header>'+group('forward',3,'Forwards')+
-            group('defense',2,'Defense pairs')+group('goalie',2,'Goaltenders')+'</article>';
+            hpSigned(shifts[key] || 0,2)+' season Elo</strong></header>'+group('forward',3,'Forwards')+
+            group('defense',2,'Defensemen')+group('goalie',2,'Goaltenders')+'</article>';
     };
     hp('ll-cards').innerHTML = both ? clubs.map(html).join('') : '<p>Choose two different teams to edit their lineups.</p>';
-    hp('ll-note').textContent = 'The first goalie starts in this scenario. An asterisk marks an unrated player valued at 1,000. '+
-        (hpState.reserves?.method || 'Reserve suggestions are unavailable. You can still enter a replacement by name.');
+    hp('ll-note').textContent = 'Shares describe expected usage within a position. The pool can include more than 20 players. Pick a goalie to lock a starter. Season Elo estimates each edit against all 31 opponents.';
 }
 
 function hpBoardOdds(a,b,p,before) {
@@ -111,7 +123,7 @@ function hpLineupChoice(p, index, action, detail, side='') {
         p.kind === 'trade' ? 'From '+p.sourceTeam : 'In lineup');
     return '<button type="button" class="ll-choice" data-pick="'+index+'" data-side="'+side+'">'+
         '<span><strong>'+hpEscape(p.name)+'</strong><small>'+hpEscape([p.code,hpSlotName[p.position],
-            hpPersonal(p)+' Elo',sub].filter(Boolean).join(' · '))+'</small></span>'+
+            hpPersonal(p)+' Glicko',sub].filter(Boolean).join(' · '))+'</small></span>'+
         '<span class="ll-do">'+hpEscape(action)+'</span></button>';
 }
 
@@ -134,7 +146,7 @@ function hpFindPlayers() {
             .filter(p=>p.position===hpInsert.position);
         hpFindRows=query ? hpSearchLineup(candidates,query) : candidates.sort((a,b)=>
             Number(b.kind==='replacement')-Number(a.kind==='replacement'));
-        note.textContent=hpFindRows.length ? hpInsert.code+' · '+hpPersonal(hpInsert)+' Elo · '+(hpInsert.source||'Out in this scenario') :
+        note.textContent=hpFindRows.length ? hpInsert.code+' · '+hpPersonal(hpInsert)+' Glicko · '+(hpInsert.source||'Out in this scenario') :
             'No matching '+hpSlotName[hpInsert.position].toLowerCase()+' on this team.';
         hpFillResults('ll-results',hpFindRows.map((p,j)=>hpLineupChoice(p,j,
             p.kind==='replacement'?'Fill slot':'Replace',p.kind==='replacement'?'For '+p.original.name:'In lineup')).join(''));
@@ -169,6 +181,7 @@ function hpFindPick(index,button) {
             if(!options.hidden) options.querySelector('button').focus();
             return;
         }
+        hpLeaveFixture();
         hp('hp-team-'+side).value=p.teamName;
         hpFillPlayers(side);
         hpInvalidate(true);
@@ -199,8 +212,8 @@ function hpReplacementList() {
     hpBoardPick.options=matches;
     hp('ll-return-title').hidden=!matches.length || !!term;
     hp('ll-replace-note').textContent=!term?'':!matches.length?'No eligible match. Use Trade for another team.':
-        matches.some(hpOnIce)?'Swap moves two teammates between slots. Both stay in the lineup.':'Select a player to put in this slot.';
-    const choices=matches.map((p,j)=>hpLineupChoice(p,j,hpOnIce(p)?'Swap slots':'Put in')).join('');
+        matches.some(hpOnIce)?(player.position==='goalie'?'Select the goalie to start.':'Give this player’s share to another teammate. The outgoing player is scratched.'):'Select a player to put in this slot.';
+    const choices=matches.map((p,j)=>hpLineupChoice(p,j,hpOnIce(p)?(p.position==='goalie'?'Start goalie':'Take share'):'Put in')).join('');
     hpFillResults('ll-replace-results',term?choices:'');
     hpFillResults('ll-returns',term?'':choices);
 }
@@ -208,7 +221,7 @@ function hpReplacementList() {
 function hpReplacePick(j) {
     const {code,i,options}=hpBoardPick;
     const p=options[j];
-    if(p) hpBoardMove(hpOnIce(p)?hpState.board.swap(code,i,p.i):hpState.board.replace(code,i,p));
+    if(p) hpBoardMove(hpOnIce(p)?(p.position==='goalie'?hpState.board.startGoalie(code,p.i):hpState.board.remove(code,i,p.i)):hpState.board.replace(code,i,p));
 }
 
 function hpTradeSearch() {
@@ -273,14 +286,14 @@ function hpTradePreview() {
     const isValid = hp('ll-incoming').value !== '';
     const to=isValid && hpState.board.cells(other)[Number(hp('ll-incoming').value)];
     hp('ll-exchange').disabled=!to;
-    hp('ll-preview').textContent=to ? code+' gets '+to.name+' ('+hpPersonal(to)+' Elo). '+other+' gets '+from.name+' ('+hpPersonal(from)+' Elo).' : 'No eligible players in this position group.';
+    hp('ll-preview').textContent=to ? code+' gets '+to.name+' ('+hpPersonal(to)+' Glicko). '+other+' gets '+from.name+' ('+hpPersonal(from)+' Glicko).' : 'No eligible players in this position group.';
 }
 function hpTradeList() {
     const {code,i}=hpBoardPick;
     const from=hpState.board.cells(code)[i];
     const candidates=hpState.board.cells(hp('ll-partner').value);
     hp('ll-incoming').innerHTML=candidates.map((p,j)=>p.position===from.position && p.kind!=='replacement'
-        ? '<option value="'+j+'">'+hpEscape(p.name)+' · '+hpPersonal(p)+' Elo</option>' : '').join('');
+        ? '<option value="'+j+'">'+hpEscape(p.name)+' · '+hpPersonal(p)+' Glicko</option>' : '').join('');
     hpTradePreview();
 }
 function hpBoardTab(mode) {
@@ -293,27 +306,28 @@ function hpEditPlayer(code,i) {
     const p=model.cells(code)[i];
     const suggestions=model.suggestions(code,i);
     hpBoardPick={code,i,suggestions};
-    hp('ll-slot').textContent=code+' · '+hpSlotName[p.position]+(p.position==='goalie'?(p.starter?' · Starter':' · Backup'):'');
+    hp('ll-slot').textContent=code+' · '+hpSlotName[p.position]+(p.position==='goalie'?(p.starter?' · Selected starter':' · Projected'):'');
     hp('ll-title').textContent=p.name;
-    hp('ll-stats').textContent=hpPersonal(p)+' Elo'+(p.changed?' · Original slot held by '+p.original.name:'');
+    hp('ll-stats').textContent=hpPersonal(p)+(p.kind==='replacement'?'':' Glicko · Deviation '+hpFormat(p.deviation??85,1))+(p.changed?' · Original slot held by '+p.original.name:'');
     hp('ll-out').disabled=p.kind==='replacement';
     hp('ll-exchange').hidden=p.kind==='replacement';
     hp('ll-restore').hidden=!p.changed || hpLeague().teams.some(t=>model.cells(t.abbrev).some(q=>q.name===p.original.name));
     hp('ll-restore').textContent='Restore '+p.original.name;
-    hp('ll-start').hidden=p.position!=='goalie'||p.starter||p.kind==='replacement';
-    hp('ll-out-note').textContent=p.kind==='replacement'?'This slot is open. Pick a teammate below.':'Choose a teammate below or take this player out for a 1,000 Elo replacement.';
+    hp('ll-start').hidden=p.position!=='goalie'||p.kind==='replacement';
+    hp('ll-start').textContent=p.starter?'Use projected goalies':'Start this goalie';
+    hp('ll-out-note').textContent=p.kind==='replacement'?'This slot is open. Pick a teammate below.':'Take this player out to redistribute their share, or choose a replacement.';
     hp('ll-replace-label').textContent='Search '+code+' · '+hpSlotName[p.position];
     hp('ll-replace-search').value=hp('ll-trade-search').value='';
     hpReplacementList();
     hpTradeSearch();
     hp('ll-reserves').innerHTML=suggestions.map((q,j)=>'<button type="button" data-reserve="'+j+'"><span>'+
-        (j===0?'Suggested · ':'')+hpEscape(q.name)+' · '+hpPersonal(q)+' Elo</span><small>'+hpEscape([q.source,q.note].filter(Boolean).join(' · '))+'</small></button>').join('') ||
-        '<p>No verified candidates in this position. Use a custom player, or take the player out at the replacement estimate.</p>';
+        (j===0?'Suggested · ':'')+hpEscape(q.name)+' · '+hpPersonal(q)+' Glicko</span><small>'+hpEscape([q.source,q.note].filter(Boolean).join(' · '))+'</small></button>').join('') ||
+        '<p>Search the projected pool, add a custom player or take this player out.</p>';
     const clubs=hpSelectedTeams();
     const other=clubs.find(t=>t.abbrev!==code);
     hp('ll-partner').innerHTML=hpLeague().teams.filter(t=>t.abbrev!==code).sort((a,b)=>a.name.localeCompare(b.name))
         .map(t=>'<option value="'+t.abbrev+'"'+(t.abbrev===other?.abbrev?' selected':'')+'>'+hpEscape(t.name)+'</option>').join('');
-    hp('ll-name').value=''; hp('ll-rating').value=1000;
+    hp('ll-name').value=''; hp('ll-rating').value=0;
     hp('ll-dialog').querySelector('[data-mode="trade"]').disabled=p.kind==='replacement';
     hpTradeList(); hpBoardTab('call');
     hp('ll-dialog').showModal();
@@ -364,7 +378,7 @@ function hpBindBoard() {
         const {code,i}=hpBoardPick, name=hp('ll-name').value.trim();
         const rating=Number(hp('ll-rating').value);
         if (!name || !hp('ll-rating').value || !hp('ll-rating').checkValidity()) {
-            hp('ll-error').textContent='Enter a player name and a rating from 0 to 3,500.';
+            hp('ll-error').textContent='Enter a name and a centered Glicko rating from -500 to 500.';
             return;
         }
         hpBoardMove(hpState.board.replace(code,i,{name,rating,position:hpState.board.cells(code)[i].position,kind:'custom'}));

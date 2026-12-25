@@ -83,6 +83,7 @@ function hpShowView(view) {
     hpArrangeLab();
     if (view === 'matchup') hpHistory();
     if (view === 'model') hpCupCheck();
+    if ((view === 'matchup' || view === 'simulation') && hpState.board && hpLeague().activeModel) hpDrawBoards();
     if (view === 'matchup' || view === 'simulation' || view === 'rosters') hpLoadRosters();
 }
 
@@ -120,9 +121,9 @@ function hpRenderDashboard() {
         ? 'Interval unavailable for this sample'
         : `95% interval ${hpPercent(metric.accuracy_ci_low, 2)}–${hpPercent(metric.accuracy_ci_high, 2)}`;
     hp('hp-eval-period').textContent = league.evaluation?.primaryLabel || `Historical aggregate through ${hpDate(league.sourceLastGame)}`;
-    hp('hp-roster-coverage').textContent = current ? '9 models' : hpPercent(coverage.player_boxscore_share);
+    hp('hp-roster-coverage').textContent = current ? 'Glicko' : hpPercent(coverage.player_boxscore_share);
     hp('hp-coverage-label').textContent = current ? 'Current model inputs' : 'Archived roster coverage';
-    hp('hp-coverage-note').textContent = current ? 'Team Elo, players and shot quality' : 'Historical games with player box scores';
+    hp('hp-coverage-note').textContent = current ? 'Projected players and five team ratings' : 'Historical games with player box scores';
     hp('hp-regular-label').textContent = current ? 'Presidents’ Trophy favorite' : 'Regular-season favorite';
     hp('hp-playoff-label').textContent = current ? 'Stanley Cup favorite' : 'Championship favorite';
     hp('hp-regular-winner').textContent = simulation.regularSeasonWinner;
@@ -174,12 +175,13 @@ function hpExpected(ratingA, ratingB, adjustment = 0, scale = 400) {
 function hpTeamCard(team, shift, probability) {
     const base = team[hpState.model + '_elo'];
     const rating = hpState.rosters?.currentRatings?.[team.abbrev];
-    const lineup = Number.isFinite(rating) ? hpFormat(rating, 1) : 'Unavailable';
+    const lineup = hpLeague().glicko ? hpFormat(hpLeague().glicko.teams[team.abbrev].roster.length)+' players'
+        : Number.isFinite(rating) ? hpFormat(rating,1) : 'Unavailable';
     return `<article class="hp-team-profile">
         <header><h3>${hpEscape(team.name)}</h3><span>${hpPercent(probability, 2)} win chance</span></header>
-        <dl><div><dt>Team Elo</dt><dd>${hpFormat(base, 1)}</dd></div>
-        <div><dt>Scenario Elo</dt><dd>${hpFormat(base + shift, 1)}</dd></div>
-        ${hpLeague().activeModel ? `<div><dt>Original lineup</dt><dd>${lineup}</dd></div>` : `<div><dt>Rated players</dt><dd>${hpFormat(team.roster_players || 0)}</dd></div>`}</dl>
+        <dl><div><dt>${hpLeague().glicko?'Season Elo':'Team Elo'}</dt><dd>${hpFormat(base, 1)}</dd></div>
+        <div><dt>${hpLeague().glicko?'Edited season Elo':'Scenario Elo'}</dt><dd>${hpFormat(base + shift, 1)}</dd></div>
+        ${hpLeague().activeModel ? `<div><dt>Projected pool</dt><dd>${lineup}</dd></div>` : `<div><dt>Rated players</dt><dd>${hpFormat(team.roster_players || 0)}</dd></div>`}</dl>
     </article>`;
 }
 
@@ -191,7 +193,7 @@ function hpRenderMatchup() {
     const active = Boolean(league.activeModel);
     const shifts = hpShifts();
     hpDrawBoards();
-    const adjusted = Object.values(shifts).some(Boolean);
+    const adjusted = Object.values(shifts).some(Boolean) || (active && !!hpState.board?.canUndo());
     hp('hp-name-a').textContent = a.name;
     hp('hp-name-b').textContent = b.name;
     hp('hp-chart-jump').hidden = hp('history').hidden = !active || !valid;
@@ -200,7 +202,7 @@ function hpRenderMatchup() {
     hp('hp-run-simulation').disabled = Boolean(hpState.running) || !adjusted || !valid;
     hp('hp-run-note').textContent = !valid ? 'Choose two different clubs.' : !adjusted
         ? 'Choose a player to edit or enter an extra Elo change. The published projection appears below.'
-        : 'Every remaining game and playoff round uses your changes. Completed games stay fixed.';
+        : 'The simulator estimates each edit across all 31 opponents on home and away ice. Completed games stay fixed.';
     if (!valid) {
         hp('ll-running').hidden = true;
         for (const side of ['a', 'b']) {
@@ -222,10 +224,15 @@ function hpRenderMatchup() {
     const atHome = game && game.home === a.abbrev;
     const scheduled = game && game.home === (atHome ? a : b).abbrev &&
         game.away === (atHome ? b : a).abbrev && venue === (game.neutral ? 'neutral' : atHome ? 'a' : 'b');
-    const before = scheduled ? (atHome ? game.homeProbability : 1 - game.homeProbability)
-        : hpExpected(a[key], b[key], adjustment, params.elo_scale);
-    const p = changeA === changeB ? before
-        : 1 / (1 + (1 - before) / before * 10 ** ((changeB - changeA) / params.elo_scale));
+    let before,p;
+    if (active) {
+        const projected=hpGlicko.matchup(league.glicko,a.abbrev,b.abbrev,venue,scheduled?game:null,hpGlickoEdits().changes);
+        before=projected.before;
+        const manual=Number(hp('hp-shift-a').value)-Number(hp('hp-shift-b').value);
+        p=manual ? 1/(1+(1-projected.p)/projected.p*10**(-manual/params.elo_scale)) : projected.p;
+    } else {
+        p=before=hpExpected(a[key],b[key],adjustment,params.elo_scale);
+    }
     hpBoardOdds(a,b,p,before);
     hp('hp-prob-a').style.width = `${p * 100}%`;
     hp('hp-prob-b').style.width = `${(1 - p) * 100}%`;
@@ -235,11 +242,12 @@ function hpRenderMatchup() {
     hp('hp-matchup-probability').textContent = `${hpPercent(Math.max(p, 1 - p), 2)} ${adjusted ? 'with changes' : 'win chance'}`;
     hp('hp-comparison').textContent = `${a.abbrev} ${hpPercent(before, 2)} → ${hpPercent(p, 2)} (${hpSigned((p - before) * 100)} points)  ·  ${b.abbrev} ${hpPercent(1 - before, 2)} → ${hpPercent(1 - p, 2)} (${hpSigned((before - p) * 100)} points)`;
     const venueText = venue === 'neutral' ? 'Neutral ice' : `${venue === 'a' ? a.name : b.name} home ice`;
-    const context = scheduled ? `${hpDate(game.date)} fixture` : active ? 'Equal-rest rating estimate' : hpModelName(hpState.model);
+    const context = scheduled ? `${hpDate(game.date)} fixture` : active ? 'Equal-rest Glicko projection' : hpModelName(hpState.model);
     hp('hp-matchup-detail').textContent = `${venueText} · ${context} · results through ${hpDate(league.sourceLastGame)}`;
     hp('hp-cross-league-note').textContent = active
-        ? (scheduled ? 'This starts from the dated game forecast, including scheduled rest.' : 'This starts from team ratings fitted to the stack’s equal-rest probabilities.') +
-          ' Changes use separate individual Elo estimates. They do not refit the game models.'
+        ? (scheduled ? 'Glicko uses this fixture’s scheduled rest and projected goalie workload.' :
+          venue==='neutral' ? 'Neutral ice averages the two home designations in log odds.' : 'Glicko uses equal rest and the selected home team.') +
+          ' Lineup edits recalculate the player forecast and team inputs. The season ratings below summarize all matchups.'
         : 'Archived research with historical lineups and ratings.';
     hp('hp-matchup-cards').innerHTML = hpTeamCard(a, changeA, p) + hpTeamCard(b, changeB, 1 - p);
 }
@@ -288,7 +296,7 @@ function hpRenderRosters() {
     teamSelect.value = [...teamSelect.options].some((option) => option.value === previous) ? previous : 'all';
     hp('hp-roster-source').textContent = league.activeModel
         ? hpState.rosters?.currentPlayers
-            ? `Projected lines · individual ratings through ${hpDate(hpState.rosters.meta.lastDate)}. See Matchup Lab for sources.`
+            ? `Projected pool · centered Glicko ratings through ${hpDate(hpState.rosters.meta.lastDate)}. Review players and projected shares in Matchup Lab.`
             : `Archived player Elo through ${hpDate(league.archivedPlayerModel?.sourceLastGame)}.`
         : `Latest model rosters · games through ${hpDate(league.sourceLastGame)}`;
     const ratingKey = `${hpState.model}_elo`;
@@ -306,9 +314,12 @@ function hpFilterPlayers() {
     const projected = league.activeModel && hpState.rosters?.currentPlayers;
     const playerSource = projected ? league.teams.flatMap(t => (projected[t.abbrev] || []).map(p => ({
         ...p, team: t.name, [ratingKey]: p.rating,
-        last_game: hpState.rosters.currentSources[t.abbrev].date
+        last_game: Number.isFinite(p.days) && league.glicko
+            ? new Date(Date.parse(league.glicko.through)+(1-p.days)*86400000).toISOString().slice(0,10)
+            : hpState.rosters.currentSources[t.abbrev].date
     }))) : league.activeModel ? (league.archivedPlayerModel?.players || []) : league.players;
-    document.querySelector('.hp-roster-table th:last-child').textContent = projected ? 'Lineup date' : 'Last game';
+    document.querySelector('.hp-roster-table th:nth-child(4)').textContent = projected ? 'Glicko' : 'Elo';
+    document.querySelector('.hp-roster-table th:last-child').textContent = 'Last game';
     const players = playerSource.filter((player) => (
         (selectedTeam === 'all' || player.team === selectedTeam)
         && (position === 'all' || player.position === position)
@@ -340,18 +351,17 @@ function hpRenderModel() {
         ? `${hpFormat(league.evaluation.currentSeason.games)} games · 95% interval ${hpPercent(league.evaluation.currentSeason.accuracy_ci_low,2)} to ${hpPercent(league.evaluation.currentSeason.accuracy_ci_high,2)}`
         : `${Math.abs(league.metrics.accuracy_delta_combined * 100).toFixed(2)} percentage-point historical accuracy gap`;
     hp('hp-method-explainer').innerHTML = current
-        ? `<article><span>Game picks</span><strong>Nine forecasts, one probability</strong><p>Team Elo, player ratings, shot quality and tree models each inform a home win chance. A logistic regression combines the nine estimates, taking their overlap into account. <a href="nhl_models.html">Try the calculation</a>.</p></article>
-        <article><span>Season forecast</span><strong>From matchups to standings</strong><p>We fit ratings to 992 equal-rest matchups. Results update team strength after each simulated date. Ratings stay fixed in the playoffs. Scheduled game picks use the full stack with rest.</p></article>
-        <article><span>Model comparison</span><strong>One extra correct pick</strong><p>Through Dec 22, 2026 the stack got 1,084 of 1,912 right (56.69%) in a historical replay. The original logistic regression got 1,083. The difference is too small to establish an advantage.</p></article>`
+        ? `<article><span>Game picks</span><strong>Player and Team Glicko</strong><p>Projected players have ratings and a measure of uncertainty. A daily logistic regression combines the player forecast with five team event ratings per side, rest and expected goalie usage. <a href="nhl_models.html">Try the calculation</a>.</p></article>
+        <article><span>Season forecast</span><strong>From matchups to standings</strong><p>Season ratings summarize 992 equal-rest Glicko matchups. Simulated results update strength by date. Ratings stay fixed in the playoffs. Scheduled game picks use the full model and include rest.</p></article>
+        <article><span>Historical replay</span><strong>${hpFormat(league.evaluation.historical.correct)} of ${hpFormat(league.evaluation.historical.games)} correct</strong><p>Through ${hpDate(league.evaluation.historical.last_date)}, the replay reached ${hpPercent(league.evaluation.historical.accuracy,2)}. The 95% Wilson interval is ${hpPercent(league.evaluation.historical.accuracy_ci_low,2)} to ${hpPercent(league.evaluation.historical.accuracy_ci_high,2)}. Several models were compared on these games.</p></article>`
         : '<article><span>Combined Elo</span><strong>Archived transfer experiment</strong><p>Historical shared ratings. Cross-league prediction quality has not been validated.</p></article><article><span>League-only Elo</span><strong>Archived baseline</strong><p>Ratings remain isolated by competition. The displayed aggregate is not an untouched future test.</p></article><article><span>Status</span><strong>Research archive</strong><p>Source dates are preserved. These results are not current season forecasts.</p></article>';
     hp('hp-evaluation-details').hidden = !current;
     if (current) {
         const e = league.evaluation;
         const study = league.archivedPlayerModel?.separatePlayerStudy;
-        const archive = study ? `<h3>Earlier player-model experiment</h3><p>The separate ${hpEscape(study.dataEnd)} player study reported ${hpPercent(study.reportedHoldout.accuracy)} accuracy, ${study.reportedHoldout.log_loss.toFixed(4)} log loss and ${study.reportedHoldout.brier.toFixed(4)} Brier on ${hpFormat(study.reportedHoldout.games)} games. Its validation log loss was ${study.validation.average_log_loss.toFixed(4)}. ${hpFormat(study.holdoutCandidateCount)} finalists were evaluated on the stated holdout. The original code used those test results to select a finalist. It also used game-day participants and goalie minutes that were only known after play. Treat the ${study.completedTrials}-trial search as historical research. The stack estimates availability from earlier games.</p>` : '';
+        const archive = study ? `<h3>Earlier player-model experiment</h3><p>The separate ${hpEscape(study.dataEnd)} player study reported ${hpPercent(study.reportedHoldout.accuracy)} accuracy, ${study.reportedHoldout.log_loss.toFixed(4)} log loss and ${study.reportedHoldout.brier.toFixed(4)} Brier on ${hpFormat(study.reportedHoldout.games)} games. Its validation log loss was ${study.validation.average_log_loss.toFixed(4)}. ${hpFormat(study.holdoutCandidateCount)} finalists were evaluated on the stated holdout. The original code used those test results to select a finalist. It also used game-day participants and goalie minutes that were only known after play. Treat the ${study.completedTrials}-trial search as historical research. Player and Team Glicko estimates availability from earlier games.</p>` : '';
         hp('hp-evaluation-details').innerHTML = `<header><div><p class="hp-kicker">Evaluation scope</p><h3>Probability Quality and Season Checks</h3></div></header><p><strong>${hpEscape(e.performanceNote)}</strong></p><p>${hpEscape(e.protocol)} These historical replays use revised archives. Their accuracy can differ from forecasts recorded before play.</p><p>Log loss and Brier are better when lower. A constant 50% probability scores ${e.coinFlip.log_loss.toFixed(4)} log loss and 0.2500 Brier. The original Elo comparison uses a 32-point home advantage and a step size of 18.</p>
-        <p>In 2025-26 the stack gained 22 correct picks over team Elo. The 95% Wilson interval for its accuracy was 52.18% to 57.55%. The first 600 games of 2026-27 reached 60.67% (56.70% to 64.50%). These are separate samples.</p>
-        <p>For the 2025-26 replay, teams given a 55% to 65% chance won 329 of 640 games. Even sportsbook closing favorites won just 55.44% of games with a favorite. <a href="nhl_models.html">Compare approaches and see why accuracy fell</a>.</p><div class="hp-table-wrap"><table><thead><tr><th>Season</th><th>Games</th><th>Accuracy</th><th>95% interval</th><th>Log loss</th><th>Brier</th></tr></thead><tbody>${e.seasonMetrics.map((m) => `<tr><td>${Math.floor(m.season / 10000)}–${String(m.season % 100).padStart(2, '0')}</td><td>${hpFormat(m.games)}</td><td>${hpPercent(m.accuracy, 2)}</td><td>${hpPercent(m.accuracy_ci_low, 2)} to ${hpPercent(m.accuracy_ci_high, 2)}</td><td>${m.log_loss.toFixed(4)}</td><td>${m.brier.toFixed(4)}</td></tr>`).join('')}</tbody></table></div><h3>2025–26 calibration</h3><p>Predicted home-win probability versus observed home wins. Wilson intervals describe groups of past games. Smaller groups have wider uncertainty.</p><div class="hp-table-wrap"><table><thead><tr><th>Home-probability bin</th><th>Games</th><th>Mean forecast</th><th>Observed home wins</th><th>95% interval</th></tr></thead><tbody>${e.calibration.map((b) => `<tr><td>${hpEscape(b.bucket)}</td><td>${hpFormat(b.games)}</td><td>${hpPercent(b.averageProbability)}</td><td>${hpPercent(b.hitRate)}</td><td>${hpPercent(b.ciLow)} to ${hpPercent(b.ciHigh)}</td></tr>`).join('')}</tbody></table></div>${archive}<h3>Known limits</h3><ul>${league.limitations.map((note) => `<li>${hpEscape(note)}</li>`).join('')}</ul>`;
+        <p>In 2025–26, Glicko picked ${hpFormat(primary.correct)} winners against ${hpFormat(comparison.correct)} for team Elo. Its 95% Wilson interval was ${hpPercent(primary.accuracy_ci_low,2)} to ${hpPercent(primary.accuracy_ci_high,2)}. The current season is a separate replay with ${hpFormat(e.currentSeason.games)} games. <a href="nhl_models.html">Compare approaches and review the calculations</a>.</p><div class="hp-table-wrap"><table><thead><tr><th>Season</th><th>Games</th><th>Accuracy</th><th>95% interval</th><th>Log loss</th><th>Brier</th></tr></thead><tbody>${e.seasonMetrics.map((m) => `<tr><td>${Math.floor(m.season / 10000)}–${String(m.season % 100).padStart(2, '0')}</td><td>${hpFormat(m.games)}</td><td>${hpPercent(m.accuracy, 2)}</td><td>${hpPercent(m.accuracy_ci_low, 2)} to ${hpPercent(m.accuracy_ci_high, 2)}</td><td>${m.log_loss.toFixed(4)}</td><td>${m.brier.toFixed(4)}</td></tr>`).join('')}</tbody></table></div><h3>2025–26 calibration</h3><p>Predicted home-win probability versus observed home wins. Wilson intervals describe groups of past games. Smaller groups have wider uncertainty.</p><div class="hp-table-wrap"><table><thead><tr><th>Home-probability bin</th><th>Games</th><th>Mean forecast</th><th>Observed home wins</th><th>95% interval</th></tr></thead><tbody>${e.calibration.map((b) => `<tr><td>${hpEscape(b.bucket)}</td><td>${hpFormat(b.games)}</td><td>${hpPercent(b.averageProbability)}</td><td>${hpPercent(b.hitRate)}</td><td>${hpPercent(b.ciLow)} to ${hpPercent(b.ciHigh)}</td></tr>`).join('')}</tbody></table></div>${archive}<h3>Known limits</h3><ul>${league.limitations.map((note) => `<li>${hpEscape(note)}</li>`).join('')}</ul>`;
     }
     hp('hp-model-table').innerHTML = hpState.data.leagueOrder.map((key) => {
         const item = hpState.data.leagues[key];
@@ -377,7 +387,7 @@ function hpRenderLeague() {
         ? `Results through ${hpDate(league.sourceLastGame)}. ${!league.upcoming.length ? 'All regular-season games are final.' : edition.stale ? 'This older snapshot excludes later results and lineup changes.' : 'The model updates each morning once game reports are available.'} Lineup edits are hypothetical.`
         : `Ratings and season scenarios through ${hpDate(league.sourceLastGame)}.${league.resultsUpdate ? ' Updated results appear separately on the dashboard and in Model Quality.' : ''}`;
     hp('hp-model-badge').textContent = hpModelName(hpState.model);
-    hp('hp-model-help').textContent = current ? 'Logistic regression combines nine win probabilities. Team ratings update during simulated seasons.' : 'Historical research. Cross-league probabilities are disabled.';
+    hp('hp-model-help').textContent = current ? 'Player ratings follow the projected lineup. Five team ratings, rest and goalie usage complete the game forecast.' : 'Historical research. Cross-league probabilities are disabled.';
     hpRenderDashboard();
     hpChooseTeams();
     hpRenderMatchup();
