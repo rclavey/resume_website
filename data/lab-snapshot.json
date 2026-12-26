@@ -19,8 +19,8 @@
     "stats": "2026-12-12"
   },
   "nhl": {
-    "through": "2026-12-24",
-    "built": "2026-12-25T15:40:09.139607+00:00",
+    "through": "2026-12-25",
+    "built": "2026-12-26T12:08:00.414248+00:00",
     "leaders": [
       [
         "Carolina Hurricanes",
@@ -36,7 +36,7 @@
       ]
     ],
     "runs": 750000,
-    "forecastDate": "2026-12-25",
+    "forecastDate": "2026-12-26",
     "presidents": [
       [
         "Carolina Hurricanes",
@@ -54,8 +54,8 @@
         114.811624
       ]
     ],
-    "forecastStatus": "projection",
+    "forecastStatus": "pregame",
     "modelName": "NHL Player and Team Glicko",
-    "activeModel": "nhl-player-team-glicko-v1-20261225"
+    "activeModel": "nhl-player-team-glicko-v1-20261226"
   }
 }
