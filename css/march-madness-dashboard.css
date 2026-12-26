@@ -1247,7 +1247,7 @@ body {
 @media (max-width: 420px) {
     .mm-dashboard { width: min(100% - 12px, 1320px); }
     .mm-masthead { padding: 22px 16px; }
-    .mm-snapshot-meta { grid-template-columns: 1fr; }
+    .mm-snapshot-meta div { padding: 10px; }
     .mm-metric-strip { grid-template-columns: 1fr; }
     .mm-metric-strip article,
     .mm-metric-strip article:nth-child(odd),

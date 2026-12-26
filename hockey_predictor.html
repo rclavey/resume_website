@@ -5,20 +5,29 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Hockey Predictor | Lavey Lab</title>
     <meta name="description" content="Find a prediction for every remaining NHL regular-season game. Search by team or date, compare win chances and try lineup changes in the Matchup Lab.">
-    <link rel="stylesheet" href="css/styles.css?v=20261214e">
-    <link rel="stylesheet" href="css/hockey-predictor.css?v=20261218g">
+    <link rel="stylesheet" href="css/styles.css?v=20261226nav">
+    <link rel="stylesheet" href="css/hockey-predictor.css?v=20261226nav">
     <link rel="stylesheet" href="css/hockey-picks.css?v=20261218g">
     <link rel="icon" type="image/png" href="images/lavey-lab.png">
     <link rel="stylesheet" href="css/hockey-lineup.css?v=20261214k">
     <link rel="stylesheet" href="css/forecast-notice.css?v=20261223">
+    <link rel="stylesheet" href="css/sport-navigation.css?v=20261226nav">
 </head>
 <body>
     <aside class="forecast-notice" role="note">This is not betting advice.</aside>
     <header></header>
     <main id="main-content" class="hp-app" tabindex="-1">
+        <div class="sport-path">
+            <div><a href="lavey_lab.html"><img src="images/lavey-lab.png" width="36" height="36" alt="">Lavey Lab</a> <span>Hockey</span></div>
+            <nav aria-label="Hockey pages">
+                <a href="hockey_predictor.html" aria-current="page">Predictor</a>
+                <a href="nhl_cup.html">Standings &amp; trophies</a>
+                <a href="nhl_models.html">Model guide</a>
+                <a href="cup_history.html">Cup history</a>
+            </nav>
+        </div>
         <section class="hp-hero" aria-labelledby="hp-title">
             <div class="hp-hero-copy">
-                <p class="hp-kicker"><a href="lavey_lab.html">Lavey Lab</a> &nbsp; / &nbsp; Hockey</p>
                 <h1 id="hp-title">Hockey Predictor</h1>
                 <p>Find a pick for every NHL game, test lineup changes and follow both trophy races.</p>
             </div>
@@ -29,18 +38,20 @@
             </dl>
         </section>
 
+        <nav class="hp-tabs" role="tablist" aria-label="Hockey Predictor sections">
+            <button type="button" role="tab" aria-selected="true" data-hp-view="dashboard">Dashboard</button>
+            <button type="button" role="tab" aria-selected="false" data-hp-view="upcoming">NHL picks</button>
+            <button type="button" role="tab" aria-selected="false" data-hp-view="matchup">Matchup Lab</button>
+            <button type="button" role="tab" aria-selected="false" data-hp-view="simulation">Simulation</button>
+            <button type="button" role="tab" aria-selected="false" data-hp-view="rosters">Rosters</button>
+            <button type="button" role="tab" aria-selected="false" data-hp-view="model">Model Quality</button>
+        </nav>
+
         <aside class="hp-notice" role="note">
             <strong id="hp-status-title">Forecast snapshot.</strong>
             <span id="hp-freshness-note">NHL Player and Team Glicko projects each lineup from earlier games. Lineup edits are hypothetical.</span>
-        </aside>
-
-        <nav class="hp-forecast-links" aria-label="NHL forecast resources">
-            <a href="#upcoming">All NHL game picks</a>
-            <a href="nhl_cup.html">Projected standings &amp; both trophies →</a>
-            <a href="nhl_models.html">How the game models work</a>
-            <a href="cup_history.html">Historical Elo tests</a>
             <span>Shot data by <a href="https://moneypuck.com/data.htm">MoneyPuck.com</a></span>
-        </nav>
+        </aside>
 
         <section class="hp-context" aria-label="Predictor controls">
             <label>
@@ -57,15 +68,6 @@
                 <small id="hp-model-help">Ratings carry with players and teams between competitions.</small>
             </div>
         </section>
-
-        <nav class="hp-tabs" role="tablist" aria-label="Hockey Predictor sections">
-            <button type="button" role="tab" aria-selected="true" data-hp-view="dashboard">Dashboard</button>
-            <button type="button" role="tab" aria-selected="false" data-hp-view="upcoming">NHL Game Picks</button>
-            <button type="button" role="tab" aria-selected="false" data-hp-view="matchup">Matchup Lab</button>
-            <button type="button" role="tab" aria-selected="false" data-hp-view="simulation">Season Simulation</button>
-            <button type="button" role="tab" aria-selected="false" data-hp-view="rosters">Rosters &amp; Ratings</button>
-            <button type="button" role="tab" aria-selected="false" data-hp-view="model">Model Quality</button>
-        </nav>
 
         <div id="hp-loading" class="hp-loading" role="status" aria-live="polite">Loading ratings and simulations…</div>
 
@@ -410,7 +412,7 @@
         </section>
     </main>
     <footer><p>&copy; 2026 Richard Lavey. All rights reserved.</p></footer>
-    <script src="js/includeHeader.js?v=20261214e"></script>
+    <script src="js/includeHeader.js?v=20261226nav"></script>
     <script src="js/nhlEdition.js?v=20261220"></script>
     <script src="js/hockeyPredictor.js?v=20261225g"></script>
     <script src="js/hockeyArchives.js?v=20261214j"></script>

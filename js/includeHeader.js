@@ -31,7 +31,7 @@ const siteAppearance = (() => {
 })();
 
 function includeHeader() {
-    fetch('header.html?v=20261218ufc', { cache: 'no-cache' })
+    fetch('header.html?v=20261226nav', { cache: 'no-cache' })
         .then(response => {
             if (!response.ok) {
                 throw new Error(`Header request failed: ${response.status}`);
@@ -61,10 +61,10 @@ function initializeNavigation() {
         if (linkPage === 'ios_apps.html' && (appDetail || currentPage === 'apps.html')) {
             link.classList.add('active');
             link.setAttribute('aria-current', appDetail ? 'location' : 'page');
-        } else if (linkPage === currentPage && (currentPage !== 'lavey_lab.html' || lab?.contains(link))) {
+        } else if (linkPage === currentPage || link.dataset.pages?.split(' ').includes(currentPage)) {
             if (lab?.contains(link)) lab.classList.add('in-lab');
             link.classList.add('active');
-            link.setAttribute('aria-current', 'page');
+            link.setAttribute('aria-current', linkPage === currentPage ? 'page' : 'location');
         }
     });
 
@@ -85,11 +85,25 @@ function initializeNavigation() {
     });
 
     nav.addEventListener('keydown', event => {
-        if (event.key !== 'Escape' || toggle.offsetParent === null) {
-            return;
+        if (toggle.offsetParent !== null) {
+            if (event.key === 'Escape') {
+                closeNavigation();
+                toggle.focus();
+            }
+        } else if (lab?.contains(event.target)) {
+            if (event.key === 'Escape') {
+                lab.classList.add('dismissed');
+                lab.querySelector('a').focus();
+            } else if (event.key === 'ArrowDown' && event.target === lab.querySelector('a')) {
+                event.preventDefault();
+                lab.classList.remove('dismissed');
+                lab.querySelector(':scope > ul a').focus();
+            }
         }
-        closeNavigation();
-        toggle.focus();
+    });
+    lab?.addEventListener('pointerenter', () => lab.classList.remove('dismissed'));
+    lab?.addEventListener('focusout', event => {
+        if (!lab.contains(event.relatedTarget)) lab.classList.remove('dismissed');
     });
 
     menu.addEventListener('click', event => {

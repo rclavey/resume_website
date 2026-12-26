@@ -3,43 +3,47 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>March Madness Predictor | Richard Lavey</title>
+    <title>March Madness Archive | Lavey Lab</title>
     <meta name="description" content="Interactive 2026 NCAA men's tournament Elo ratings, matchup projections, bracket picks, player ratings, and Monte Carlo advancement probabilities.">
-    <link rel="stylesheet" href="css/styles.css?v=20261214e">
-    <link rel="stylesheet" href="css/march-madness-dashboard.css?v=20261214e">
+    <link rel="stylesheet" href="css/styles.css?v=20261226nav">
+    <link rel="stylesheet" href="css/march-madness-dashboard.css?v=20261226nav">
     <link rel="icon" type="image/png" href="images/lavey-lab.png">
     <link rel="stylesheet" href="css/forecast-notice.css?v=20261223">
+    <link rel="stylesheet" href="css/sport-navigation.css?v=20261226nav">
 </head>
 <body>
     <aside class="forecast-notice" role="note">This is not betting advice.</aside>
     <header></header>
     <main id="main-content" class="mm-dashboard" tabindex="-1">
+        <div class="sport-path">
+            <div><a href="lavey_lab.html"><img src="images/lavey-lab.png" width="36" height="36" alt="">Lavey Lab</a> <span>College Basketball</span></div>
+        </div>
         <section class="mm-masthead" aria-labelledby="mm-title">
             <div>
-                <p class="mm-eyebrow"><a href="lavey_lab.html">Lavey Lab</a> &nbsp;/&nbsp; 2026 tournament archive</p>
+                <p class="mm-eyebrow">2026 tournament archive</p>
                 <h1 id="mm-title">March Madness Predictor</h1>
-                <p class="mm-intro">Team and player Elo ratings, neutral-court matchup forecasts, a complete model-picked bracket, and Monte Carlo advancement probabilities for the 2026 NCAA men's tournament.</p>
+                <p class="mm-intro">Revisit the 2026 men’s bracket, compare teams and see their chances of reaching each round.</p>
             </div>
             <dl class="mm-snapshot-meta">
-                <div><dt>Prediction generated</dt><dd id="snapshot-generated">Loading</dd></div>
+                <div><dt>Forecast date</dt><dd id="snapshot-generated">Loading</dd></div>
                 <div><dt>Ratings frozen</dt><dd id="snapshot-cutoff">Loading</dd></div>
             </dl>
         </section>
 
-        <aside class="mm-disclaimer" role="note">
-            <strong>Model disclaimer</strong>
-            <span>Tournament outcomes are uncertain. Historical performance does not guarantee future results.</span>
-        </aside>
-
         <nav class="mm-tabs" aria-label="March Madness analytics sections" role="tablist">
             <button type="button" role="tab" aria-selected="true" aria-controls="overview-panel" data-mm-view="overview">Overview</button>
-            <button type="button" role="tab" aria-selected="false" aria-controls="teams-panel" data-mm-view="teams">Team Ratings</button>
-            <button type="button" role="tab" aria-selected="false" aria-controls="matchup-panel" data-mm-view="matchup">Matchup Lab</button>
+            <button type="button" role="tab" aria-selected="false" aria-controls="teams-panel" data-mm-view="teams">Teams</button>
+            <button type="button" role="tab" aria-selected="false" aria-controls="matchup-panel" data-mm-view="matchup">Matchup</button>
             <button type="button" role="tab" aria-selected="false" aria-controls="bracket-panel" data-mm-view="bracket">Bracket</button>
             <button type="button" role="tab" aria-selected="false" aria-controls="simulation-panel" data-mm-view="simulation">Simulation</button>
             <button type="button" role="tab" aria-selected="false" aria-controls="players-panel" data-mm-view="players">Players</button>
             <button type="button" role="tab" aria-selected="false" aria-controls="model-panel" data-mm-view="model">Model</button>
         </nav>
+
+        <aside class="mm-disclaimer" role="note">
+            <strong>Model disclaimer</strong>
+            <span>Tournament outcomes are uncertain. Historical performance does not guarantee future results.</span>
+        </aside>
 
         <div id="mm-loading" class="mm-loading" role="status" aria-live="polite">Loading March Madness Predictor...</div>
 
@@ -282,8 +286,8 @@
     </dialog>
 
     <footer><p>&copy; 2024 Richard Lavey</p></footer>
-    <script src="js/includeHeader.js?v=20261214e"></script>
+    <script src="js/includeHeader.js?v=20261226nav"></script>
     <script src="js/vendor/chart.umd.min.js?v=4.5.1"></script>
-    <script src="js/marchMadnessDashboard.js?v=20261214e"></script>
+    <script src="js/marchMadnessDashboard.js?v=20261226nav"></script>
 </body>
 </html>

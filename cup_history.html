@@ -6,21 +6,30 @@
     <title>Stanley Cup backtests | Lavey Lab</title>
     <meta name="description" content="See who Elo would have picked in every NHL season, from the first league championship to the 2026 Stanley Cup. Compare favorites, champions and chance.">
     <link rel="canonical" href="https://rclavey.github.io/resume_website/cup_history.html">
-    <link rel="stylesheet" href="css/styles.css?v=20261214e">
+    <link rel="stylesheet" href="css/styles.css?v=20261226nav">
     <link rel="stylesheet" href="css/cup-history.css?v=20261214j">
-    <script defer src="js/includeHeader.js?v=20261214e"></script>
+    <script defer src="js/includeHeader.js?v=20261226nav"></script>
     <script defer src="js/cupHistory.js?v=20261214j"></script>
     <link rel="icon" type="image/png" href="images/lavey-lab.png">
     <link rel="stylesheet" href="css/forecast-notice.css?v=20261223">
+    <link rel="stylesheet" href="css/sport-navigation.css?v=20261226nav">
 </head>
 <body>
 <aside class="forecast-notice" role="note">This is not betting advice.</aside>
 <header></header>
 <main class="cup" id="main-content" tabindex="-1">
+    <div class="sport-path">
+        <div><a href="lavey_lab.html"><img src="images/lavey-lab.png" width="36" height="36" alt="">Lavey Lab</a> <span>Hockey</span></div>
+        <nav aria-label="Hockey pages">
+            <a href="hockey_predictor.html">Predictor</a>
+            <a href="nhl_cup.html">Standings &amp; trophies</a>
+            <a href="nhl_models.html">Model guide</a>
+            <a href="cup_history.html" aria-current="page">Cup history</a>
+        </nav>
+    </div>
     <section class="cup-head">
-        <p><a href="lavey_lab.html">Lavey Lab</a> &nbsp;/&nbsp; <a href="hockey_predictor.html">NHL predictor</a></p>
         <h1>Could Elo pick the Cup winner?</h1>
-        <p>Replay 108 NHL seasons with the historical Elo model. For the nine-model forecast, see the <a href="nhl_cup.html">2027 Cup race</a> and <a href="nhl_models.html">how the stack works</a>.</p>
+        <p>Replay 108 NHL seasons with the historical Elo model. Compare the favorites with the teams that actually won.</p>
     </section>
     <p id="cup-loading" role="status">Loading season results…</p>
     <section id="cup-body" hidden aria-label="Stanley Cup history">

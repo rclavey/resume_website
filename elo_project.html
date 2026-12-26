@@ -3,23 +3,31 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>UFC Fight Predictor | Lavey Lab</title>
+    <title>MMA Rankings &amp; History | Lavey Lab</title>
     <link rel="canonical" href="https://rclavey.github.io/resume_website/elo_project.html">
     <meta name="description" content="UFC fighter histories, upcoming fight forecasts, Elo comparisons, and a chronological evaluation of a statistical prediction model, with source coverage and forecast eligibility explained.">
-    <link rel="stylesheet" href="css/styles.css?v=20261214e">
-    <link rel="stylesheet" href="css/ufc-dashboard.css?v=20261218a">
+    <link rel="stylesheet" href="css/styles.css?v=20261226nav">
+    <link rel="stylesheet" href="css/ufc-dashboard.css?v=20261226nav">
     <link rel="icon" type="image/png" href="images/lavey-lab.png">
     <link rel="stylesheet" href="css/forecast-notice.css?v=20261223">
+    <link rel="stylesheet" href="css/sport-navigation.css?v=20261226nav">
 </head>
 <body>
     <aside class="forecast-notice" role="note">This is not betting advice.</aside>
     <header></header>
     <main id="main-content" class="ufc-dashboard" tabindex="-1">
+        <div class="sport-path">
+            <div><a href="lavey_lab.html"><img src="images/lavey-lab.png" width="36" height="36" alt="">Lavey Lab</a> <span>MMA</span></div>
+            <nav aria-label="MMA pages">
+                <a href="ufc_research.html">UFC predictor</a>
+                <a href="elo_project.html" aria-current="page">Elo &amp; fight history</a>
+            </nav>
+        </div>
         <section class="ufc-masthead" aria-labelledby="ufc-title">
             <div>
-                <p class="dashboard-eyebrow"><a href="lavey_lab.html">Lavey Lab</a> &nbsp;/&nbsp; Mixed martial arts</p>
-                <h1 id="ufc-title">UFC Fight Predictor</h1>
-                <p class="dashboard-intro">Explore fighter histories, rankings and the original December forecasts. The new predictor keeps those picks on record for comparison.</p>
+                <p class="dashboard-eyebrow">Original UFC forecasts</p>
+                <h1 id="ufc-title">MMA Rankings &amp; History</h1>
+                <p class="dashboard-intro">Look up a fighter’s Elo history, compare the original models and revisit the December fight cards.</p>
             </div>
             <dl class="snapshot-meta">
                 <div>
@@ -33,17 +41,14 @@
             </dl>
         </section>
 
-        <section class="ufc-new-study" aria-label="New UFC predictor">
-            <div>
-                <strong>New model &nbsp;·&nbsp; December 18, 2026</strong>
-                <p>What changes when we add a fighter’s earlier opponents and professional record to pre-fight Elo?</p>
-            </div>
-            <div class="ufc-study-links">
-                <a href="ufc_research.html#matchup">Compare fighters</a>
-                <a href="ufc_research.html#cards">New card picks</a>
-                <a href="ufc_research.html#results">834-fight test</a>
-            </div>
-        </section>
+        <nav class="dashboard-tabs" aria-label="MMA analytics sections" role="tablist">
+            <button type="button" role="tab" aria-selected="true" aria-controls="overview-panel" data-dashboard-view="overview">Overview</button>
+            <button type="button" role="tab" aria-selected="false" aria-controls="leaderboard-panel" data-dashboard-view="leaderboard">Rankings</button>
+            <button type="button" role="tab" aria-selected="false" aria-controls="matchup-panel" data-dashboard-view="matchup">Matchup Lab</button>
+            <button type="button" role="tab" aria-selected="false" aria-controls="cards-panel" data-dashboard-view="cards">Fight Cards</button>
+            <button type="button" role="tab" aria-selected="false" aria-controls="models-panel" data-dashboard-view="models">Models</button>
+            <button type="button" role="tab" aria-selected="false" aria-controls="methodology-panel" data-dashboard-view="methodology">Methods</button>
+        </nav>
 
         <aside class="analytics-disclaimer" role="note">
             <strong id="snapshot-status">Data coverage</strong>
@@ -60,15 +65,6 @@
             <div><span>Latest result</span><strong id="organization-latest">-</strong></div>
             <div id="organization-primary-badge" class="promotion-badge">Primary focus</div>
         </section>
-
-        <nav class="dashboard-tabs" aria-label="MMA analytics sections" role="tablist">
-            <button type="button" role="tab" aria-selected="true" aria-controls="overview-panel" data-dashboard-view="overview">Overview</button>
-            <button type="button" role="tab" aria-selected="false" aria-controls="leaderboard-panel" data-dashboard-view="leaderboard">Leaderboard</button>
-            <button type="button" role="tab" aria-selected="false" aria-controls="matchup-panel" data-dashboard-view="matchup">Matchup Lab</button>
-            <button type="button" role="tab" aria-selected="false" aria-controls="cards-panel" data-dashboard-view="cards">Fight Cards</button>
-            <button type="button" role="tab" aria-selected="false" aria-controls="models-panel" data-dashboard-view="models">Model Explorer</button>
-            <button type="button" role="tab" aria-selected="false" aria-controls="methodology-panel" data-dashboard-view="methodology">Methodology</button>
-        </nav>
 
         <div id="dashboard-loading" class="dashboard-loading" role="status" aria-live="polite">Loading UFC analytics...</div>
 
@@ -595,7 +591,7 @@
         </section>
     </main>
     <footer><p>&copy; 2024 Richard Lavey</p></footer>
-    <script src="js/includeHeader.js?v=20261218ufc"></script>
+    <script src="js/includeHeader.js?v=20261226nav"></script>
     <script src="js/vendor/chart.umd.min.js?v=4.5.1"></script>
     <script src="js/ufcModel.js?v=20261214"></script>
     <script src="js/ufcDashboard.js?v=20261223a"></script>

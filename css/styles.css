@@ -493,7 +493,7 @@ footer p {
 
 .featured-project-list {
     display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-columns: repeat(2, minmax(0, 1fr));
     border-top: 1px solid var(--line-strong);
     border-bottom: 1px solid var(--line-strong);
 }
@@ -1574,7 +1574,7 @@ pre {
 .nav-menu .lab-nav.in-lab > a,
 .nav-menu .lab-nav > a:hover { color: white; background: #114fb8; border-color: #114fb8; }
 .project-card.lab-project::before { background: #1362e8; }
-.project-card.lab-project a { color: var(--link); text-decoration-color: #87b8ff; }
+.project-card.lab-project h2 a { color: var(--link); text-decoration-color: #87b8ff; }
 @media (min-width: 761px) {
     .nav-menu > li > ul {
         top: 100%;
@@ -1638,11 +1638,11 @@ html[data-theme="dark"] :is(.button-link, .app-store-link):hover { background: v
     .nav-toggle { order: 2; display: inline-flex; }
     nav .nav-menu { order: 3; display: none; width: 100%; padding: 6px 0 14px; }
     nav .nav-menu.is-open {
-        display: grid; gap: 2px; align-items: stretch; max-height: calc(100dvh - 76px);
+        display: grid; grid-template-columns: minmax(0, 1fr); gap: 2px; align-items: stretch; max-height: calc(100dvh - 76px);
         overflow-y: auto; overscroll-behavior: contain;
     }
     nav .nav-menu > li > ul, nav .nav-menu .lab-nav > ul {
-        position: static; display: grid; background: transparent; box-shadow: none; border: 0;
+        position: static; display: grid; grid-template-columns: minmax(0, 1fr); background: transparent; box-shadow: none; border: 0;
         padding: 0 0 0 15px; min-width: 0; max-height: none;
     }
     nav .nav-menu > li > ul::before { display: none; }
@@ -1665,3 +1665,93 @@ html[data-theme="dark"] :is(.button-link, .app-store-link):hover { background: v
 }
 
 .projects-page .project-card.lab-project { grid-column: 1 / -1; }
+
+/* The same sport choices appear on the home, Projects and Lavey Lab pages. */
+.featured-lab {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 20px;
+    align-items: center;
+    border-top: 1px solid var(--line-strong);
+    padding: 18px 0;
+}
+.featured-lab h3 { margin: 0; }
+.featured-lab h3 a { color: var(--link); text-decoration: none; }
+.featured-lab h3 a:hover { text-decoration: underline; }
+.sport-links {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 12px;
+}
+.sport-links a {
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+    align-content: center;
+    align-items: center;
+    gap: 4px 12px;
+    padding: 16px;
+    color: var(--ink);
+    text-decoration: none;
+    background: var(--paper);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    line-height: 1.3;
+}
+.sport-links strong { font-size: 1.08rem; letter-spacing: -.02em; }
+.sport-links small, .lab-nav ul small { display: block; color: var(--muted); font-size: .875rem; font-weight: 500; }
+.sport-links a::after {
+    content: "";
+    grid-area: 1 / 3 / 3;
+    width: 10px;
+    height: 10px;
+    border: solid var(--link);
+    border-width: 2px 2px 0 0;
+    transform: rotate(45deg);
+    margin-right: 3px;
+}
+.sport-links a:hover, .lab-nav ul a:is(:hover, [aria-current]) {
+    background: var(--blue-soft);
+    border-color: var(--link);
+    color: var(--link);
+}
+:is(.lab-nav ul, .sport-links) a[href="hockey_predictor.html"] { --symbol: url("../images/hockey.svg"); --accent: var(--link); }
+:is(.lab-nav ul, .sport-links) a[href="ufc_research.html"] { --symbol: url("../images/mma.svg"); --accent: var(--coral); }
+:is(.lab-nav ul, .sport-links) a[href="march_madness_predictor.html"] { --symbol: url("../images/basketball.svg"); --accent: var(--gold); }
+.sport-links a::before, .lab-nav ul a::before {
+    content: "";
+    grid-area: 1 / 1 / 3;
+    width: 2.25rem;
+    aspect-ratio: 1;
+    background: var(--accent);
+    mask: var(--symbol) center / contain no-repeat;
+}
+.nav-menu .lab-nav ul { min-width: 266px; grid-template-columns: minmax(0, 1fr); }
+.lab-nav ul a {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    align-items: center;
+    gap: 3px 12px;
+    line-height: 1.35;
+}
+.lab-nav ul a::before { width: 1.75rem; }
+@media (min-width: 1011px) {
+    .lab-nav.dismissed > ul { display: none; }
+    .lab-nav > a::after {
+        content: "";
+        display: inline-block;
+        width: .45em;
+        height: .45em;
+        margin: 0 .12em .2em .55em;
+        border: solid currentColor;
+        border-width: 0 2px 2px 0;
+        transform: rotate(45deg);
+    }
+}
+@media (max-width: 1100px) {
+    .featured-lab { grid-template-columns: 1fr; gap: 12px; }
+    .sport-links a { padding: 13px; gap: 4px 9px; }
+    .sport-links a::before { width: 1.85rem; }
+}
+@media (max-width: 850px) {
+    .sport-links { grid-template-columns: 1fr; gap: 8px; }
+}

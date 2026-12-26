@@ -156,7 +156,11 @@ function setView(view, updateHash = true) {
         if (button.getAttribute('role') === 'tab') button.setAttribute('aria-selected', String(button.dataset.mmView === next));
     });
     document.querySelectorAll('[data-mm-panel]').forEach(panel => { panel.hidden = panel.dataset.mmPanel !== next; });
-    if (updateHash) history.replaceState(null, '', `#${next}`);
+    if (updateHash) {
+        history.replaceState(null, '', `#${next}`);
+        // A tab can be selected from far down the bracket or the player list.
+        byId(`${next}-panel`).scrollIntoView({block: 'start', behavior: 'instant'});
+    }
     renderView(next);
 }
 

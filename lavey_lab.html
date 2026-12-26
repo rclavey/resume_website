@@ -4,11 +4,11 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Lavey Lab | Sports predictions by Richard Lavey</title>
-    <meta name="description" content="Compare UFC fighters, test NHL roster changes, explore NHL standings and trophy odds and check how Richard Lavey's models fared against past results.">
+    <meta name="description" content="Explore NHL picks and trophy odds, compare UFC fighters and revisit the 2026 March Madness bracket with Richard Lavey’s sports models.">
     <link rel="canonical" href="https://rclavey.github.io/resume_website/lavey_lab.html">
-    <link rel="stylesheet" href="css/styles.css?v=20261214e">
-    <link rel="stylesheet" href="css/lavey-lab.css?v=20261214e">
-    <script defer src="js/includeHeader.js?v=20261218ufc"></script>
+    <link rel="stylesheet" href="css/styles.css?v=20261226nav">
+    <link rel="stylesheet" href="css/lavey-lab.css?v=20261226nav">
+    <script defer src="js/includeHeader.js?v=20261226nav"></script>
     <script defer src="js/nhlEdition.js?v=20261220"></script>
     <script defer src="js/laveyLab.js?v=20261220"></script>
     <link rel="icon" type="image/png" href="images/lavey-lab.png">
@@ -19,11 +19,16 @@
     <header></header>
     <main id="main-content" class="lab" tabindex="-1">
         <section class="lab-hero" aria-labelledby="lab-title">
-            <div>
+            <div class="lab-heading">
                 <p class="lab-label">Sports predictions by Richard Lavey</p>
                 <h1 id="lab-title"><img class="lab-symbol" width="86" height="86" src="images/lavey-lab.png" alt=""><span class="lab-wordmark">Lavey <span>Lab</span></span></h1>
-                <p class="lab-intro">Who will win the 2027 Stanley Cup? Standings &amp; both trophies, test a lineup change or compare two fighters.</p>
+                <p class="lab-intro">Compare matchups, explore season forecasts and see how the models did in past games and fights.</p>
             </div>
+            <nav class="sport-links" aria-label="Lavey Lab sports">
+                <a href="hockey_predictor.html"><strong>Hockey</strong><small>NHL picks, lineups &amp; standings</small></a>
+                <a href="ufc_research.html"><strong>MMA</strong><small>UFC picks, rankings &amp; history</small></a>
+                <a href="march_madness_predictor.html"><strong>College Basketball</strong><small>2026 March Madness archive</small></a>
+            </nav>
             <div class="lab-demo" hidden>
                 <div class="lab-grid" aria-hidden="true"></div>
                 <div>
@@ -36,53 +41,22 @@
         </section>
         <div class="lab-sports">
             <section class="lab-sport" id="nhl" aria-labelledby="lab-nhl">
-                <p class="lab-label">Ice hockey</p>
-                <h2 id="lab-nhl"><a href="hockey_predictor.html">NHL predictor <span aria-hidden="true">↗</span></a></h2>
-                <p>NHL Player and Team Glicko combines individual ratings with projected lineups, team performance and rest. Try a roster change or explore both trophy races.</p>
-                <div class="lab-stat">
-                    <h3>2027 Stanley Cup chances</h3>
-                    <p class="lab-date">Check the data date in the NHL predictor.</p>
-                    <ol></ol>
-                    <p class="lab-note" id="lab-season-leader" hidden></p>
-                    <p class="lab-note" id="lab-cup-basis">Top three teams by share of simulated championships.</p>
-                    <p class="lab-note">Shot data by <a href="https://moneypuck.com/data.htm">MoneyPuck.com</a></p>
-                </div>
-                <div class="lab-actions">
-                    <a class="lab-open" href="nhl_cup.html">Standings &amp; both trophies <span aria-hidden="true">→</span></a>
-                    <a href="hockey_predictor.html#upcoming">Game picks</a>
-                    <a href="hockey_predictor.html#matchup">Lineup lab</a>
-                    <a href="nhl_models.html">How it works</a>
-                    <a href="cup_history.html">Cup history</a>
-                    <a href="hockey_predictor.html#model">Backtest</a>
-                </div>
+                <p class="lab-label">NHL</p>
+                <h2 id="lab-nhl">2027 Stanley Cup chances</h2>
+                <p class="lab-date">Check the data date in the NHL predictor.</p>
+                <ol></ol>
+                <p class="lab-note" id="lab-season-leader" hidden></p>
+                <p class="lab-note" id="lab-cup-basis">Top three teams by share of simulated championships.</p>
+                <p class="lab-note">Shot data by <a href="https://moneypuck.com/data.htm">MoneyPuck.com</a></p>
             </section>
             <section class="lab-sport" id="ufc" aria-labelledby="lab-ufc">
-                <p class="lab-label">Mixed martial arts</p>
-                <h2 id="lab-ufc"><a href="ufc_research.html">UFC predictor <span aria-hidden="true">↗</span></a></h2>
-                <p>Compare two fighters using pre-fight Elo, opponent strength and their earlier professional records. See how the new model fared on the same 834 fights as the original.</p>
-                <div class="lab-stat">
-                    <h3>Highest Elo among recent fighters</h3>
-                    <p class="lab-date">Check the data date in the UFC predictor.</p>
-                    <ol></ol>
-                    <p class="lab-note">At least one UFC appearance in the prior 730 days. Retired fighters can still qualify.</p>
-                </div>
-                <div class="lab-actions">
-                    <a class="lab-open" href="ufc_research.html#matchup">Compare fighters <span aria-hidden="true">→</span></a>
-                    <a href="ufc_research.html#cards">Fight cards</a>
-                    <a href="ufc_research.html#rankings">Fighter rankings</a>
-                    <a href="elo_project.html#leaderboard">Full Elo leaderboard</a>
-                    <a href="ufc_research.html#results">Accuracy and 95% intervals</a>
-                    <a href="elo_project.html#models">Original models</a>
-                </div>
+                <p class="lab-label">UFC</p>
+                <h2 id="lab-ufc">Top fighters by Elo rating</h2>
+                <p class="lab-date">Check the data date in the UFC predictor.</p>
+                <ol></ol>
+                <p class="lab-note">At least one UFC appearance in the prior 730 days. Retired fighters can still qualify.</p>
             </section>
         </div>
-        <section class="lab-archive" aria-labelledby="archive-title">
-            <div>
-                <p class="lab-label">College basketball archive</p>
-                <h2 id="archive-title"><a href="march_madness_predictor.html">March Madness 2026 <span aria-hidden="true">↗</span></a></h2>
-            </div>
-            <p>Revisit the men’s bracket with ratings frozen before the tournament.</p>
-        </section>
     </main>
     <footer><p>&copy; 2026 Richard Lavey</p></footer>
 </body>

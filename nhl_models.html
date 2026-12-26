@@ -7,16 +7,26 @@
     <meta name="description" content="See how NHL Player and Team Glicko uses projected lineups, compare 75 methods and check the results against sportsbook favorites.">
     <link rel="canonical" href="https://rclavey.github.io/resume_website/nhl_models.html">
     <link rel="icon" type="image/png" href="images/lavey-lab.png">
-    <link rel="stylesheet" href="css/styles.css?v=20261214e">
+    <link rel="stylesheet" href="css/styles.css?v=20261226nav">
     <link rel="stylesheet" href="css/nhl-models.css?v=20261225gl1">
-    <script defer src="js/includeHeader.js?v=20261214e"></script>
+    <script defer src="js/includeHeader.js?v=20261226nav"></script>
     <script defer src="js/nhlModels.js?v=20261225gl1"></script>
     <link rel="stylesheet" href="css/forecast-notice.css?v=20261223">
+    <link rel="stylesheet" href="css/sport-navigation.css?v=20261226nav">
 </head>
 <body>
 <aside class="forecast-notice" role="note">This is not betting advice.</aside>
 <header></header>
 <main class="models" id="main-content" tabindex="-1">
+    <div class="sport-path">
+        <div><a href="lavey_lab.html"><img src="images/lavey-lab.png" width="36" height="36" alt="">Lavey Lab</a> <span>Hockey</span></div>
+        <nav aria-label="Hockey pages">
+            <a href="hockey_predictor.html">Predictor</a>
+            <a href="nhl_cup.html">Standings &amp; trophies</a>
+            <a href="nhl_models.html" aria-current="page">Model guide</a>
+            <a href="cup_history.html">Cup history</a>
+        </nav>
+    </div>
     <section class="model-hero">
         <svg aria-hidden="true" viewBox="0 0 400 250" fill="none">
             <g stroke="#a9d9ff" stroke-width="2" opacity=".38">
@@ -31,14 +41,13 @@
             <circle cx="310" cy="109" r="9" fill="#92f2d7"/>
             <path d="M328 115l28 9-28 3" fill="#92f2d7"/>
         </svg>
-        <div class="model-date"><a href="lavey_lab.html">Lavey Lab</a> / December 25, 2026</div>
+        <div class="model-date">Model guide · December 25, 2026</div>
         <h1>NHL Player and Team Glicko</h1>
         <p>Who is likely to play tonight? The forecast starts with the players, then weighs how each team plays, who might start in goal and how much rest each side has.</p>
         <div class="model-links">
             <a href="#drop">Why accuracy fell</a>
             <a href="#lookup">Compare 75 models</a>
             <a href="hockey_predictor.html#upcoming">Game picks</a>
-            <a href="nhl_cup.html">Standings &amp; trophy odds</a>
         </div>
     </section>
     <div class="model-pair">

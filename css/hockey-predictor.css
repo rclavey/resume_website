@@ -562,11 +562,5 @@ html[data-theme="dark"] .hp-history {
 
 #hp-chart .hp-dense .hp-curve { stroke-width: 1.35; }
 
-.hp-forecast-links { display:flex; flex-wrap:wrap; align-items:center; gap:8px 20px; margin:14px 0 20px; font-size:.9375rem; }
-.hp-forecast-links a { font-weight:700; color:var(--link); }
-.hp-forecast-links span { margin-left:auto; font-size:.875rem; color:var(--hp-muted); }
 #hp-archive-update { margin:0 0 18px; }
-@media (max-width:760px) {
-    .hp-forecast-links { gap:6px 16px; }
-    .hp-forecast-links span { width:100%; }
-}
+.hp-notice a { color: inherit; text-decoration-color: currentColor; }
