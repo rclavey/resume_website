@@ -1,0 +1,139 @@
+/* Basketball shares the site theme and the same sport navigation as hockey. */
+#main-content.hoops{width:min(1160px,100% - 40px);margin:auto;padding:16px 0 52px!important;font-variant-numeric:tabular-nums;line-height:1.52}
+.hoops [hidden]{display:none!important}
+.hoops :is(.head,.row,.controls,.basket-tabs,.switch,.bar-text){display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.hoops .head,.hoops .bar-text{justify-content:space-between}
+.hoops .head{gap:12px 20px}
+.hoops h1,.hoops h2,.hoops h3,.hoops p{margin:0!important;max-width:none}
+.hoops h1,.hoops h2,.hoops h3{line-height:1.13;color:var(--ink);letter-spacing:-.035em}
+.hoops h1{color:white!important;font-size:clamp(2.8rem,5.4vw,4.8rem)!important;letter-spacing:-.058em}
+.hoops h2{font-size:clamp(1.48rem,2.7vw,2rem)!important}
+.hoops h3{font-size:1.22rem!important}
+.hoops p{color:var(--ink-soft);margin-top:10px!important}
+.hoops p+p{margin-top:12px!important}
+.hoops a{color:var(--link);font-weight:680;text-underline-offset:.18em}
+.hoops .eyebrow,.hoops .stat>span:first-child{color:var(--link);font-size:.79rem;font-weight:800;letter-spacing:.105em;text-transform:uppercase;margin-bottom:6px}
+.hoops .hero-board{overflow:hidden;border-radius:16px;color:white;background:linear-gradient(110deg,#081e40,#123e80);display:grid;grid-template-columns:minmax(0,1fr) minmax(275px,31%);align-items:center;gap:20px;position:relative;padding:clamp(25px,3vw,36px)}
+.hoops .hero-board::before{content:"";position:absolute;width:380px;height:380px;border:2px solid #91c4ff2b;border-radius:50%;top:50%;left:67%;transform:translate(-50%,-50%);background:radial-gradient(circle,transparent 0 17%,#91c4ff25 17.1% 17.65%,transparent 17.8%),linear-gradient(90deg,transparent 49.7%,#91c4ff25 49.8% 50.2%,transparent 50.3%);pointer-events:none}
+.hoops .hero-copy,.hoops .stat{position:relative}
+.hoops .hero-copy p{max-width:54ch;color:#daeaff;font-size:1.04rem}
+.hoops .hero-copy .eyebrow{color:#ffcd88}
+.hoops .stat{display:grid;text-decoration:none;color:#e2f0ff;border-left:1px solid #9ac6fd66;padding:4px 0 4px clamp(18px,3vw,42px);line-height:1.28;font-weight:500;font-size:.95rem}
+.hoops .stat>span:first-child{color:#a9d8ff;margin:0;font-size:.75rem}
+.hoops .stat strong{font-weight:790;letter-spacing:-.045em;font-size:clamp(2.5rem,4vw,3.3rem);color:white}
+.hoops .stat b{margin-top:10px;font-size:.93rem;color:#bde5ff}
+.hoops .stat:hover b{text-decoration:underline}
+.hoops .basket-tabs{position:sticky;top:var(--nav-bottom);z-index:5;margin:16px 0;padding:5px;gap:5px;background:var(--paper);border:1px solid var(--line);border-radius:12px;box-shadow:var(--soft-shadow)}
+.hoops :is(button,input,select){min-height:42px;min-width:0;max-width:100%;border:1px solid var(--field);border-radius:8px;padding:8px 12px;color:var(--ink);background:var(--paper);font:inherit;font-size:.96rem;line-height:1.3}
+.hoops button{font-weight:680;color:var(--link);cursor:pointer}
+.hoops button:disabled{opacity:.48;cursor:default}
+.hoops button:enabled:hover{background:var(--surface)}
+.hoops .basket-tabs [role=tab]{border:0;flex:1;min-height:44px;color:var(--ink-soft)}
+.hoops button:is([aria-pressed=true],[aria-selected=true]),.hoops button:is([aria-pressed=true],[aria-selected=true]):hover{background:var(--cta);color:#fff}
+.hoops .switch{gap:5px}
+.hoops .switch button{border:0}
+.hoops .switch{padding:4px;border-radius:10px;background:var(--surface)}
+.hoops .card,.hoops details{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:clamp(18px,2.4vw,28px);margin:0 0 16px;min-width:0;box-shadow:0 4px 15px #12213905}
+.hoops summary{font-weight:730;cursor:pointer;color:var(--link);font-size:1.04rem}
+.hoops .card details{padding:12px 0 0;margin:14px 0 0;border-radius:0;border:0;border-top:1px solid var(--line);box-shadow:none}
+.hoops .note{border-left:3px solid var(--link);padding-left:14px}
+.hoops .sub,.hoops label,.hoops .attribution{color:var(--muted);font-size:.9rem}
+.hoops .attribution{padding-top:10px}
+.hoops .good{color:var(--success)}.hoops .bad{color:var(--danger)}
+.hoops .two-col{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+.hoops .calendar,.hoops .leaders{margin:14px 0}
+.hoops :is(.calendar,.leaders)>div{display:flex;gap:12px;min-height:42px;align-items:center;border-bottom:1px solid var(--line)}
+.hoops .calendar b{min-width:98px;color:var(--link)}
+.hoops .leaders strong{min-width:32%}
+.hoops .leaders b{margin-left:auto;text-align:right;width:56px}
+.hoops .lead-track,.hoops .track,.hoops .chance{height:8px;border-radius:4px;background:var(--surface);flex:1}
+.hoops .lead-track i,.hoops .chance i{display:block;background:var(--link);border-radius:inherit;height:100%}
+.hoops .rank{font-size:.9rem;color:var(--muted);display:inline-block;min-width:26px}
+.hoops td .rank{min-width:38px}
+.hoops .controls{margin:18px 0 14px;gap:12px}
+.hoops label{display:grid;min-width:0;max-width:100%;gap:4px;font-weight:600}
+.hoops .controls label{min-width:min(180px,100%)}
+.hoops .scroll{max-width:100%;overflow:auto;margin:14px 0 10px}
+.hoops table{border-collapse:collapse;width:100%;font-size:.94rem;white-space:nowrap;line-height:1.46;text-align:right;background:var(--paper);border:none}
+.hoops :is(td,th){border:0;border-bottom:1px solid var(--line);padding:10px 12px;text-align:right;color:inherit;background:inherit}
+.hoops th{font-size:.84rem;color:var(--muted);font-weight:690}
+.hoops :is(td,th):first-child{text-align:left;padding-left:4px}
+.hoops tr.sel{font-weight:740;background:var(--blue-soft);color:var(--link)}
+.hoops tbody tr:hover{background:var(--surface)}
+.hoops #fixtures{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:14px 0 18px}
+.hoops .fixture{border:1px solid var(--line);border-radius:12px;padding:16px;display:grid;grid-template-columns:minmax(112px,24%) 1fr;align-items:center;gap:8px 16px;background:var(--paper)}
+.hoops .game-time{display:grid;font-size:.91rem;gap:3px}
+.hoops .game-time span{font-size:.84rem;color:var(--muted)}
+.hoops .opponents{border-left:1px solid var(--line);padding-left:16px}
+.hoops .side{display:flex;align-items:baseline;gap:8px;justify-content:space-between;color:var(--ink-soft);line-height:1.32;font-weight:530}
+.hoops .side+.side{margin-top:8px}
+.hoops .side.favored{font-weight:750;color:var(--link)}
+.hoops .chance{grid-column:2;height:5px;margin-left:16px;background:var(--well)}
+.hoops .chance i{background:var(--link)}
+.hoops .selectors{display:grid;grid-template-columns:1fr auto 1fr;align-items:end;justify-content:center;gap:14px;max-width:760px;margin:24px auto}
+.hoops .selectors>span{align-self:center;color:var(--muted)}
+.hoops .duel{display:grid;grid-template-columns:1fr auto 1fr;text-align:center;align-items:center;gap:10px;margin:22px 0;padding:22px 8px;background:var(--surface);border-radius:12px}
+.hoops .duel strong,.hoops .duel b{display:block;line-height:1.3}
+.hoops .duel b{font-size:clamp(1.7rem,4vw,3.15rem);letter-spacing:-.04em;color:var(--link)}
+.hoops .duel>div:last-child b{color:var(--teal)}
+.hoops .model-bar,.hoops .duel{max-width:760px;margin-inline:auto}
+.hoops .bar-text{gap:6px;font-size:.95rem}
+.hoops .split{margin:6px 0 20px;height:11px;border-radius:8px;overflow:hidden;background:var(--teal)}
+.hoops .split i{display:block;height:100%;background:var(--link);border-right:3px solid var(--paper)}
+.hoops .center{text-align:center}
+.hoops .metrics{display:grid;grid-template-columns:1.2fr repeat(3,1fr);gap:14px;margin-bottom:18px}
+.hoops .value{font-size:clamp(1.7rem,3.5vw,2.6rem);font-weight:750;letter-spacing:-.04em;display:block;line-height:1.3}
+.hoops .chart{margin:20px 0 14px;display:grid;gap:9px}
+.hoops .band{display:grid;grid-template-columns:48px minmax(0,1fr) 55px;align-items:center;gap:10px;font-size:.94rem}
+.hoops .track{height:13px;position:relative}
+.hoops .range{position:absolute;top:0;height:100%;background:color-mix(in srgb,var(--link) 22%,var(--paper));border-radius:4px}
+.hoops .dot,.hoops .legend b{height:11px;width:11px;border-radius:50%;background:var(--link)}
+.hoops .dot{position:absolute;top:1px;margin-left:-5px}
+.hoops .tick,.hoops .legend i{height:17px;width:3px;background:var(--muted)}
+.hoops .tick{position:absolute;top:-2px}
+.hoops .axis{display:flex;justify-content:space-between;color:var(--muted);font-size:.8rem}
+.hoops .legend{display:inline-flex;align-items:center;gap:6px;font-size:.86rem;color:var(--muted)}
+@media(max-width:850px){
+    .hoops-path nav{grid-template-columns:1.35fr 1fr .65fr}
+    .hoops .two-col,.hoops #fixtures{grid-template-columns:minmax(0,1fr);gap:0}
+    .hoops #fixtures{gap:10px}
+    .hoops .metrics{grid-template-columns:repeat(2,1fr)}
+    .hoops .basket-tabs button[role=tab]{flex-basis:29%;font-size:.9rem;min-height:41px;padding:5px}
+}
+@media(max-width:680px){
+    #main-content.hoops{width:calc(100% - 24px)}
+    .hoops .hero-board{padding:20px;grid-template-columns:1fr;gap:16px}
+    .hoops .hero-board::before{left:95%;top:40%}
+    .hoops .hero-copy p{font-size:.95rem}
+    .hoops h1{font-size:clamp(2.05rem,8vw,3rem)!important}
+    .hoops .stat{padding:12px 0 0;border-left:0;border-top:1px solid #9ac6fd66;grid-template-columns:auto 1fr;gap:2px 14px;font-size:.85rem;align-items:center}
+    .hoops .stat strong{grid-column:1;grid-row:1/3;font-size:1.9rem}
+    .hoops .stat>span:first-child{font-size:.68rem;letter-spacing:.04em}
+    .hoops .stat b{display:none}
+    .hoops .card,.hoops details{padding:16px}
+    .hoops .fixture{grid-template-columns:1fr;gap:9px;padding:12px}
+    .hoops .game-time{display:flex;justify-content:space-between;align-items:baseline}
+    .hoops .opponents{border:none;padding:0}
+    .hoops .chance{grid-column:1;margin:0}
+    .hoops .controls label{flex:1;min-width:min(144px,100%)}
+    .hoops label :is(input,select){font-size:1rem;width:100%}
+    .hoops .selectors{grid-template-columns:minmax(0,1fr);gap:8px}
+    .hoops .selectors>*:nth-child(2){justify-self:center}
+    .hoops .leaders>div,.hoops .calendar>div{gap:7px;font-size:.9rem}
+    .hoops .calendar b{min-width:80px}
+    .hoops .leaders .rank{min-width:16px}
+    .hoops .lead-track{min-width:24px}
+    .hoops .duel{font-size:.92rem;gap:4px;overflow-wrap:anywhere}
+    .hoops .basket-tabs{margin:12px 0;gap:3px}
+}
+@media(max-width:370px){
+    .hoops-path nav a{font-size:.81rem;padding-inline:1px}
+    .hoops .basket-tabs button[role=tab]{font-size:.82rem}
+    .hoops .card,.hoops details{padding:13px}
+    .hoops .stat strong{font-size:1.62rem}
+}
+.hoops .basket-tabs [role=tab][aria-selected=true]{color:#fff;background:var(--cta)}
+.hoops .hero-copy h1{font-weight:790;letter-spacing:-.049em}
+.hoops .side.favored b{color:var(--link)}
+.hoops .card [data-settings]:not(:empty){margin-top:12px}
+.hoops :is(.table-wrap,.scroll){overscroll-behavior-x:contain}

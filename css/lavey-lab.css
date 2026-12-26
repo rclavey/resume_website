@@ -103,3 +103,18 @@ body { background: var(--canvas); }
 #lab-title .lab-symbol { background: white; border-radius: .2em; width: 1.29em; height: 1.29em; }
 #lab-title .lab-wordmark { color: white; letter-spacing: -.055em; word-spacing: .06em; line-height: 1.07; }
 @media (max-width: 760px) { #lab-title { font-size: clamp(2.1rem,10vw,3.9rem) !important; } }
+
+/* One basketball overview with direct links to each competition. */
+.lab #basketball { grid-column: 1 / -1; }
+.lab .basket-records { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 14px; margin-top: 17px; }
+.lab .basket-records a { display: grid; gap: 4px; padding: 16px; background: var(--surface); border-radius: 10px; color: var(--ink); text-decoration: none; }
+.lab .basket-records a:hover { background: var(--blue-soft); }
+.lab .basket-records a:hover b { text-decoration: underline; }
+.lab .basket-records b { color: var(--link); }
+.lab .basket-records strong { font-size: 1.75rem; letter-spacing: -.035em; }
+.lab .basket-records span { color: var(--muted); font-size: .925rem; }
+@media(max-width:760px) {
+    .lab .basket-records { grid-template-columns: minmax(0,1fr); gap: 8px; }
+    .lab .basket-records a { grid-template-columns: minmax(0,1fr) auto; gap: 2px 8px; padding: 12px; }
+    .lab .basket-records strong { grid-column: 2; grid-row: 1 / 3; align-self: center; font-size: 1.38rem; }
+}

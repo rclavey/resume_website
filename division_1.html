@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Division I Predictor | Lavey Lab</title>
+    <meta name="description" content="Men’s Division I basketball. See how Division I teams match up, follow scores and compare projected winners with the season record.">
+    <link rel="canonical" href="https://rclavey.github.io/resume_website/division_1.html">
+    <link rel="icon" type="image/png" href="images/lavey-lab.png">
+    <link rel="stylesheet" href="css/styles.css?v=20261226nav">
+    <link rel="stylesheet" href="css/forecast-notice.css?v=20261223">
+    <link rel="stylesheet" href="css/sport-navigation.css?v=20261226nav">
+    <link rel="stylesheet" href="css/basketball.css?v=20261226">
+    <script defer src="js/includeHeader.js?v=20261226nav"></script>
+    <script defer src="js/basketballHistory.js?v=20261226"></script>
+    <script defer src="js/basketball.js?v=20261226"></script>
+</head>
+<body>
+    <aside class="forecast-notice" role="note">This is not betting advice.</aside>
+    <header></header>
+    <main id="main-content" class="hoops" data-league="d1" tabindex="-1">
+        <div class="sport-path hoops-path">
+            <div><a href="lavey_lab.html"><img src="images/lavey-lab.png" width="36" height="36" alt="">Lavey Lab</a> <span>Basketball</span></div>
+            <nav aria-label="Basketball sections"><a href="march_madness_predictor.html">March Madness</a><a href="division_1.html" aria-current="page">Division I</a><a href="nba_predictor.html">NBA</a></nav>
+        </div>
+        <div class="hero-board">
+            <div class="hero-copy"><div class="eyebrow">2026–27 · Men’s college basketball</div>
+                <h1>Division I</h1><p>See how Division I teams match up, follow scores and compare projected winners with the season record.</p>
+            </div>
+            <a class="stat" href="#history">
+                <span>2022–26 replay accuracy</span><strong>72.77%</strong>
+                <span>20,261 of 27,841 D1 games</span><b>See model scores ↗</b>
+            </a>
+        </div>
+        <nav class="basket-tabs" aria-label="Division I sections" role="tablist">
+            <button role="tab" type="button" id="tab-season" aria-selected="true" aria-controls="season-panel" data-tab="season">Schedule</button>
+            <button role="tab" type="button" id="tab-compare" aria-selected="false" aria-controls="compare-panel" data-tab="compare">Matchup</button>
+            <button role="tab" type="button" id="tab-teams" aria-selected="false" aria-controls="teams-panel" data-tab="teams">Teams</button>
+            <button role="tab" type="button" id="tab-log" aria-selected="false" aria-controls="log-panel" data-tab="log">Game log</button>
+            <button role="tab" type="button" id="tab-history" aria-selected="false" aria-controls="history-panel" data-tab="history">Model scores</button>
+        </nav>
+        <div id="board-status" role="status">Loading basketball data…</div>
+        <section id="season-panel" role="tabpanel" aria-labelledby="tab-season"></section>
+        <section id="compare-panel" role="tabpanel" aria-labelledby="tab-compare" hidden></section>
+        <section id="teams-panel" role="tabpanel" aria-labelledby="tab-teams" hidden></section>
+        <section id="log-panel" role="tabpanel" aria-labelledby="tab-log" hidden></section>
+        <section id="history-panel" role="tabpanel" aria-labelledby="tab-history" hidden></section>
+        <noscript>Turn on JavaScript to explore games and compare teams.</noscript>
+        <div class="attribution"><a href="lavey_lab.html">Lavey Lab</a> · <span id="credit">Historical replays use earlier seasons for training.</span></div>
+    </main>
+    <footer><p>&copy; 2026 Richard Lavey</p></footer>
+</body>
+</html>

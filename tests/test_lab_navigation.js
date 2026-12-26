@@ -10,10 +10,10 @@ const directories = ['index.html', 'projects.html', 'lavey_lab.html'];
 const sports = [
     ['hockey_predictor.html', 'nhl_cup.html', 'nhl_models.html', 'cup_history.html'],
     ['ufc_research.html', 'elo_project.html'],
-    ['march_madness_predictor.html']
+    ['march_madness_predictor.html', 'division_1.html', 'nba_predictor.html']
 ];
 const entries = sports.map(group => group[0]);
-const tabCounts = { 'hockey_predictor.html': 6, 'elo_project.html': 6, 'march_madness_predictor.html': 7 };
+const tabCounts = { 'hockey_predictor.html': 6, 'elo_project.html': 6, 'march_madness_predictor.html': 5, 'division_1.html': 5, 'nba_predictor.html': 5, 'march_madness_2026.html': 7 };
 const targets = links => links.evaluateAll(nodes => nodes.map(a => a.getAttribute('href')));
 
 async function checkBracketNavigation(page) {
@@ -37,7 +37,7 @@ async function check(browser, width) {
     const toggle = page.locator('.nav-toggle');
     const errors = [];
     page.on('pageerror', error => errors.push(error.message));
-    for (const name of [...directories, ...sports.flat()]) {
+    for (const name of [...directories, ...sports.flat(), 'march_madness_2026.html']) {
         const label = width + 'px ' + name;
         const response = await page.goto(new URL(name, base).href);
         assert.equal(response.status(), 200, label);
@@ -46,7 +46,8 @@ async function check(browser, width) {
         else await menu.locator(':scope > a').hover();
         assert.deepEqual(await targets(menu.locator(':scope > ul a:visible')), entries, label + ' dropdown');
 
-        const group = sports.find(pages => pages.includes(name));
+        const currentName = name === 'march_madness_2026.html' ? 'march_madness_predictor.html' : name;
+        const group = sports.find(pages => pages.includes(currentName));
         if (group || name === 'lavey_lab.html') {
             assert(await menu.evaluate(el => el.classList.contains('in-lab')), label);
             const current = group ? ':scope > ul a[aria-current]' : ':scope > a[aria-current]';
@@ -63,20 +64,23 @@ async function check(browser, width) {
             assert(await menu.locator('ul').isHidden(), 'Escape should close the dropdown');
         }
         if (!group) {
-            const links = await targets(page.locator('main a[href]:visible'));
+            if (name === 'lavey_lab.html') {
+                assert.deepEqual(await targets(page.locator('.basket-records a:visible')), ['nba_predictor.html','division_1.html','march_madness_predictor.html']);
+            }
+            const links = await targets(page.locator('main a[href]:visible:not(.basket-records a)'));
             const sportLinks = links.filter(href => sports.flat().includes(href.split(/[?#]/)[0]));
             assert.deepEqual(sportLinks, entries, label + ' sport links');
         } else if (group.length > 1) {
             const section = page.locator('.sport-path nav');
             assert.deepEqual(await targets(section.locator('a:visible')), group, label + ' section links');
-            assert.deepEqual(await targets(section.locator('a[aria-current]')), [name], label + ' current section');
+            assert.deepEqual(await targets(section.locator('a[aria-current]')), [currentName], label + ' current section');
         }
         if (mobile && tabCounts[name]) {
             const bar = page.getByRole('tablist');
             assert.equal(await bar.getByRole('tab').count(), tabCounts[name], label + ' visible tabs');
             assert(await bar.evaluate(el => el.scrollWidth <= el.clientWidth + 1), label + ' scrolls sideways');
         }
-        if (name === 'march_madness_predictor.html') await checkBracketNavigation(page);
+        if (name === 'march_madness_2026.html') await checkBracketNavigation(page);
         assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), label + ' overflows');
     }
     assert.deepEqual(errors, []);

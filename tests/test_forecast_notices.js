@@ -12,7 +12,8 @@ const cases = [
     'lavey_lab.html#nhl', 'hockey_predictor.html#upcoming', 'hockey_predictor.html#matchup/2026020869',
     'nhl_cup.html#standings', 'nhl_cup.html?date=20261217#team-path', 'nhl_models.html#drop',
     'cup_history.html', 'ufc_research.html#scenario', 'ufc_research.html#cards',
-    'elo_project.html#cards', 'march_madness_predictor.html'
+    'elo_project.html#cards', 'march_madness_predictor.html', 'march_madness_2026.html#bracket',
+    'division_1.html#compare', 'nba_predictor.html#history'
 ];
 const read = name => fs.readFileSync(path.join(__dirname, '..', name), 'utf8');
 const pages = new Set(cases.map(c => c.split(/[?#]/)[0]));
@@ -48,7 +49,7 @@ async function run() {
                         await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));
                         const rect=el.getBoundingClientRect();
                         const bar=document.querySelector('body > header').getBoundingClientRect();
-                        const tabs=document.querySelector('.hp-tabs, .dashboard-tabs, .mm-tabs');
+                        const tabs=document.querySelector('.hp-tabs, .dashboard-tabs, .mm-tabs, .basket-tabs');
                         return [rect.top===0, rect.height>=24, rect.bottom<=bar.top+1,
                             document.elementFromPoint(innerWidth/2,rect.height/2)===el,
                             !tabs || !tabs.offsetHeight || tabs.getBoundingClientRect().top>=bar.bottom-1,
