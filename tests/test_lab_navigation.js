@@ -10,7 +10,8 @@ const directories = ['index.html', 'projects.html', 'lavey_lab.html'];
 const sports = [
     ['hockey_predictor.html', 'nhl_cup.html', 'nhl_models.html', 'cup_history.html'],
     ['ufc_research.html', 'elo_project.html'],
-    ['march_madness_predictor.html', 'division_1.html', 'nba_predictor.html']
+    ['march_madness_predictor.html', 'division_1.html', 'nba_predictor.html'],
+    ['nfl_predictor.html']
 ];
 const entries = sports.map(group => group[0]);
 const tabCounts = { 'hockey_predictor.html': 6, 'elo_project.html': 6, 'march_madness_predictor.html': 5, 'division_1.html': 5, 'nba_predictor.html': 5, 'march_madness_2026.html': 7 };
@@ -66,14 +67,18 @@ async function check(browser, width) {
         if (!group) {
             if (name === 'lavey_lab.html') {
                 assert.deepEqual(await targets(page.locator('.basket-records a:visible')), ['nba_predictor.html','division_1.html','march_madness_predictor.html']);
+                assert.deepEqual(await targets(page.locator('#nfl a:visible')), ['nfl_predictor.html']);
+                assert.match(await page.locator('#nfl .nfl-record').innerText(), /historical replay/i);
             }
-            const links = await targets(page.locator('main a[href]:visible:not(.basket-records a)'));
+            const links = await targets(page.locator('main a[href]:visible:not(.basket-records a, #nfl a)'));
             const sportLinks = links.filter(href => sports.flat().includes(href.split(/[?#]/)[0]));
             assert.deepEqual(sportLinks, entries, label + ' sport links');
         } else if (group.length > 1) {
             const section = page.locator('.sport-path nav');
             assert.deepEqual(await targets(section.locator('a:visible')), group, label + ' section links');
             assert.deepEqual(await targets(section.locator('a[aria-current]')), [currentName], label + ' current section');
+        } else if (name === 'nfl_predictor.html') {
+            assert(await page.locator('.sport-path a[href="lavey_lab.html"]').isVisible(), label + ' back to Lavey Lab');
         }
         if (mobile && tabCounts[name]) {
             const bar = page.getByRole('tablist');

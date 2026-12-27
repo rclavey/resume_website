@@ -1680,7 +1680,7 @@ html[data-theme="dark"] :is(.button-link, .app-store-link):hover { background: v
 .featured-lab h3 a:hover { text-decoration: underline; }
 .sport-links {
     display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-columns: repeat(4, minmax(0, 1fr));
     gap: 12px;
 }
 .sport-links a {
@@ -1717,6 +1717,7 @@ html[data-theme="dark"] :is(.button-link, .app-store-link):hover { background: v
 :is(.lab-nav ul, .sport-links) a[href="hockey_predictor.html"] { --symbol: url("../images/hockey.svg"); --accent: var(--link); }
 :is(.lab-nav ul, .sport-links) a[href="ufc_research.html"] { --symbol: url("../images/mma.svg"); --accent: var(--coral); }
 :is(.lab-nav ul, .sport-links) a[href="march_madness_predictor.html"] { --symbol: url("../images/basketball.svg"); --accent: var(--gold); }
+:is(.lab-nav ul, .sport-links) a[href="nfl_predictor.html"] { --symbol: url("../images/football.svg"); --accent: var(--teal); }
 .sport-links a::before, .lab-nav ul a::before {
     content: "";
     grid-area: 1 / 1 / 3;
@@ -1752,6 +1753,9 @@ html[data-theme="dark"] :is(.button-link, .app-store-link):hover { background: v
     .sport-links a { padding: 13px; gap: 4px 9px; }
     .sport-links a::before { width: 1.85rem; }
 }
-@media (max-width: 850px) {
+@media (max-width: 960px) {
+    .sport-links { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 600px) {
     .sport-links { grid-template-columns: 1fr; gap: 8px; }
 }

@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>NFL Predictor | Lavey Lab</title>
+    <meta name="description" content="See NFL win probabilities without betting lines. Compare two player-based models, explore a lineup change and review every historical pick.">
+    <link rel="canonical" href="https://rclavey.github.io/resume_website/nfl_predictor.html">
+    <link rel="icon" type="image/png" href="images/lavey-lab.png">
+    <link rel="stylesheet" href="css/styles.css?v=20261226nfl">
+    <link rel="stylesheet" href="css/forecast-notice.css?v=20261223">
+    <link rel="stylesheet" href="css/sport-navigation.css?v=20261226nav">
+    <link rel="stylesheet" href="css/nfl.css?v=20261226">
+    <script defer src="js/includeHeader.js?v=20261226nfl"></script>
+    <script defer src="js/nfl.js?v=20261226"></script>
+</head>
+<body>
+    <aside class="forecast-notice" role="note">This is not betting advice.</aside>
+    <header></header>
+    <main id="main-content" class="nfl" tabindex="-1">
+        <div class="sport-path">
+            <div><a href="lavey_lab.html"><img src="images/lavey-lab.png" width="36" height="36" alt="">Lavey Lab</a> <span>Football</span></div>
+        </div>
+        <div class="hero-board">
+            <svg viewBox="0 0 280 220" aria-hidden="true" fill="none" stroke="#9ce8cc" stroke-width="3">
+                <path d="M4 24h272M4 72h272M4 120h272M4 168h272M4 216h272" opacity=".3"/>
+                <path d="M91 0v220M189 0v220" stroke-width="9" stroke-dasharray="1 9" opacity=".45"/>
+                <path d="M43 173V92l59-53m-18 3 20-5-5 20m54 116v-53l-39-29m2 15-4-17 17 1M226 173V25m-10 12 10-14 10 14"/>
+                <g stroke="#ffd47e"><circle cx="43" cy="183" r="8"/><circle cx="153" cy="183" r="8"/><circle cx="226" cy="183" r="8"/><path d="M74 134l14 14m-14 0 14-14m94-45 14 14m-14 0 14-14"/></g>
+            </svg>
+            <div><div class="eyebrow">Week 16 &nbsp; / &nbsp; 2026 season</div>
+                <h1>NFL Predictor</h1><p>Pick a game to see how one player’s absence changes each team’s chance of winning.</p>
+            </div>
+            <a class="stat" href="#history">
+                <span>CV40 · Historical replay</span><strong>69.74%</strong>
+                <span>553 of 793 winners · 2024–26</span><b>Explore the record ↗</b>
+            </a>
+        </div>
+        <nav class="nfl-tabs" aria-label="NFL sections">
+            <a href="#picks" aria-current="page">Picks</a><a href="#history">History</a><a href="#model">Model</a>
+        </nav>
+        <p role="status" id="loading">Loading the NFL forecast archive…</p>
+        <section id="picks" hidden>
+            <div class="row">
+                <h2>December 27–28 picks</h2><a href="data/nfl-picks-20261226.csv" download>Download picks (CSV) ↓</a>
+            </div>
+            <p>Frozen December 26, 2026 at 8:11 p.m. ET using December 25 projections. No betting lines or later lineup updates. All kickoffs are p.m. Eastern.</p>
+            <div class="grid">
+                <div class="panel slate">
+                    <div class="row"><h3>10 games</h3><label>Sort by <select id="sort"><option value="time">Kickoff</option><option value="confidence">Confidence</option></select></label></div>
+                    <div class="captions"><span>Kickoff</span><span>Away @ home</span><span>CV40 pick</span></div>
+                    <div id="games"></div>
+                </div>
+                <div class="panel match" id="match">
+                    <label for="fixture">Game breakdown</label><select id="fixture"></select><b id="matchup"></b>
+                    <div id="scenario"></div>
+                    <div id="detail" aria-live="polite"></div>
+                    <div id="profiles"></div>
+                </div>
+            </div>
+        </section>
+        <section id="history" hidden>
+            <h2>Historical replay</h2>
+            <p>September 5, 2024 to December 25, 2026. These games helped us choose the models, so the scores may be optimistic. The ten Week 16 pregame picks are tracked separately. Ties are listed and left out of both scores.</p>
+            <div class="panel">
+                <div class="filters">
+                    <label>Season <select id="season"><option value="">All seasons</option><option>2026</option><option>2025</option><option>2024</option></select></label>
+                    <label>Team <select id="team"><option value="">All teams</option></select></label>
+                    <label><input id="disagree" type="checkbox"> Different picks only</label>
+                </div>
+                <div id="summary" aria-live="polite"></div>
+                <div id="records"></div>
+                <div class="row pager"><button id="prev">Previous</button><span id="number" aria-live="polite"></span><button id="next">Next</button></div>
+            </div>
+        </section>
+        <section id="model" hidden>
+            <h2>What goes into a pick?</h2>
+            <div class="notes">
+                <article class="panel"><h3>Players and replacements</h3><p>Both models estimate playing time by position and account for pairs of teammates who may lose time together. CV40 also asks who can cover the missing workload and how often the substitutes have played with the regulars. Game records cannot tell us exactly who shared a snap.</p><p>The lineup switch removes one projected player and recalculates both probabilities. It is a hypothetical experiment. The original picks stay fixed.</p></article>
+                <article class="panel"><h3>Scheme and coaching</h3><p>Earlier plays give each team a mix of four offensive and four defensive styles. The models compare each offense with the opposing defense. CV40 also accounts for continuity in the franchise, head coach and roster.</p><p>Offensive tendencies carried over more consistently than defensive ones. A high style weight describes a team’s tendencies. It does not measure how good the team is.</p></article>
+                <article class="panel"><h3>Why CV40 leads the page</h3><p>CV40 picked four more winners than CV23 in the 793-game replay. CV23 had the lower Brier score, 0.20507 versus 0.20576. The models disagreed ten times. CV40 got seven right. Neither has a clear statistical lead.</p><p>Accuracy counts correct winners. Brier averages the squared error of the home win probability against 1 for a home win and 0 for a loss. Lower is better. A constant 50% scores 0.25.</p></article>
+                <article class="panel"><h3>How reliable is the record?</h3><p>Earlier seasons train each annual model. In-season adjustments use earlier games. From 2017 through 2023, CV40 got 64.63% of 1,917 development games right. On 793 later games, resampling weeks 20,000 times gave a 95% accuracy interval of 66.67% to 72.68%.</p><p>That interval omits the effect of trying many models on the same games. Picks recorded before kickoff give us a separate test. Neither model uses betting odds or college games.</p></article>
+            </div>
+        </section>
+        <noscript>Turn on JavaScript to explore the game archive.</noscript>
+        <div class="credit">Game and player data via <a href="https://nflverse.nflverse.com/">nflverse</a> · <a href="data/nfl-picks-20261226.csv">Pregame forecasts (CSV)</a></div>
+    </main>
+    <footer><p>&copy; 2026 Richard Lavey</p></footer>
+</body>
+</html>
