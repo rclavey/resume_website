@@ -19,43 +19,43 @@
     "stats": "2026-12-12"
   },
   "nhl": {
-    "through": "2026-12-28",
-    "built": "2026-12-29T16:04:36.909801+00:00",
+    "through": "2026-12-29",
+    "built": "2026-12-30T17:00:44.279537+00:00",
     "leaders": [
       [
         "Carolina Hurricanes",
-        0.328188
+        0.3361733333333333
       ],
       [
         "Colorado Avalanche",
-        0.13896533333333333
+        0.131088
       ],
       [
         "Minnesota Wild",
-        0.094568
+        0.09758266666666666
       ]
     ],
     "runs": 750000,
-    "forecastDate": "2026-12-29",
+    "forecastDate": "2026-12-30",
     "presidents": [
       [
         "Carolina Hurricanes",
-        0.7490066666666667,
-        129.45697333333334
+        0.77282,
+        129.909852
       ],
       [
         "Colorado Avalanche",
-        0.06930933333333333,
-        114.712984
+        0.06705333333333334,
+        114.725704
       ],
       [
         "Minnesota Wild",
-        0.057925333333333336,
-        113.82035466666666
+        0.05742666666666667,
+        113.91302933333333
       ]
     ],
     "forecastStatus": "pregame",
     "modelName": "NHL Player and Team Glicko",
-    "activeModel": "nhl-player-team-glicko-v1-20261229"
+    "activeModel": "nhl-player-team-glicko-v1-20261230"
   }
 }
